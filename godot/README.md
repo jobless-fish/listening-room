@@ -1,6 +1,6 @@
 # THE LISTENING ROOM — complete build 1.0
 
-Godot **4.4** (GL Compatibility). Open this folder in Godot (Project Manager → Import → `project.godot`), wait for the first import, press **F5**.
+Godot **4.7** (GL Compatibility). Open this folder in Godot (Project Manager → Import → `project.godot`), wait for the first import, press **F5**.
 
 ## What is playable
 Title screen (the house with one red window; the sisters appear only in the lake's reflection), then all of
@@ -57,11 +57,11 @@ node ../art/export_hotspots.js data/hotspots.json ../art/scenes/s0*/ ../art/scen
 
 # Janghwa (working title): Godot vertical slice skeleton
 
-Godot **4.4**, GL Compatibility renderer. Implements the slice in `../vertical-slice.md`: a desk with a cassette deck, Dana's typed transcript, three documents, and a minimal evidence board.
+Godot **4.7** (first built on 4.4), GL Compatibility renderer. Implements the slice in `../vertical-slice.md`: a desk with a cassette deck, Dana's typed transcript, three documents, and a minimal evidence board.
 
 ## Status
 
-**Verified headlessly with Godot 4.4.1:** the project imports cleanly (all `class_name` scripts register, the WAV imports), the main scene boots with no script errors or warnings, and `tests/smoke_test.gd` passes (33 checks, 0 failures).
+**Verified headlessly with Godot 4.4.1, and again with 4.7.2:** the project imports cleanly (all `class_name` scripts register, the WAV imports), the main scene boots with no script errors or warnings, and `tests/smoke_test.gd` passes (33 checks, 0 failures).
 
 **Not verified:** anything that needs a real window or sound card. That means how the retro shader looks (headless mode does not compile it), whether the audio actually sounds right, the visual layout and text sizes at 480x360, mouse hover and click feel, and rewind/fast-forward audio quality. Play it once and check the list under "First things to verify".
 
@@ -75,7 +75,7 @@ Exit code 0 means every check passed. It covers: content loading, the TapeVoice 
 
 ## Run
 
-1. Open this folder in Godot 4.4 (Project Manager -> Import -> `project.godot`).
+1. Open this folder in Godot 4.7 (Project Manager -> Import -> `project.godot`).
 2. Wait for the first import. This lets Godot register the `class_name` scripts and import `audio/dana_tape_01.wav`.
 3. Press F5.
 

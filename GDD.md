@@ -15,7 +15,7 @@ Friday, November 12, 1999. An independent radio documentary producer is given a 
 | Motive | **B + one layer of C [decided]** |
 | Voice | **Distorted fragments with glitching subtitles [decided]**; subtitles carry the meaning |
 | Setting | Closed lake house, northern lake region, late autumn [default, now used in the script] |
-| Engine | Godot 4.4, GL Compatibility [default] |
+| Engine | Godot 4.7, GL Compatibility [default] |
 | Scope | One house and its grounds, 5 chapters, 13 puzzles, about 2.5 to 3 hours [default] |
 | Platform | PC, itch.io [default] |
 | Room presentation | **2.5D illustrated [decided]**: layered parallax scenes with clickable hotspots |

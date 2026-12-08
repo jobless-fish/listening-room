@@ -1,9 +1,10 @@
 # THE LISTENING ROOM
 
-A Godot 4.4 noir adventure (1999, a 1991 case). Ink-and-paper art, one accent colour per scene.
+A Godot 4.7 noir adventure (1999, a 1991 case). Ink-and-paper art, one accent colour per scene.
 
 ## Open the game
-1. Install **Godot 4.4.1** (standard, not .NET).
+1. Install **Godot 4.7** (standard, not .NET). The project files are saved by 4.7.2. Another version rewrites the
+   `.import` files on first open; git then shows them as local changes and `git pull` can refuse to run.
 2. In the Project Manager, **Import** `godot/project.godot`.
 3. The first open re-imports all art and audio (a minute or two). Then press **F5**.
 
@@ -11,7 +12,7 @@ Window size is 1056x792. Language toggles between Korean and English on the titl
 
 ## Export (Windows)
 Project > Export > "Windows Desktop". It writes `TheListeningRoom.exe` and `TheListeningRoom.pck`;
-keep the two files side by side. (Export templates for 4.4.1 must be installed.)
+keep the two files side by side. (Export templates for 4.7.2 must be installed.)
 
 ## Layout
 | folder | what |
