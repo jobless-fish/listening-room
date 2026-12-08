@@ -1,8 +1,9 @@
 extends Control
 ## The desk: Dana's cassette and her box of papers. UI is built in code to keep the scene files trivial.
 ## Layout (full resolution, under a light retro shader):
-##   left  = the deck (counter, VU, transport, MARK) over Dana's typed transcript (a paper sheet);
-##           its lines come up as the tape reaches them, and the line being spoken is lit
+##   left  = the deck (counter, VU, transport, MARK), a fixed strip with what the tape is saying right now,
+##           then Dana's typed transcript (a paper sheet): its lines come up as the tape reaches them,
+##           and the line being played gets a faint red ground (its text never changes, so nothing jumps)
 ##   right = folder tabs + the open paper, then the COMPARE strip (A, B, FLAG)
 ##   bottom = guide line (what to do now, with a HINT button) and the message line (what Dana/the narrator says)
 
@@ -23,6 +24,9 @@ var _message: Label
 var _ui: Dictionary = {}
 var _transcript_title: Label
 var _transcript: RichTextLabel
+## the words on the tape right now, damaged like the tape (kept out of the typed sheet so its lines never jump)
+var _live: RichTextLabel
+var _live_key := ""
 var _tab_buttons: Array[Button] = []
 var _current_doc := 0
 var _guide: Label
@@ -73,6 +77,7 @@ func _on_language_changed() -> void:
 	_docs = fresh["docs"]
 	_transcript_title.text = _tr("transcript")
 	_transcript_key = ""
+	_live_key = ""
 	_render_transcript()
 	for i in _tab_buttons.size():
 		_tab_buttons[i].text = _short_title(_docs[i])
@@ -164,6 +169,23 @@ func _build_ui() -> void:
 	left.add_child(_deck)
 	_deck.setup(_audio)
 
+	# what the tape is saying right now: a fixed three-line strip, so nothing around it moves while it plays
+	var live_box := PanelContainer.new()
+	live_box.add_theme_stylebox_override("panel", box(Color(Ink.PAPER, 0.05), Color(Ink.PAPER, 0.12), 1, 4))
+	left.add_child(live_box)
+	_live = RichTextLabel.new()
+	_live.bbcode_enabled = true
+	_live.install_effect(CensorEffect.new())
+	_live.scroll_active = false
+	_live.fit_content = false
+	_live.clip_contents = true
+	_live.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_live.custom_minimum_size = Vector2(0, 62)   # three lines: the longest cue fits
+	_live.add_theme_color_override("default_color", Color(Ink.PAPER, 0.9))
+	_live.add_theme_font_size_override("normal_font_size", 15)
+	_live.add_theme_constant_override("line_separation", 0)
+	live_box.add_child(_live)
+
 	var sheet := PanelContainer.new()
 	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sheet.add_theme_stylebox_override("panel", box(Color(Ink.PAPER, 0.92), Color(0, 0, 0, 0), 0, 6))
@@ -208,7 +230,7 @@ func _build_ui() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.add_theme_stylebox_override("panel", box(Ink.PAPER))
+	scroll.add_theme_stylebox_override("panel", box(Color(0.13, 0.12, 0.11), Color(Ink.PAPER, 0.10), 1, 0))   # the desk top the papers lie on
 	right.add_child(scroll)
 
 	_viewer = DocumentViewer.new()
@@ -416,8 +438,9 @@ static func _secs(stamp: String) -> float:
 	var p := stamp.split(":")
 	return float(p[0]) * 60.0 + float(p[1]) if p.size() == 2 else 0.0
 
-## Dana's typed lines, revealed as the tape reaches them. The line under the head is lit; while it plays it
-## shows what is actually being said (damaged like the tape), and settles into her typing once it has passed.
+## Dana's typed lines, revealed as the tape reaches them. The typed text never changes: the line under the
+## head only gets a faint red ground, so nothing re-wraps. What the tape is actually saying (damaged like the
+## tape) goes to the fixed strip under the deck instead.
 func _render_transcript() -> void:
 	if _transcript == null:
 		return
@@ -428,31 +451,44 @@ func _render_transcript() -> void:
 	for i in entries.size():
 		if _secs(str(entries[i].get("time", ""))) <= minf(t, _heard) + 0.05:
 			cur = i
-	var live := ""
-	if playing:
-		for cue in _audio.cues:
-			if t >= cue.start and t < cue.end and cur >= 0 and absf(cue.start - _secs(str(entries[cur]["time"]))) < 1.5:
-				live = SubtitleBar.glitch_text(cue.text, cue.glitch, t)
-	var key := "%d|%d|%s|%s" % [_revealed(entries), cur, live, playing]
+	_render_live(t, playing)
+	var n := _revealed(entries)
+	var key := "%d|%d|%s" % [n, cur, playing]
 	if key == _transcript_key:
 		return
 	_transcript_key = key
 	var lines := PackedStringArray()
-	var n := _revealed(entries)
 	for i in n:
 		var e: Dictionary = entries[i]
 		var txt := str(e.get("text", ""))
 		var stamp := "[color=#0e0d0b80]%s[/color]" % str(e.get("time", ""))
-		if i == cur and live != "":
-			var who := txt.substr(0, txt.find(":") + 1) if txt.find(":") > 0 and txt.find(":") < 10 else ""
-			lines.append("[bgcolor=#cc141f33]%s  [b]%s %s[/b][/bgcolor]" % [stamp, who, live])
-		elif i == cur and playing:
-			lines.append("[bgcolor=#cc141f22]%s  %s[/bgcolor]" % [stamp, txt])
+		if i == cur:
+			lines.append("[bgcolor=%s]%s  %s[/bgcolor]" % ["#cc141f30" if playing else "#cc141f18", stamp, txt])
 		else:
 			lines.append("%s  %s" % [stamp, txt])
 	if n < entries.size():
-		lines.append("[color=#0e0d0b55]%s[/color]" % ("▸ ▸ ▸" if playing else "· · ·"))
+		lines.append("[color=%s]· · ·[/color]" % ("#cc141fa0" if playing else "#0e0d0b55"))   # same marks either way: only the ink changes
 	_transcript.text = "\n".join(lines)
+
+func _render_live(t: float, playing: bool) -> void:
+	if _live == null:
+		return
+	var said := ""
+	var glitch := 0.0
+	if playing:
+		for cue in _audio.cues:
+			if t >= cue.start and t < cue.end:
+				said = cue.text
+				glitch = cue.glitch
+	var key := "%s|%d" % [said, int(t * 8.0) if glitch > 0.0 else 0]
+	if key == _live_key:
+		return
+	_live_key = key
+	if said == "":
+		_live.text = "[color=#efe9d833]%s[/color]" % ("▸" if playing else "")
+		return
+	var head := "[color=#cc141fcc]▸[/color] "
+	_live.text = head + SubtitleBar.fade_text(said, glitch, t)
 
 func _revealed(entries: Array) -> int:
 	var n := 0

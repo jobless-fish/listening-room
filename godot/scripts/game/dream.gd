@@ -1,7 +1,7 @@
 extends Control
 ## Dream 1, "The Tape Under the Water" (the dream after 3.6).
 ## A hub (black lake, a reel island, the tape across the water) with five stations, each a different way of listening:
-##   reverse  - a rewind lever and a counter: read Rose's backwards line at 01:42, played back at exactly -1x
+##   reverse  - a rewind lever and a counter: read Rose's backwards line at 00:49, played back at exactly -1x
 ##   splice   - fill a gap in the reel with word strips; HER (KO: 그 애는/그 애를) is offered and is too long
 ##   breath   - a drowned clock that runs only while the mouse is held; stop at 23:40 or the lake takes it back
 ##   threads  - drag pins until no thread crosses another; it relaxes into a house with one lit window
@@ -246,15 +246,16 @@ class Station extends Control:
 
 # ------------------------------------------------------------------ 1. reverse
 class Reverse extends Station:
+	const CLICK_AT := 49.0  # where the click and the water are on Dana's tape (slice01 hidden sound, 00:49)
 	var speed := 0            # -2..2
-	var counter := 190.0      # seconds on the tape
+	var counter := 130.0      # seconds on the tape
 	var held := 0.0
 	var _txt: Label
 	var _ctr: Label
 	var _btns: Array = []
 	var _t := 0.0
 	func build() -> void:
-		_ctr = lab("03:10", 54, Vector2(436, 120), Ink.PAPER, "bold")
+		_ctr = lab("02:10", 54, Vector2(436, 120), Ink.PAPER, "bold")
 		_txt = lab("", 34, Vector2(80, 300), Ink.PAPER, "type"); _txt.size = Vector2(896, 60)
 		_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var names: Array = sd["ui"][GameState.lang]
@@ -281,12 +282,12 @@ class Reverse extends Station:
 		counter = clampf(counter + delta * [-6.0, -1.0, 0.0, 1.0, 6.0][speed + 2], 0.0, 300.0)
 		_ctr.text = "%02d:%02d" % [int(counter) / 60, int(counter) % 60]
 		var phrase: String = sd["phrase"]
-		var dist := absf(counter - 102.0)
+		var dist := absf(counter - CLICK_AT)
 		var s := ""
 		if speed == 0:
 			s = "—   —   —"
 		elif speed == -1:
-			# readable only near 01:42; further away the letters drift apart into noise
+			# readable only near 00:49; further away the letters drift apart into noise
 			var k := clampf((dist - 2.0) / 14.0, 0.0, 1.0)
 			for i in phrase.length():
 				var ch := phrase[i]
@@ -322,11 +323,11 @@ class Reverse extends Station:
 		draw_rect(Rect2(410, 110, 236, 80), Color(Ink.PAPER, 0.8), false, 2.0)
 	func auto() -> void:
 		set_speed(-2)
-		while counter > 110.0:
+		while counter > CLICK_AT + 8.0:
 			await get_tree().process_frame
 		set_speed(-1)
 	func reveal() -> void:
-		counter = 103.0
+		counter = CLICK_AT + 1.0
 		set_speed(-1)
 
 # ------------------------------------------------------------------ 2. splice

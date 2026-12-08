@@ -46,32 +46,48 @@ func _initialize() -> void:
 	desk._heard = 30.0; desk._deck.position_s = 30.0
 	desk._render_transcript()
 	_check(desk._transcript.text.contains("[censor]"), "censored word stays censored in the transcript")
+	# the line being played keeps its typed text (only its ground changes), so nothing re-wraps;
+	# what the tape is saying goes to the fixed strip under the deck
+	desk._heard = 18.0; desk._deck.position_s = 18.0
+	desk._deck.mode = desk._deck.Mode.PLAYING
+	desk._render_transcript()
+	var playing_text: String = desk._transcript.get_parsed_text()
+	desk._deck.mode = desk._deck.Mode.STOPPED
+	desk._render_transcript()
+	_check(playing_text == desk._transcript.get_parsed_text(), "transcript text is the same playing or stopped (no reflow)")
+	desk._deck.mode = desk._deck.Mode.PLAYING
+	desk._render_transcript()
+	_check(desk._live.get_parsed_text().contains("lawyer"), "live strip shows what the tape says")
+	desk._deck.mode = desk._deck.Mode.STOPPED
+	var faded: String = SubtitleBar.fade_text("Did you hear that?", 1.0, 3.0)
+	_check(faded.contains("[color=") and _strip_bb(faded) == "Did you hear that?", "fade damage keeps every letter")
 	desk._heard = -1.0; desk._deck.position_s = 0.0; desk._render_transcript()
 
 	# --- MARK behavior ---
 	desk._on_mark(10.0)
 	_check(not gs.has_evidence(&"ev_click_water"), "mark at 00:10 grants nothing")
-	desk._on_mark(58.2)
+	desk._on_mark(30.8)
 	_check(not gs.has_evidence(&"ev_click_water"), "mark on known creak grants nothing")
 	_check(desk._message.text.contains("already noted"), "creak mark explains it is already in the transcript")
-	desk._on_mark(101.5)
-	_check(gs.has_evidence(&"ev_click_water"), "mark at 01:41.5 finds the hidden sound")
-	desk._on_mark(101.5)
+	desk._on_mark(49.4)
+	_check(gs.has_evidence(&"ev_click_water"), "mark at 00:49.4 finds the hidden sound")
+	desk._on_mark(49.4)
 	_check(gs.evidence.size() == 1, "marking twice does not duplicate evidence")
 
 	# --- gate on the tape ---
 	var deck = desk._deck
 	_check(deck._gate_active(), "gate active before the contradiction")
-	deck.position_s = 119.9
+	deck.position_s = 59.9
 	deck._play()
 	await create_timer(0.6).timeout   # real time must pass for the tape to reach the gate
-	_check(deck.position_s <= 120.0 + 0.001, "tape stays at or before 02:00")
+	_check(deck.position_s <= 60.0 + 0.001, "tape stays at or before 01:00")
 	_check(deck.mode == deck.Mode.STOPPED, "tape stopped at the gate")
 
 	# --- document selection and contradictions ---
 	desk._viewer.show_doc(desk._docs[1])   # 1991 story
 	await process_frame
 	_check(desk._viewer._fields.has("d_story_1991:found_dawn"), "viewer shows selectable field")
+	_check(desk._viewer._paper.visible and desk._viewer._fields["d_story_1991:found_dawn"]["rect"].size.x > 0.0, "the paper is shown as a picture with its clickable line")
 	desk._board.select_ref("d_story_1991:found_dawn")
 	desk._board.select_ref("d_series_1976:source")
 	desk._board._on_flag()
@@ -99,10 +115,10 @@ func _initialize() -> void:
 	_check(gs.evidence.size() == count_before, "re-flagging does not duplicate")
 
 	# --- tape past the gate, ending ---
-	deck.position_s = 120.0
+	deck.position_s = 60.0
 	deck._play()
 	await process_frame
-	_check(deck.mode == deck.Mode.PLAYING, "tape plays past 02:00 once the gate is open")
+	_check(deck.mode == deck.Mode.PLAYING, "tape plays past 01:00 once the gate is open")
 	deck._stop()
 	desk._on_tape_finished()
 	await process_frame
@@ -125,3 +141,8 @@ func _initialize() -> void:
 	print("")
 	print("RESULT: %d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+static func _strip_bb(t: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\[[^\\]]*\\]")
+	return re.sub(t, "", true)

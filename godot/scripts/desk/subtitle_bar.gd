@@ -36,6 +36,29 @@ func update_for(evidence: AudioEvidence, t: float) -> void:
 func _glitch(text: String, amount: float, t: float) -> String:
 	return glitch_text(text, amount, t)
 
+## Like glitch_text, but damaged letters only fade instead of turning into other characters: every letter keeps
+## its width, so a line shown in a fixed box never re-wraps while it plays (Korean and English alike).
+static func fade_text(text: String, amount: float, t: float, faded := "#efe9d838") -> String:
+	if amount <= 0.0:
+		return text
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(t * 8.0) + 1
+	var out := ""
+	var in_tag := false
+	for ch in text:
+		if ch == "[":
+			in_tag = true
+		if in_tag:
+			out += ch
+			if ch == "]":
+				in_tag = false
+			continue
+		if ch != " " and rng.randf() < amount * MAX_CHAR_CHANCE:
+			out += "[color=%s]%s[/color]" % [faded, ch]
+		else:
+			out += ch
+	return out
+
 static func glitch_text(text: String, amount: float, t: float) -> String:
 	if amount <= 0.0:
 		return text

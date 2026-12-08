@@ -1,4 +1,12 @@
 {
+"narr|Locked. I have the key from under the mat.": {
+"file": "res://audio/voice/v_3fd35b83.wav",
+"dur": 2.38
+},
+"narr|Locked. Beth wrote that she'd left the key under the mat.": {
+"file": "res://audio/voice/v_d2f90b03.wav",
+"dur": 2.638
+},
 "narr|A light in the study window. Beth said the power was off. Somebody's been paying the bill.": {
 "file": "res://audio/voice/v_9f4e6042.wav",
 "dur": 4.2
@@ -27,13 +35,17 @@
 "file": "res://audio/voice/v_94b49a9a.wav",
 "dur": 1.564
 },
-"narr|Locked. None of the keys on Beth's ring fit. Odd, for a house nobody lives in.": {
-"file": "res://audio/voice/v_87ec9a28.wav",
-"dur": 3.962
+"narr|Locked. Beth's key doesn't fit this one. Odd, for a house nobody lives in.": {
+"file": "res://audio/voice/v_e972f80b.wav",
+"dur": 3.776
 },
 "narr|Outside is the rain and the car. I'm not leaving yet.": {
 "file": "res://audio/voice/v_5abad22d.wav",
 "dur": 2.589
+},
+"narr|I run Rose's recorder into Dana's deck. The recorder plays; the deck's speed wheel and hiss filter do the rest.": {
+"file": "res://audio/voice/v_4d69ce19.wav",
+"dur": 4.435
 },
 "narr|Dana got as far as the hit-and-run report on County Road 9. She had the road, but not the car. I have the car: the white one on the repair bill in the drawer.": {
 "file": "res://audio/voice/v_28f6d57c.wav",
@@ -87,6 +99,10 @@
 "file": "res://audio/voice/v_ac034e8d.wav",
 "dur": 7.262
 },
+"narr|Dana's deck downstairs has a speed wheel and a hiss filter. That's where I'll do it.": {
+"file": "res://audio/voice/v_57343008.wav",
+"dur": 3.77
+},
 "narr|Richard kept things in order. Medical, taxes, house. He believed whatever paper was put in front of him, and never asked who put it there.": {
 "file": "res://audio/voice/v_5fe429a8.wav",
 "dur": 6.983
@@ -94,6 +110,10 @@
 "narr|I brought the copy from Dana's box. The record Pete printed from. A photocopy of a photocopy, and the word pregnant next to Rose's name.": {
 "file": "res://audio/voice/v_be468588.wav",
 "dur": 5.962
+},
+"narr|The originals are here. I'll lay Pete's copy next to them.": {
+"file": "res://audio/voice/v_1014504d.wav",
+"dur": 2.801
 },
 "narr|Paper first. Then the machine.": {
 "file": "res://audio/voice/v_fd156b4a.wav",
@@ -203,9 +223,9 @@
 "file": "res://audio/voice/v_cd3fa90d.wav",
 "dur": 2.067
 },
-"narr|Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, mailed me the key. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who mail you a key never do.": {
-"file": "res://audio/voice/v_ab699f19.wav",
-"dur": 12.649
+"narr|Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, wrote that she'd left a key under the mat. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.": {
+"file": "res://audio/voice/v_1d94fb48.wav",
+"dur": 14.214
 },
 "narr|Two sisters. Rose, twenty-one. Lily, eighteen. The county's version: grief and shame. The older one knocked up and ashamed, according to a clinic paper nobody ever checked; the younger one following her into the lake. Everybody agrees. In my experience, when everybody agrees, somebody got paid, somebody got laid, or somebody got scared.": {
 "file": "res://audio/voice/v_744d7ead.wav",
@@ -219,9 +239,9 @@
 "file": "res://audio/voice/v_e7750e97.wav",
 "dur": 6.861
 },
-"narr|Something around 01:40 still bothers me. I'll listen again another night.": {
-"file": "res://audio/voice/v_97071c54.wav",
-"dur": 3.158
+"narr|Something around 00:48 still bothers me. I'll listen again another night.": {
+"file": "res://audio/voice/v_4d8143ae.wav",
+"dur": 3.077
 },
 "narr|Upstairs.": {
 "file": "res://audio/voice/v_73b95c82.wav",
@@ -1115,9 +1135,9 @@
 "file": "res://audio/voice/v_34476a87.wav",
 "dur": 5.953
 },
-"narr|The water falls up off the dock. Everything here plays backwards. The counter says three minutes ten.": {
-"file": "res://audio/voice/v_15e0d280.wav",
-"dur": 4.74
+"narr|The water falls up off the dock. Everything here plays backwards. The counter says two minutes ten.": {
+"file": "res://audio/voice/v_f9a7f532.wav",
+"dur": 4.322
 },
 "rose_ghost|Look in the boathouse.": {
 "file": "res://audio/voice/v_5b48f018.wav",
@@ -1127,17 +1147,17 @@
 "file": "res://audio/voice/v_48c97e24.wav",
 "dur": 4.084
 },
-"narr|Rewind to a minute forty-two, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.": {
-"file": "res://audio/voice/v_62a90a8b.wav",
-"dur": 6.136
+"narr|Rewind to forty-nine seconds, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.": {
+"file": "res://audio/voice/v_3a57189c.wav",
+"dur": 6.049
 },
-"narr|Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 01:42.": {
-"file": "res://audio/voice/v_314f0ef0.wav",
-"dur": 3.91
+"narr|Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 00:49.": {
+"file": "res://audio/voice/v_efdbfe8b.wav",
+"dur": 3.863
 },
-"narr|REWIND ×2 until the counter reads about 01:50. Then switch to plain REWIND and let it run back through 01:42. If I overshoot, PLAY forward a few seconds and try again.": {
-"file": "res://audio/voice/v_663a889d.wav",
-"dur": 6.989
+"narr|REWIND ×2 until the counter reads about 00:57. Then switch to plain REWIND and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.": {
+"file": "res://audio/voice/v_b0c12ffc.wav",
+"dur": 6.499
 },
 "narr|Strips of tape float like cut ribbon, one of Helen's words on each. In the reel there is a gap exactly one sentence long.": {
 "file": "res://audio/voice/v_f0637ab7.wav",

@@ -454,7 +454,8 @@ func _on_click(h: Dictionary) -> void:
 		var it := held_item
 		var is_exit: bool = h.get("cursor", "") in ["go", "back"]
 		if _uses_item(h, it) or is_exit:
-			using = it if not is_exit else ""
+			# a locked door is an exit too: the key is used on it; any other exit just puts the item away
+			using = it if _uses_item(h, it) else ""
 			drop_item()
 		else:
 			var nm := Ink.t(data["items"][it])
@@ -828,14 +829,18 @@ func _set_amb(name: String) -> void:
 	tw.tween_property(amb_b, "volume_db", -40.0, 1.5)
 	tw.chain().tween_callback(amb_b.stop)
 
-func play_sfx(name: String, db := 0.0) -> void:
+## bus: "Sfx" for the room; "TapeVoice" for a sound that was recorded on a tape (narrow, wobbling, hissy like the voices)
+func play_sfx(name: String, db := 0.0, bus := &"Sfx") -> void:
 	var path := "res://audio/sfx/%s.ogg" % name
 	if not ResourceLoader.exists(path):
 		path = "res://audio/sfx/%s.wav" % name
 	if not ResourceLoader.exists(path):
 		return
+	if AudioServer.get_bus_index(bus) < 0:
+		bus = &"Sfx"
 	for p in sfx_players:
 		if not p.playing:
+			p.bus = bus
 			p.stream = load(path); p.volume_db = db; p.pitch_scale = randf_range(0.96, 1.04); p.play()
 			return
 

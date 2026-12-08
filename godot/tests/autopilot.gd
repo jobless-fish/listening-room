@@ -149,7 +149,11 @@ func _play() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.5).timeout
 	await _click("mailbox")
-	await _click("door_front")
+	await _click("door_front")         # locked: Beth left the key under the mat
+	await _click("mat")
+	await _click("door_front")         # still locked: owning the key isn't using it
+	await _use("house_key", "door_front")
+	await _click("door_front")         # now it is open: step in
 	await _click("photo_family")
 	await _click("answering_machine")
 	await _click("stairs")
@@ -165,18 +169,22 @@ func _play() -> void:
 	desk._deck._play()
 	await get_tree().create_timer(5.0).timeout
 	if shot_dir != "":
-		desk._deck.position_s = 31.0
-		desk._deck._player.play(31.0)
+		desk._deck.position_s = 18.0
+		desk._deck._player.play(18.0)
 		await get_tree().create_timer(2.0).timeout
 		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_live.png")
-		desk._deck.position_s = 99.0
-		desk._deck._player.play(99.0)
+		desk._deck.position_s = 29.0
+		desk._deck._player.play(29.0)
+		await get_tree().create_timer(2.0).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_door.png")
+		desk._deck.position_s = 47.5
+		desk._deck._player.play(47.5)
 		await get_tree().create_timer(1.6).timeout
 		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_mark.png")
-	desk._deck.position_s = 101.6
-	desk._deck._player.play(101.6)
+	desk._deck.position_s = 49.0
+	desk._deck._player.play(49.0)
 	await get_tree().create_timer(0.5).timeout
-	desk._on_mark(102.0)
+	desk._on_mark(49.5)
 	await get_tree().create_timer(3.0).timeout
 	desk._viewer_show(desk._docs[1])
 	await get_tree().create_timer(1.5).timeout
@@ -188,8 +196,8 @@ func _play() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if "--human" in OS.get_cmdline_user_args():
 		desk._board.select_ref("")
-		desk._deck.position_s = 116.0
-		desk._deck._player.play(116.0)
+		desk._deck.position_s = 56.0
+		desk._deck._player.play(56.0)
 		desk._deck.mode = 1
 		while desk._deck.mode == 1:
 			await get_tree().process_frame
@@ -205,8 +213,8 @@ func _play() -> void:
 	await get_tree().create_timer(3.5).timeout
 	if "--human" in OS.get_cmdline_user_args():
 		_note("after the flag the deck is %s" % ("PLAYING by itself" if desk._deck.mode == 1 else "still stopped"))
-	desk._deck.position_s = 136.0
-	desk._deck._player.play(136.0)
+	desk._deck.position_s = 76.0
+	desk._deck._player.play(76.0)
 	desk._deck.mode = 1
 	_note("waiting for tape end")
 	while game.desk_node != null:
@@ -232,8 +240,19 @@ func _ch2(t0: int) -> void:
 	await _use("pole", "closet")
 	await _click("closet")
 	await _click("chest_cedar")
-	# the tin starts the restore puzzle; let the autopilot hold the needle
-	game.click_hotspot("tin_sewing")
+	# the tin gives Rose's recorder; it is restored on Dana's deck downstairs: carry it there and use it
+	await _click("tin_sewing")
+	await _click("down")
+	await _click("back")
+	await _click("stairs_down")
+	await _click("door_living")
+	_note("use recorder on coffee_table_desk in " + game.current_room)
+	await _idle()
+	for h in game.room_view.room.get("hotspots", []):
+		if h["id"] == "coffee_table_desk":
+			game.hold_item("recorder")
+			await get_tree().create_timer(0.5).timeout
+			game._on_click(h)
 	var restore: Control = null
 	while restore == null:
 		await get_tree().process_frame
@@ -265,9 +284,7 @@ func _find_overlay(script: Script) -> Control:
 	return null
 
 func _ch2_end() -> void:
-	await _click("down")
-	await _click("back")
-	await _click("stairs_down")
+	await _click("door_hall")          # Rose spoke at Dana's deck, in the living room
 	game.click_hotspot("console_drawer")
 	var bill: Control = await _find_overlay(game.BILL)
 	while bill.get("_rows").is_empty() or bill.get("_busy"):
@@ -315,7 +332,14 @@ func _ch3() -> void:
 		await get_tree().process_frame
 	await _idle()
 	await get_tree().create_timer(1.0).timeout
-	game.click_hotspot("cabinet_medical")
+	await _click("cabinet_medical")    # opens the folders; the comparison needs Pete's copy laid next to them
+	_note("use forged_copy on cabinet_medical")
+	await _idle()
+	for h in game.room_view.room.get("hotspots", []):
+		if h["id"] == "cabinet_medical":
+			game.hold_item("forged_copy")
+			await get_tree().create_timer(0.5).timeout
+			game._on_click(h)
 	var fg: Control = await _find_overlay(game.FORGERY)
 	while fg.get("_views").is_empty():
 		await get_tree().process_frame

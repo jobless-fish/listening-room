@@ -26,24 +26,8 @@
      "cursor": "go",
      "do": [
       {
-       "if": "!door_opened",
+       "if": "door_opened",
        "then": [
-        {
-         "closeup": "cu_c01_key_mat"
-        },
-        {
-         "say": {
-          "who": "look",
-          "en": "A brass key, cold to the touch. The mat says WELCOME in letters worn almost smooth. Nobody here has meant it in years.",
-          "ko": "놋쇠 열쇠. 만져 보니 차갑다. 매트에는 WELCOME이라고 적혀 있는데, 글자가 거의 닳아 매끈해졌다. 이 집에서 그 말을 진심으로 한 사람은 몇 년째 없다."
-         }
-        },
-        {
-         "sfx": "key_lock"
-        },
-        {
-         "flag": "door_opened"
-        },
         {
          "sfx": "door_open"
         },
@@ -53,12 +37,101 @@
        ]
       },
       {
-       "else": [
+       "if": "item:house_key",
+       "then": [
         {
-         "sfx": "door_open"
+         "sfx": "key_lock"
         },
         {
-         "go": "hall"
+         "take": "house_key"
+        },
+        {
+         "flag": "door_opened"
+        },
+        {
+         "sfx": "door_open_slow",
+         "db": -4.0
+        },
+        {
+         "say": {
+          "who": "look",
+          "en": "The lock is stiff, then it gives. The door swings in on a dark hall and the smell of shut rooms.",
+          "ko": "자물쇠가 뻑뻑하게 버티다가 돌아간다. 문이 안쪽으로 열린다. 어두운 복도, 오래 닫혀 있던 방 냄새."
+         }
+        }
+       ]
+      },
+      {
+       "if": "key_found",
+       "then": [
+        {
+         "sfx": "locked"
+        },
+        {
+         "say": {
+          "who": "narr",
+          "en": "Locked. I have the key from under the mat.",
+          "ko": "잠겨 있다. 매트 밑에서 찾은 열쇠가 있다."
+         }
+        }
+       ]
+      },
+      {
+       "else": [
+        {
+         "sfx": "locked"
+        },
+        {
+         "say": {
+          "who": "narr",
+          "en": "Locked. Beth wrote that she'd left the key under the mat.",
+          "ko": "잠겨 있다. 베스는 열쇠를 매트 밑에 두었다고 했다."
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mat",
+     "label_en": "Doormat",
+     "label_ko": "현관 매트",
+     "rect": [
+      452,
+      566,
+      172,
+      40
+     ],
+     "do": [
+      {
+       "if": "key_found",
+       "then": [
+        {
+         "say": {
+          "who": "look",
+          "en": "WELCOME, in letters worn almost smooth. Nobody here has meant it in years.",
+          "ko": "WELCOME. 글자가 거의 닳아 매끈해졌다. 이 집에서 그 말을 진심으로 한 사람은 몇 년째 없다."
+         }
+        }
+       ]
+      },
+      {
+       "else": [
+        {
+         "closeup": "cu_c01_key_mat"
+        },
+        {
+         "say": {
+          "who": "look",
+          "en": "Under the corner of the mat, a brass key, cold to the touch. The mat says WELCOME in letters worn almost smooth. Nobody here has meant it in years.",
+          "ko": "매트 귀퉁이 밑에 놋쇠 열쇠. 만져 보니 차갑다. 매트에는 WELCOME이라고 적혀 있는데, 글자가 거의 닳아 매끈해졌다. 이 집에서 그 말을 진심으로 한 사람은 몇 년째 없다."
+         }
+        },
+        {
+         "give": "house_key"
+        },
+        {
+         "flag": "key_found"
         }
        ]
       }
@@ -413,8 +486,8 @@
         {
          "say": {
           "who": "narr",
-          "en": "Locked. None of the keys on Beth's ring fit. Odd, for a house nobody lives in.",
-          "ko": "잠겨 있다. 베스가 보낸 열쇠 꾸러미에는 맞는 열쇠가 없다. 아무도 살지 않는 집에 따로 잠가 둔 문이라니, 이상하다."
+          "en": "Locked. Beth's key doesn't fit this one. Odd, for a house nobody lives in.",
+          "ko": "잠겨 있다. 베스가 두고 간 열쇠는 이 문에 맞지 않는다. 아무도 살지 않는 집에 따로 잠가 둔 문이라니, 이상하다."
          }
         }
        ]
@@ -605,6 +678,30 @@
      "label_en": "Dana's box and the deck",
      "label_ko": "다나의 상자와 덱",
      "do": [
+      {
+       "if": "item:recorder",
+       "then": [
+        {
+         "sfx": "deck_button"
+        },
+        {
+         "say": {
+          "who": "narr",
+          "en": "I run Rose's recorder into Dana's deck. The recorder plays; the deck's speed wheel and hiss filter do the rest.",
+          "ko": "로즈의 녹음기를 다나의 덱에 물린다. 재생은 녹음기로 하고, 속도 휠과 히스 필터는 덱 것을 쓴다."
+         }
+        },
+        {
+         "take": "recorder"
+        },
+        {
+         "restore": "r3"
+        },
+        {
+         "seq": "rose_speaks"
+        }
+       ]
+      },
       {
        "if": "ch5_started&drawer_opened&!ev:ev_county_road",
        "then": [
@@ -1405,10 +1502,14 @@
          }
         },
         {
-         "restore": "r3"
+         "say": {
+          "who": "narr",
+          "en": "Dana's deck downstairs has a speed wheel and a hiss filter. That's where I'll do it.",
+          "ko": "아래층 다나의 덱에는 속도 휠과 히스 필터가 있다. 거기서 하자."
+         }
         },
         {
-         "seq": "rose_speaks"
+         "objective": "obj_r3"
         }
        ]
       }
@@ -1523,11 +1624,42 @@
         },
         {
          "flag": "cabinet_open"
+        },
+        {
+         "say": {
+          "who": "narr",
+          "en": "The originals are here. I'll lay Pete's copy next to them.",
+          "ko": "원본은 여기 있다. 피트의 사본을 옆에 놓고 비교해 보자."
+         }
+        },
+        {
+         "if": "item:forged_copy",
+         "then": [
+          {
+           "puzzle": "p6"
+          }
+         ]
         }
        ]
       },
       {
-       "puzzle": "p6"
+       "if": "item:forged_copy",
+       "then": [
+        {
+         "puzzle": "p6"
+        }
+       ]
+      },
+      {
+       "else": [
+        {
+         "say": {
+          "who": "look",
+          "en": "The ROSE folder: the clinic letter and the clipping. To compare, I need Pete's copy out next to them.",
+          "ko": "로즈(ROSE) 폴더: 클리닉 편지와 신문 스크랩. 비교하려면 피트의 사본을 꺼내 옆에 놓아야 한다."
+         }
+        }
+       ]
       }
      ]
     },
@@ -2674,8 +2806,8 @@
    {
     "say": {
      "who": "narr",
-     "en": "Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, mailed me the key. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who mail you a key never do.",
-     "ko": "취재 노트. 1999년 11월 12일 금요일. 레이크 로드의 말로 가(家). 리처드 말로의 조카 베스가 열쇠를 우편으로 보내 줬다. 집은 1991년 가을부터 닫혀 있었다고 했다. 이렇게 좆[censor]같[/censor]이 추울 거란 말은 없었다. 열쇠를 우편으로 부치는 사람들은 늘 그 말을 빼먹는다."
+     "en": "Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, wrote that she'd left a key under the mat. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.",
+     "ko": "취재 노트. 1999년 11월 12일 금요일. 레이크 로드의 말로 가(家). 리처드 말로의 조카 베스가 매트 밑에 열쇠를 두었다고 편지를 보냈다. 집은 1991년 가을부터 닫혀 있었다고 했다. 이렇게 좆[censor]같[/censor]이 추울 거란 말은 없었다. 열쇠를 남겨 두는 사람들은 늘 그 말을 빼먹는다."
     }
    },
    {
@@ -2710,8 +2842,8 @@
      {
       "say": {
        "who": "narr",
-       "en": "Something around 01:40 still bothers me. I'll listen again another night.",
-       "ko": "01:40 근처의 뭔가가 아직 마음에 걸린다. 다른 날 밤에 다시 들어 봐야겠다."
+       "en": "Something around 00:48 still bothers me. I'll listen again another night.",
+       "ko": "00:48 근처의 뭔가가 아직 마음에 걸린다. 다른 날 밤에 다시 들어 봐야겠다."
       }
      }
     ]
@@ -4720,6 +4852,13 @@
    "icon": "keys",
    "desc_en": "A drawer key on Jace's ring. Not for any door.",
    "desc_ko": "제이스의 열쇠고리에 달린 서랍 열쇠. 문 열쇠는 아니다."
+  },
+  "house_key": {
+   "en": "Front door key",
+   "ko": "현관 열쇠",
+   "icon": "keys",
+   "desc_en": "Beth's key, from under the mat. Cold as the porch.",
+   "desc_ko": "베스가 매트 밑에 두고 간 열쇠. 현관만큼 차갑다."
   }
  },
  "objectives": {
@@ -4728,8 +4867,16 @@
    "ko": "안으로 들어가 다나의 테이프를 찾는다.",
    "hints": [
     [
-     "The front door. Beth's key.",
-     "현관문. 베스의 열쇠."
+     "The front door is locked. Beth left a key.",
+     "현관문은 잠겨 있다. 베스가 열쇠를 두고 갔다."
+    ],
+    [
+     "Look under the doormat.",
+     "현관 매트 밑을 봐."
+    ],
+    [
+     "Click the key in the inventory to pick it up, then click the front door. Click the door again to go in.",
+     "소지품에서 열쇠를 클릭해 들고 현관문을 클릭. 문을 한 번 더 클릭하면 들어간다."
     ],
     [
      "Dana's box is in the living room, off the hall.",
@@ -4746,8 +4893,8 @@
      "다나는 들은 걸 타자했다. 테이프에 있는데 그녀가 타자하지 않은 게 있나?"
     ],
     [
-     "Listen near 01:40. Her voice stops, but the tape doesn't.",
-     "01:40 근처를 들어 봐. 그녀의 목소리는 멈추지만 테이프는 멈추지 않는다."
+     "Listen near 00:48. Her voice stops, but the tape doesn't.",
+     "00:48 근처를 들어 봐. 그녀의 목소리는 멈추지만 테이프는 멈추지 않는다."
     ],
     [
      "Look at when each document says Helen found them.",
@@ -4844,6 +4991,10 @@
     [
      "The filing cabinet, right side of the room.",
      "방 오른쪽의 서류 캐비닛."
+    ],
+    [
+     "Pick up Pete's copy in the inventory and click the cabinet.",
+     "소지품에서 피트의 사본을 들고 캐비닛을 클릭."
     ]
    ]
   },
@@ -4990,6 +5141,24 @@
      "거실에 있는 다나의 상자와 덱."
     ]
    ]
+  },
+  "obj_r3": {
+   "en": "Restore Rose's tape on Dana's deck.",
+   "ko": "다나의 덱으로 로즈의 테이프를 복원한다.",
+   "hints": [
+    [
+     "Rose's recorder can play it, but the tape is warped. Dana's deck has a speed wheel and a hiss filter.",
+     "로즈의 녹음기로 틀 수는 있지만 테이프가 늘어졌다. 다나의 덱에는 속도 휠과 히스 필터가 있다."
+    ],
+    [
+     "Downstairs, in the living room: Dana's box and deck.",
+     "아래층 거실, 다나의 상자와 덱."
+    ],
+    [
+     "Click the recorder in the inventory to pick it up, then click Dana's box and deck.",
+     "소지품에서 녹음기를 클릭해 들고, 다나의 상자와 덱을 클릭."
+    ]
+   ]
   }
  },
  "evidence": {
@@ -5018,8 +5187,8 @@
    "R3: 10월 26일 헬렌의 통화: \"그 일은 오늘 밤에 내가 알아서 할게요.\""
   ],
   "ev_click_water": [
-   "Click and water on Dana's tape, 01:42 (not in her transcript)",
-   "다나의 테이프 01:42의 딸깍 소리와 물소리 (녹취록에 없음)"
+   "Click and water on Dana's tape, 00:49 (not in her transcript)",
+   "다나의 테이프 00:49의 딸깍 소리와 물소리 (녹취록에 없음)"
   ],
   "ev_dawn_vs_2340": [
    "Helen told the paper 'dawn.' The sheriff's log has her call at 23:40.",
@@ -5951,8 +6120,8 @@
     "links": [
      "C2"
     ],
-    "en": "Click, water, 01:42",
-    "ko": "딸깍, 물소리, 01:42"
+    "en": "Click, water, 00:49",
+    "ko": "딸깍, 물소리, 00:49"
    },
    "ev_recorder": {
     "pos": [
@@ -6129,8 +6298,8 @@
      {
       "say": {
        "who": "narr",
-       "en": "The water falls up off the dock. Everything here plays backwards. The counter says three minutes ten.",
-       "ko": "선착장에서 물이 위로 떨어진다. 여기선 모든 게 거꾸로 재생된다. 카운터는 3분 10초."
+       "en": "The water falls up off the dock. Everything here plays backwards. The counter says two minutes ten.",
+       "ko": "선착장에서 물이 위로 떨어진다. 여기선 모든 게 거꾸로 재생된다. 카운터는 2분 10초."
       }
      }
     ],
@@ -6147,7 +6316,7 @@
       "say": {
        "who": "narr",
        "en": "Her voice, backwards, at the exact second of the click and the water. In the boathouse.",
-       "ko": "로즈의 목소리다. 딸깍 소리와 물소리가 녹음된 바로 그 1분 42초에, 거꾸로 숨어 있었다. 보트하우스 안을 보라고."
+       "ko": "로즈의 목소리다. 딸깍 소리와 물소리가 녹음된 바로 그 49초에, 거꾸로 숨어 있었다. 보트하우스 안을 보라고."
       }
      }
     ],
@@ -6171,23 +6340,23 @@
      {
       "say": {
        "who": "narr",
-       "en": "Rewind to a minute forty-two, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.",
-       "ko": "테이프에 들어가선 안 될 소리가 녹음된 1분 42초까지 되감는다. 그리고 그 부분을 거꾸로 재생한다. 빨리 감기 말고, 원래 속도 그대로."
+       "en": "Rewind to forty-nine seconds, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.",
+       "ko": "테이프에 들어가선 안 될 소리가 녹음된 49초까지 되감는다. 그리고 그 부분을 거꾸로 재생한다. 빨리 감기 말고, 원래 속도 그대로."
       }
      },
      {
       "say": {
        "who": "narr",
-       "en": "Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 01:42.",
-       "ko": "빨리 되감으면 글자가 뭉개질 뿐이다. 그냥 '되감기'에서만, 그것도 1분 42초 가까이에서만 글자가 또렷해진다."
+       "en": "Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 00:49.",
+       "ko": "빨리 되감으면 글자가 뭉개질 뿐이다. 그냥 '되감기'에서만, 그것도 49초 가까이에서만 글자가 또렷해진다."
       }
      },
      [
       {
        "say": {
         "who": "narr",
-        "en": "REWIND ×2 until the counter reads about 01:50. Then switch to plain REWIND and let it run back through 01:42. If I overshoot, PLAY forward a few seconds and try again.",
-        "ko": "카운터가 1분 50초쯤 될 때까지 '되감기 ×2'. 그다음 그냥 '되감기'로 바꿔서 1분 42초를 거꾸로 지나가게 둔다. 지나쳤으면 '재생'으로 몇 초 앞으로 갔다가 다시 해 본다."
+        "en": "REWIND ×2 until the counter reads about 00:57. Then switch to plain REWIND and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.",
+        "ko": "카운터가 57초쯤 될 때까지 '되감기 ×2'. 그다음 그냥 '되감기'로 바꿔서 49초를 거꾸로 지나가게 둔다. 지나쳤으면 '재생'으로 몇 초 앞으로 갔다가 다시 해 본다."
        }
       }
      ]

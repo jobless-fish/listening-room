@@ -264,19 +264,62 @@ def do_sfx():
     print("sfx", len(sh))
 
 # ------------------------------------------------------------------ tapes
+def rec(rel, t0=0.0, t1=None):
+    """A recording from the repo (godot/<rel>), mono at SR, optionally cut to [t0, t1) seconds."""
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, rel), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float)
+    return x[int(t0 * SR): (int(t1 * SR) if t1 is not None else None)]
+
+def tape_degrade(x, seed=0, wow=0.004, flutter=0.0015, band=(220, 3400), drive=1.8, room=0.15):
+    """Make a clean sound sound like it was caught on Dana's cassette: speed wobble (wow and flutter),
+    the narrow band of a cheap deck, soft saturation, a couple of brief dropouts and a little room."""
+    r = np.random.default_rng(seed); n = len(x); tt = np.arange(n) / SR
+    speed = 1 + wow * np.sin(2 * math.pi * 0.55 * tt + r.uniform(0, 6)) + flutter * np.sin(2 * math.pi * 7.3 * tt + r.uniform(0, 6))
+    pos = np.clip(np.cumsum(speed) - speed[0], 0, n - 1)
+    y = np.interp(pos, np.arange(n), x)
+    y = lpf(hpf(y, band[0]), band[1])
+    y = np.tanh(drive * y / (np.abs(y).max() + 1e-9)) / math.tanh(drive)
+    dips = np.ones(n)
+    for _ in range(max(1, int(n / SR))):
+        c = int(r.uniform(0.1, 0.9) * n); w = int(r.uniform(0.02, 0.05) * SR)
+        a, b = max(0, c - w), min(n, c + w); dips[a:b] *= 1 - r.uniform(0.25, 0.5) * np.hanning(b - a)
+    y = y * dips
+    return reverb(y, 0.3, room, seed=seed + 1)[:n] if room > 0 else y
+
+def tape_door():
+    """A door in the house swings and bangs shut, heard through Dana's recorder: the creak (user recording,
+    sfx/creak.ogg, 1.0-2.9 s) runs into the slam (user recording, sfx/door_slam.ogg), a room away."""
+    cr = rec("audio/sfx/creak.ogg", 1.0, 2.9); cr = cr * env(len(cr), 0.15, 0.06) / (np.abs(cr).max() + 1e-9)
+    sl = rec("audio/sfx/door_slam.ogg", 0.03); sl = lpf(sl, 2600) / (np.abs(sl).max() + 1e-9)
+    out = np.zeros(len(cr) + len(sl)); place(out, cr * 0.55, 0.0); place(out, sl * 0.9, len(cr) / SR - 0.04)
+    return norm(tape_degrade(out, 31), 0.42)
+
+# The first tape (slice01.json, tape_dana_01): the cues there say when each line starts; these say where the
+# sounds sit. Keep them in step with slice01.json (hidden_sounds, gate_time) and the transcript stamps.
+TAPE1_LEN = 82.0
+TAPE1_DOOR = 29.0        # [a door creaks, then bangs shut] (in the transcript; the slam lands at about 30.9)
+TAPE1_CLICK = 49.5       # the recorder click and water Dana didn't type (MARK finds it)
+TAPE1_LATE = 71.0        # the click and water again, closer, with a pen tapping under it
+
 def do_tapes():
     sl = json.load(open(os.path.join(ROOT, "data", "slice01.json")))
-    cues = sl["audio"]["cues"]; L = 152.0
+    cues = sl["audio"]["cues"]; L = TAPE1_LEN
     tape = hpf(noise(L, 300), 1500) * 0.03 + np.sin(2 * math.pi * 47 * t(L)) * 0.004
     for c in cues:
-        v = babble.line("dana", c["text"].replace("f[censor]ucki[/censor]ng", "f[censor]ucki[/censor]ng"))
+        v = babble.line("dana", c["text"])
         v = bpf(v, 1700, 0.6) * 0.9
         maxn = int((c["end"] - c["start"] + 0.5) * SR); v = v[:maxn] * env(min(len(v), maxn), .01, .15)
         place(tape, v * 0.6, c["start"] + 0.15)
-    place(tape, creak(1.2, 150, 77) * 0.35, 58.0)                       # decoy: in the transcript
-    place(tape, np.concatenate([click(.04, 2800, .5, 78), np.zeros(int(.25 * SR)), water(1.2, 79) * .4]), 102.0)  # hidden
-    late = np.concatenate([click(.04, 2800, .8, 80), np.zeros(int(.2 * SR)), water(1.6, 81) * .7]); place(tape, late, 136.0)
-    for k in range(18): place(tape, click(.015, 1900, .25, 90 + k % 3), 137.0 + k * 0.42)   # pen tapping under it
+    place(tape, tape_door(), TAPE1_DOOR)                                                   # decoy: in the transcript
+    hid = np.concatenate([click(.04, 2800, .5, 78), np.zeros(int(.25 * SR)), water(1.2, 79) * .4])
+    place(tape, norm(tape_degrade(hid, 78, room=0.08), 0.32), TAPE1_CLICK)                 # hidden
+    late = np.concatenate([click(.04, 2800, .8, 80), np.zeros(int(.2 * SR)), water(1.6, 81) * .7])
+    place(tape, norm(tape_degrade(late, 80, room=0.08), 0.5), TAPE1_LATE)
+    pen = np.zeros(int(8.0 * SR))
+    for k in range(18): place(pen, click(.015, 1900, .25, 90 + k % 3), k * 0.42)          # pen tapping under it
+    place(tape, norm(tape_degrade(pen, 90, room=0.05), 0.2), TAPE1_LATE + 1.0)
     save(os.path.join(OUT, "dana_tape_01.wav"), norm(tape, 0.8))
     print("dana tape", L)
 

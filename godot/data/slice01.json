@@ -6,96 +6,96 @@
   "text": "Dana's tape ends. The click and the water come again, closer.\nSomething in the house is still recording."
  },
  "evidence_titles": {
-  "ev_click_water": "Click and water on the tape, 01:42 (not in the transcript)",
+  "ev_click_water": "Click and water on the tape, 00:49 (not in the transcript)",
   "ev_dawn_vs_2340": "Helen told the paper she found them at dawn. The sheriff's log says she called at 23:40.",
   "ev_same_source": "Both of Pete Lund's articles cite 'a close family friend.'"
  },
  "audio": {
   "id": "tape_dana_01",
   "stream": "res://audio/dana_tape_01.wav",
-  "gate_time": 120.0,
+  "gate_time": 60.0,
   "gate_flag": "contradiction_dawn",
   "cues": [
    {
     "start": 0.0,
-    "end": 7.0,
+    "end": 3.8,
     "text": "This is Dana Ortiz. Tape one. The Marlow house, October.",
     "glitch": 0.05,
     "text_ko": "다나 오르티스입니다. 테이프 1번. 말로 가, 10월."
    },
    {
-    "start": 8.0,
-    "end": 16.0,
+    "start": 5.0,
+    "end": 9.2,
     "text": "Two sisters, Rose and Lily. Five years now. Everyone agrees on the story.",
     "glitch": 0.1,
     "text_ko": "두 자매, 로즈와 릴리. 벌써 5년이 됐어요. 다들 이야기에 동의하죠."
    },
    {
-    "start": 18.0,
-    "end": 27.0,
+    "start": 10.0,
+    "end": 16.2,
     "text": "Pete Lund wrote it. A knocked-up girl, grief and shame. Tidy. Too f[censor]ucki[/censor]ng tidy.",
     "glitch": 0.15,
     "text_ko": "피트 룬드가 썼어요. 배 불러 온 여자애, 슬픔과 수치심. 깔끔하죠. 좆[censor]나[/censor]게 깔끔해요."
    },
    {
-    "start": 30.0,
-    "end": 40.0,
+    "start": 17.0,
+    "end": 23.2,
     "text": "The house is cold. Mrs. Hale won't see me. Her lawyer says if I try, he'll sue me down to my fillings.",
     "glitch": 0.2,
     "text_ko": "집이 추워요. 헤일 부인은 저를 만나려 하지 않아요. 변호사가 그러더군요, 시도라도 하면 제 금니까지 털어 가겠다고."
    },
    {
-    "start": 42.0,
-    "end": 52.0,
+    "start": 24.0,
+    "end": 27.8,
     "text": "I'm in the kitchen. Nothing here but the clock and the water pipes.",
     "glitch": 0.25,
     "text_ko": "지금 부엌이에요. 시계랑 수도관 소리 말고는 아무것도 없어요."
    },
    {
-    "start": 56.0,
-    "end": 62.0,
+    "start": 33.5,
+    "end": 36.1,
     "text": "Door's loose. Wind, probably.",
     "glitch": 0.3,
     "text_ko": "문이 헐거워요. 아마 바람이겠죠."
    },
    {
-    "start": 64.0,
-    "end": 78.0,
+    "start": 37.0,
+    "end": 41.7,
     "text": "Rose recorded everything. Her professor said so. Where did those tapes go?",
     "glitch": 0.3,
     "text_ko": "로즈는 모든 걸 녹음했어요. 교수님이 그러셨죠. 그 테이프들은 다 어디로 갔을까?"
    },
    {
-    "start": 80.0,
-    "end": 96.0,
+    "start": 43.0,
+    "end": 47.9,
     "text": "I keep a list. What's written down. What isn't. The paper says one thing.",
     "glitch": 0.35,
     "text_ko": "저는 목록을 두 개 만들어요. 적힌 것과 적히지 않은 것. 신문은 한쪽 이야기만 해요."
    },
    {
-    "start": 98.0,
-    "end": 112.0,
+    "start": 52.0,
+    "end": 55.6,
     "text": "Did you hear that? No. Nothing. Jesus Christ. Keep going.",
     "glitch": 0.6,
     "text_ko": "들었어요? 아뇨. 아무것도 아니에요. 맙소사. 계속하죠."
    },
    {
-    "start": 114.0,
-    "end": 119.0,
+    "start": 57.0,
+    "end": 59.7,
     "text": "Okay. Let me look at the papers again.",
     "glitch": 0.2,
     "text_ko": "좋아요. 서류를 다시 한번 볼게요."
    },
    {
-    "start": 122.0,
-    "end": 134.0,
+    "start": 61.0,
+    "end": 66.3,
     "text": "I'm stopping here. They sent a letter. A lawyer's letter. I can't afford to be right.",
     "glitch": 0.25,
     "text_ko": "여기서 멈출게요. 편지가 왔어요. 변호사 서한이요. 제가 옳다 해도, 소송을 버틸 돈이 없어요."
    },
    {
-    "start": 136.0,
-    "end": 150.0,
+    "start": 67.0,
+    "end": 70.4,
     "text": "There's something in the house. I think it's still listening.",
     "glitch": 0.5,
     "text_ko": "이 집에 뭔가 있어요. 아직도 듣고 있는 것 같아요."
@@ -103,15 +103,15 @@
   ],
   "hidden_sounds": [
    {
-    "time": 58.0,
-    "window": 1.5,
-    "label": "door creak",
+    "time": 30.6,
+    "window": 1.8,
+    "label": "door",
     "known": true,
-    "found_text": "The creak. Dana already noted it in her transcript.",
-    "found_text_ko": "삐걱거림. 다나가 이미 녹취록에 적어 놓았다."
+    "found_text": "The door. Dana already noted it in her transcript.",
+    "found_text_ko": "문소리. 다나가 이미 녹취록에 적어 놓았다."
    },
    {
-    "time": 102.0,
+    "time": 49.5,
     "window": 1.2,
     "label": "click and water",
     "known": false,
@@ -128,57 +128,57 @@
    "text_ko": "다나: 다나 오르티스입니다. 테이프 1번. 말로 가, 10월."
   },
   {
-   "time": "00:08",
+   "time": "00:05",
    "text": "DANA: Two sisters, Rose and Lily. Five years now. Everyone agrees on the story.",
    "text_ko": "다나: 두 자매, 로즈와 릴리. 벌써 5년이 됐어요. 다들 이야기에 동의하죠."
   },
   {
-   "time": "00:18",
+   "time": "00:10",
    "text": "DANA: Pete Lund wrote it. A knocked-up girl, grief and shame. Tidy. Too f[censor]ucki[/censor]ng tidy.",
    "text_ko": "다나: 피트 룬드가 썼어요. 배 불러 온 여자애, 슬픔과 수치심. 깔끔하죠. 좆[censor]나[/censor]게 깔끔해요."
   },
   {
-   "time": "00:30",
+   "time": "00:17",
    "text": "DANA: The house is cold. Mrs. Hale won't see me.",
    "text_ko": "다나: 집이 추워요. 헤일 부인은 저를 만나려 하지 않아요."
   },
   {
-   "time": "00:42",
+   "time": "00:24",
    "text": "DANA: I'm in the kitchen. Nothing here but the clock and the water pipes.",
    "text_ko": "다나: 지금 부엌이에요. 시계랑 수도관 소리 말고는 아무것도 없어요."
   },
   {
-   "time": "00:58",
-   "text": "[door creaks]",
-   "text_ko": "[문이 삐걱거림]"
+   "time": "00:29",
+   "text": "[a door creaks, then bangs shut]",
+   "text_ko": "[문이 삐걱이다가 쾅 닫힘]"
   },
   {
-   "time": "01:04",
+   "time": "00:37",
    "text": "DANA: Rose recorded everything. Where did those tapes go?",
    "text_ko": "다나: 로즈는 모든 걸 녹음했어요. 그 테이프들은 다 어디로 갔을까?"
   },
   {
-   "time": "01:20",
+   "time": "00:43",
    "text": "DANA: I keep a list. What's written down. What isn't.",
    "text_ko": "다나: 저는 목록을 두 개 만들어요. 적힌 것과 적히지 않은 것."
   },
   {
-   "time": "01:38",
+   "time": "00:52",
    "text": "DANA: Did you hear that? No. Nothing. Jesus Christ. Keep going.",
    "text_ko": "다나: 들었어요? 아뇨. 아무것도 아니에요. 맙소사. 계속하죠."
   },
   {
-   "time": "01:54",
+   "time": "00:57",
    "text": "DANA: Okay. Let me look at the papers again.",
    "text_ko": "다나: 좋아요. 서류를 다시 한번 볼게요."
   },
   {
-   "time": "02:02",
+   "time": "01:01",
    "text": "DANA: I'm stopping here. They sent a letter.",
    "text_ko": "다나: 여기서 멈출게요. 편지가 왔어요."
   },
   {
-   "time": "02:16",
+   "time": "01:07",
    "text": "DANA: There's something in the house.",
    "text_ko": "다나: 이 집에 뭔가 있어요."
   }
@@ -299,7 +299,7 @@
   "text": "다나의 테이프가 끝난다. 딸깍 소리와 물소리가 더 가까이에서 다시 들려온다.\n집 안의 무언가가 아직도 녹음하고 있다."
  },
  "evidence_titles_ko": {
-  "ev_click_water": "테이프 속 딸깍 소리와 물소리, 01:42 (녹취록에 없음)",
+  "ev_click_water": "테이프 속 딸깍 소리와 물소리, 00:49 (녹취록에 없음)",
   "ev_dawn_vs_2340": "헬렌은 신문에 새벽에 발견했다고 말했다. 보안관 일지에는 23:40에 신고했다고 적혀 있다.",
   "ev_same_source": "피트 룬드의 두 기사 모두 '가까운 가족 친구'를 인용한다."
  },
@@ -315,7 +315,7 @@
    "marked": "Marked %s. Nothing out of place here.",
    "box": "DANA'S BOX",
    "guide_listen": "Listen. Dana typed what she heard; if the tape has a sound she didn't type, press MARK on it.",
-   "guide_box": "The tape stops at 02:00. Open Dana's papers. Click a line, then a line in another paper that contradicts it. Then FLAG.",
+   "guide_box": "The tape stops at 01:00. Open Dana's papers. Click a line, then a line in another paper that contradicts it. Then FLAG.",
    "guide_finish": "The tape runs on by itself. Let it finish.",
    "compare": "COMPARE TWO LINES",
    "pick_a": "click a line in a paper",
@@ -324,8 +324,8 @@
    "evidence": "EVIDENCE",
    "hints_listen": [
     "Dana typed what she heard. Is there anything on the tape that she didn't type?",
-    "Listen near 01:40. Her voice stops, but the tape doesn't.",
-    "MARK at about 01:42. A click, then water."
+    "Listen near 00:48. Her voice stops, but the tape doesn't.",
+    "MARK at about 00:49. A click, then water."
    ],
    "hints_box": [
     "The paper and the log should agree about one night. Do they?",
@@ -344,7 +344,7 @@
    "marked": "%s에 표시함. 여기에는 이상한 점이 없다.",
    "box": "다나의 상자",
    "guide_listen": "테이프를 들어 보세요. 다나는 들은 걸 타자했습니다. 녹취록에 없는 소리가 들리면 그 순간 MARK를 누르세요.",
-   "guide_box": "테이프가 02:00에서 멈췄습니다. 다나의 서류를 보세요. 한 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'를 누르세요.",
+   "guide_box": "테이프가 01:00에서 멈췄습니다. 다나의 서류를 보세요. 한 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'를 누르세요.",
    "guide_finish": "테이프가 저절로 다시 돌아갑니다. 끝까지 들어 보세요.",
    "compare": "두 문장 비교",
    "pick_a": "서류에서 문장 하나를 클릭",
@@ -353,8 +353,8 @@
    "evidence": "증거",
    "hints_listen": [
     "다나는 들리는 대로 타자했습니다. 테이프에는 있는데 그녀가 타자하지 않은 소리가 있나요?",
-    "01:40 근처를 들어 보세요. 그녀의 목소리는 멈추지만, 테이프는 멈추지 않습니다.",
-    "01:42쯤에 MARK하세요. 딸깍 소리, 그리고 물소리."
+    "00:48 근처를 들어 보세요. 그녀의 목소리는 멈추지만, 테이프는 멈추지 않습니다.",
+    "00:49쯤에 MARK하세요. 딸깍 소리, 그리고 물소리."
    ],
    "hints_box": [
     "신문과 일지는 그날 밤에 대해 일치해야 합니다. 일치하나요?",

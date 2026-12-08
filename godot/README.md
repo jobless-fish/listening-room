@@ -4,14 +4,14 @@ Godot **4.7** (GL Compatibility). Open this folder in Godot (Project Manager →
 
 ## What is playable
 Title screen (the house with one red window; the sisters appear only in the lake's reflection), then all of
-Chapter 1 (arrival → hall → living room → Dana's tape and papers at the desk) and all of Chapter 2
-(upstairs → Rose's room → closet key → window pole → attic → sewing tin → restore tape R3 → the ghost tape →
+Chapter 1 (arrival → the key under the mat → use it on the front door → hall → living room → Dana's tape and papers at the desk) and all of Chapter 2
+(upstairs → Rose's room → closet key → window pole → attic → sewing tin (Rose's recorder) → use the recorder on Dana's deck in the living room → restore tape R3 → the ghost tape →
 P5 the phone bill in the hall console → Pete Lund's card in Dana's box → the call to Pete on the hall phone →
-the study door opens → end of Chapter 2), and all of Chapter 3 "The Frame" (the study → the MEDICAL drawer →
+the study door opens → end of Chapter 2), and all of Chapter 3 "The Frame" (the study → the MEDICAL drawer → use Pete's copy on it →
 P6 the forgery table: link fields across the forged copy, the 1989 genuine letter and the clinic-closing clipping,
 inspect the copy border under the lens → P7 the Royal typewriter: type a test sentence and match the worn e, the
 high r and the clipped g → the kitchen junk drawer receipt → Dana's lawyer letter → the typewriter types by itself),
-then the dream "The Tape Under the Water": a black lake with five listening puzzles (rewind to 01:42 at -1x,
+then the dream "The Tape Under the Water": a black lake with five listening puzzles (rewind to 00:49 at -1x,
 splice words into a gap of the right length, hold your breath to stop a drowned clock at 23:40, untangle threads into
 a house, lights-out on the house's reflection); five red lotuses raise Lily's door out of the water.
 then Chapter 4 "Lily and the Water" (Lily's room → the sketchbook and the Walkman ghost tape → out the front door to the dock
@@ -84,9 +84,9 @@ If you see "Identifier not declared" for classes like `Cue` or `CassetteDeck`, u
 ## How to play the slice
 
 1. PLAY the tape. Read the typed transcript while it runs.
-2. Find the sound that is **not** in the transcript (about 01:42). Rewind, listen again, press MARK on it.
+2. Find the sound that is **not** in the transcript (about 00:49). Rewind, listen again, press MARK on it.
 3. Open the three documents. Click two passages that conflict (A and B), then FLAG CONTRADICTION. The required pair is the dawn story and the sheriff's log.
-4. The tape now plays past 02:00. Let it finish for the end card.
+4. The tape now plays past 01:00. Let it finish for the end card.
 
 ## Layout
 
@@ -113,12 +113,12 @@ Edit `data/slice01.json`: add a doc with `field` blocks, add a `contradictions` 
 
 - Placeholder audio has no real voice; the glitching subtitles carry the meaning.
 - REW and FF step through short high-pitched snippets (Godot cannot play audio backwards).
-- The document viewer uses plain text on a paper color, no art yet.
+- The document viewer shows each paper as a typeset picture (`art/docs/make_docs_desk.py`) with clickable lines; in Korean a translation card sits beside it.
 - No save, no menu, no settings. By design for the slice.
 
 ## First things to verify
 
 1. The tape plays, the counter moves, and the VU needle reacts.
-2. MARK at about 01:42 grants the evidence card; MARK at about 00:58 says it is already in the transcript.
-3. The tape stops at 02:00 with the gate message until the dawn contradiction is flagged.
+2. MARK at about 00:49 grants the evidence card; MARK on the door at about 00:30 says it is already in the transcript.
+3. The tape stops at 01:00 with the gate message until the dawn contradiction is flagged.
 4. The retro shader renders on the container (if not, remove the material in `main.gd` and add the shader to a full-screen `ColorRect` with `hint_screen_texture`).

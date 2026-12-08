@@ -56,7 +56,10 @@ func play() -> void:
 	for line in tape["lines"]:
 		_ctr.text = str(line.get("t", _ctr.text))
 		if line.has("sfx"):
-			game.call("play_sfx", str(line["sfx"]), float(line.get("db", -6.0)))
+			# a sound described on the tape was recorded with it: it goes through the tape's own bus, degraded like
+			# the voices. The deck's own buttons and counter are in the room, clean.
+			var on_tape: bool = line.has("cue_en")
+			game.call("play_sfx", str(line["sfx"]), float(line.get("db", -6.0)) + (3.0 if on_tape else 0.0), &"TapeVoice" if on_tape else &"Sfx")
 		var g: float = float(line.get("g", 0.0))
 		if g > 0.25:
 			pm.set_shader_parameter("glitch", g * 0.5)
