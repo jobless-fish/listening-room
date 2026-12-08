@@ -186,7 +186,7 @@ func _hide_menu() -> void:
 
 func _item(text: String, id: String, quiet := false) -> Button:
 	var b := Button.new()
-	b.text = "—  " + text
+	b.text = "—  " + Ink.keep_words(text)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(460, 0)

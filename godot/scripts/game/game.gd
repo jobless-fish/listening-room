@@ -205,7 +205,7 @@ func set_tint(v: float) -> void:
 		world.add_child(_tint_rect)
 	create_tween().tween_property(_tint_rect, "color:a", 0.62 * v, 2.0)
 
-## Chapter select: the interlude after chapter 3.
+## Chapter select: the dream after chapter 3.
 func start_dream() -> void:
 	for f in ["door_opened", "note_read", "answering_machine_seen", "ch1_done", "rose_spoke", "bill_found", "c1_verified",
 			"verified_C1", "got_pete_card", "pete_called", "study_ajar", "ch2_done", "r3_restored", "ch3_started", "ch3_done"]:
@@ -243,7 +243,7 @@ func start_ch5() -> void:
 	GameState.give("desk_key")
 	await run([{"seq": "ch5_start"}])
 
-## The dream interlude: a full-screen hub over everything else; the house's sound goes, wind and crackle come in.
+## The dream: a full-screen hub over everything else; the house's sound goes, wind and crackle come in.
 func dream_scene(id: String) -> void:
 	var nb := nb_button.visible; var inv := inv_box.visible
 	nb_button.visible = false; inv_box.visible = false

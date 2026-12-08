@@ -103,5 +103,8 @@ static func _localize(v, lang: String):
 		if str(k).ends_with(suffix):
 			continue
 		var tk := str(k) + suffix
-		out[k] = _localize(d[tk] if d.has(tk) else d[k], lang)
+		var val = _localize(d[tk] if d.has(tk) else d[k], lang)
+		if lang == "ko" and typeof(val) == TYPE_STRING:
+			val = Ink.keep_words(val)
+		out[k] = val
 	return out

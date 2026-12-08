@@ -1,10 +1,10 @@
-# Dream 1 (interlude after 3.6): "The Tape Under the Water". The dream is the inside of a tape: a reel lying in a
+# Dream 1 (the dream after 3.6): "The Tape Under the Water". The dream is the inside of a tape: a reel lying in a
 # black lake like an island, the ribbon unspooled across the water past five stations. Each station is a different
 # way of listening. Solving one opens a red lotus (홍련) on the water there; five, and the lake gives up Lily's door.
 def D(en, ko, who="narr"): return {"say": {"who": who, "en": en, "ko": ko}}
 
 dream = {
- "title": {"en": "INTERLUDE · THE TAPE UNDER THE WATER", "ko": "막간 · 물 아래의 테이프"},
+ "title": {"en": "DREAM · THE TAPE UNDER THE WATER", "ko": "꿈 · 물 아래의 테이프"},
  "intro": [
   D("I don't remember falling asleep at his desk. I remember the ribbon. It kept coming off the reel, and I kept letting it.",
     "그의 책상에서 잠든 기억은 없다. 기억나는 건 리본뿐이다. 릴에서 자꾸 풀려 나왔고, 나는 자꾸 그냥 두었다."),

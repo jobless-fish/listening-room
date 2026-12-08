@@ -11,7 +11,7 @@ the study door opens → end of Chapter 2), and all of Chapter 3 "The Frame" (th
 P6 the forgery table: link fields across the forged copy, the 1989 genuine letter and the clinic-closing clipping,
 inspect the copy border under the lens → P7 the Royal typewriter: type a test sentence and match the worn e, the
 high r and the clipped g → the kitchen junk drawer receipt → Dana's lawyer letter → the typewriter types by itself),
-then the dream interlude "The Tape Under the Water": a black lake with five listening puzzles (rewind to 01:42 at -1x,
+then the dream "The Tape Under the Water": a black lake with five listening puzzles (rewind to 01:42 at -1x,
 splice words into a gap of the right length, hold your breath to stop a drowned clock at 23:40, untangle threads into
 a house, lights-out on the house's reflection); five red lotuses raise Lily's door out of the water.
 then Chapter 4 "Lily and the Water" (Lily's room → the sketchbook and the Walkman ghost tape → out the front door to the dock
@@ -21,7 +21,7 @@ two questions → the nightmare with the MISSING poster), and Chapter 5 "The Hea
 Dana's box, second layer → P11 link "the road" → dusk, Helen at the door → P12 the interview: openness 0–4, three layers,
 missteps, the admission clip → P13 the broadcast edit: six segments, 24 minutes, name the driver or not → Thursday on air →
 one of three endings (FULL TRUTH, THE TIDY STORY, THE VOICES) → a week later, the last tape → credits).
-Chapter select on the title screen starts at Chapter 2, Chapter 3, the interlude, Chapter 4 or Chapter 5.
+Chapter select on the title screen starts at Chapter 2, Chapter 3, the dream, Chapter 4 or Chapter 5.
 Title and end cards play "The Lakehouse at Midnight" (Suno, by the project owner).
 Korean and English subtitles (**L** switches). Voices are the procedural whisper-babble; censored words bleep and the subtitle glitches.
 

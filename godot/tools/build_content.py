@@ -1,5 +1,8 @@
 # Builds data/game.json: rooms, hotspots, sequences for the playable Chapter 1 + Chapter 2.
 # Text is canon from script/ and script_ko/. Run: python3 -I tools/build_content.py  (from godot/)
+# NOTE (Dec 2026): data/game.json has since been edited in place (number style, transitions, the
+# dialogue passes in tools/dialogue_pass_*.py ...). Re-running this script would undo those edits:
+# treat game.json as the source of truth, or port the edits here first.
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 

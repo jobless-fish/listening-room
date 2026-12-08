@@ -168,7 +168,7 @@ func _items(page: String) -> Array:
 		return [["ch1", "1장  ·  테이프 제로" if ko else "1  ·  TAPE ZERO"],
 				["ch2", "2장  ·  로즈" if ko else "2  ·  ROSE"],
 				["ch3", "3장  ·  누명" if ko else "3  ·  THE FRAME"],
-				["dream", "막간  ·  물 아래의 테이프" if ko else "INTERLUDE  ·  THE TAPE UNDER THE WATER"],
+				["dream", "꿈  ·  물 아래의 테이프" if ko else "DREAM  ·  THE TAPE UNDER THE WATER"],
 				["ch4", "4장  ·  릴리와 물" if ko else "4  ·  LILY AND THE WATER"],
 				["ch5", "5장  ·  청문" if ko else "5  ·  THE HEARING"],
 				["back", "←  뒤로" if ko else "←  BACK"]]

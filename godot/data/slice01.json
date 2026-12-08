@@ -70,7 +70,7 @@
     "end": 96.0,
     "text": "I keep a list. What's written down. What isn't. The paper says one thing.",
     "glitch": 0.35,
-    "text_ko": "저는 목록을 만들어요. 적힌 것. 적히지 않은 것. 신문은 한 가지를 말해요."
+    "text_ko": "저는 목록을 두 개 만들어요. 적힌 것과 적히지 않은 것. 신문은 한쪽 이야기만 해요."
    },
    {
     "start": 98.0,
@@ -91,7 +91,7 @@
     "end": 134.0,
     "text": "I'm stopping here. They sent a letter. A lawyer's letter. I can't afford to be right.",
     "glitch": 0.25,
-    "text_ko": "여기서 멈출게요. 편지가 왔어요. 변호사 서한이요. 저는 옳을 형편이 못 돼요."
+    "text_ko": "여기서 멈출게요. 편지가 왔어요. 변호사 서한이요. 제가 옳다 해도, 소송을 버틸 돈이 없어요."
    },
    {
     "start": 136.0,
@@ -160,7 +160,7 @@
   {
    "time": "01:20",
    "text": "DANA: I keep a list. What's written down. What isn't.",
-   "text_ko": "다나: 저는 목록을 만들어요. 적힌 것. 적히지 않은 것."
+   "text_ko": "다나: 저는 목록을 두 개 만들어요. 적힌 것과 적히지 않은 것."
   },
   {
    "time": "01:38",
@@ -285,7 +285,7 @@
     "ev_same_source"
    ],
    "resolution_text": "Same phrase, fifteen years apart: 'a close family friend'. One source for the Hale family, never named. Either Pete was lazy or somebody was feeding him.",
-   "resolution_text_ko": "15년의 간격을 두고 같은 표현이다: '가까운 가족 친구'. 헤일 가에 대한 취재원은 하나, 이름은 끝내 없음. 피트가 게을렀거나, 누군가 그에게 떠먹여 줬거나."
+   "resolution_text_ko": "15년 간격을 두고 똑같은 표현이 나온다. '가까운 가족 친구'. 헤일 가 기사의 취재원은 두 번 다 같은 사람이고, 이름은 한 번도 나오지 않는다. 피트가 게을렀거나, 누군가 피트에게 이야기를 떠먹여 줬거나."
   }
  ],
  "intro_ko": "다나 오르티스의 카세트, 그리고 그녀의 서류 상자. 테이프부터 들어 보자.",

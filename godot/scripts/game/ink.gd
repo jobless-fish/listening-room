@@ -23,7 +23,7 @@ static func font(kind: String = "body") -> Font:
 
 static func label(text: String, size: int, kind := "body", col := PAPER) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = keep_words(text)
 	l.add_theme_font_override("font", font(kind))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
@@ -42,4 +42,24 @@ static func t(d: Dictionary, key := "") -> String:
 	# picks the "en"/"ko" (or "<key>_en"/"<key>_ko") string for the current language
 	var k := (key + "_" if key != "" else "") + GameState.lang
 	var fallback := (key + "_" if key != "" else "") + "en"
-	return str(d.get(k, d.get(fallback, "")))
+	var s := str(d.get(k, d.get(fallback, "")))
+	return keep_words(s) if GameState.lang == "ko" else s
+
+## Korean wraps between any two syllables by default, so a word can be cut in half at the end of a
+## line. A WORD JOINER (U+2060, invisible) between the syllables of each word makes the text wrap
+## only at spaces. Idempotent; leaves text without Hangul untouched.
+const WJ := "\u2060"
+static func keep_words(s: String) -> String:
+	var n := s.length()
+	if n < 2:
+		return s
+	var out := PackedStringArray()
+	var prev_h := false
+	for i in n:
+		var c := s.unicode_at(i)
+		var h := c >= 0xAC00 and c <= 0xD7A3
+		if h and prev_h:
+			out.append(WJ)
+		out.append(s[i])
+		prev_h = h
+	return "".join(out)

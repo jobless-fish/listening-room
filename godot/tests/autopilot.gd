@@ -71,7 +71,7 @@ func _play() -> void:
 		await _title_check()
 		return
 	var t0 := Time.get_ticks_msec()
-	GameState.set_flag(&"_autopilot")   # lets the dream interlude play itself
+	GameState.set_flag(&"_autopilot")   # lets the dream play itself
 	if "--board" in OS.get_cmdline_user_args():
 		await game.start_ch3()
 		await _idle()

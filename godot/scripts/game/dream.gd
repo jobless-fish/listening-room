@@ -1,5 +1,5 @@
 extends Control
-## Dream 1, "The Tape Under the Water" (interlude after 3.6).
+## Dream 1, "The Tape Under the Water" (the dream after 3.6).
 ## A hub (black lake, a reel island, the tape across the water) with five stations, each a different way of listening:
 ##   reverse  - a rewind lever and a counter: read Rose's backwards line at 01:42, played back at exactly -1x
 ##   splice   - fill a gap in the reel with word strips; HER is offered and is too long
