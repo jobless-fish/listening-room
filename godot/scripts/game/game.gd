@@ -335,9 +335,11 @@ func _build_tree() -> void:
 	toast.add_theme_constant_override("outline_size", 6)
 	toast.modulate.a = 0.0
 	hud.add_child(toast)
+	# the hotbar: four numbered slots at the bottom centre; 1-4 picks a thing up (the same key again puts it away)
 	inv_box = HBoxContainer.new()
-	inv_box.position = Vector2(820, 700)
-	inv_box.add_theme_constant_override("separation", 8)
+	inv_box.position = Vector2(BASE.x / 2, BASE.y - HOTBAR_SLOT - 14)
+	inv_box.add_theme_constant_override("separation", HOTBAR_GAP)
+	inv_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(inv_box)
 	nb_button = Button.new()
 	nb_button.position = Vector2(24, 728)
@@ -396,6 +398,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		drop_item()
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
+		var slot := -1
+		if ev.keycode >= KEY_1 and ev.keycode < KEY_1 + HOTBAR_SIZE:
+			slot = ev.keycode - KEY_1
+		elif ev.keycode >= KEY_KP_1 and ev.keycode < KEY_KP_1 + HOTBAR_SIZE:
+			slot = ev.keycode - KEY_KP_1
+		if slot >= 0:
+			select_slot(slot)
+			return
 		match ev.keycode:
 			KEY_N, KEY_TAB:
 				toggle_notebook()
@@ -444,6 +454,9 @@ func _process(delta: float) -> void:
 		hover_label.position = (m + Vector2(22, 16)).clamp(Vector2(8, 8), BASE - Vector2(300, 40))
 	if hover_box.visible:
 		hover_box.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() / 220.0)
+	# the hotbar steps back under a subtitle (they share the bottom of the screen) and comes back after
+	var want := 0.18 if subs.is_open() else 1.0
+	inv_box.modulate.a = move_toward(inv_box.modulate.a, want, delta * 4.0)
 
 func _on_click(h: Dictionary) -> void:
 	if busy or notebook.visible:
@@ -472,8 +485,8 @@ func _on_click(h: Dictionary) -> void:
 			if _uses_item(h, it) and not _item_hint_shown.has(it):
 				_item_hint_shown[it] = true
 				var ko := GameState.lang == "ko"
-				show_toast(("가진 것 중에 쓸 만한 게 있다: %s — 아래 소지품에서 클릭해 들고, 여기를 클릭." % Ink.t(data["items"][it])) if ko
-					else ("Something I'm carrying might work here: %s. Click it in the inventory, then click here." % Ink.t(data["items"][it])))
+				show_toast(("가진 것 중에 쓸 만한 게 있다: %s — 아래 소지품에서 클릭하거나 숫자 키로 들고, 여기를 클릭." % Ink.t(data["items"][it])) if ko
+					else ("Something I'm carrying might work here: %s. Pick it up from the bar below (click it or press its number), then click here." % Ink.t(data["items"][it])))
 				break
 
 var _item_hint_shown := {}
@@ -487,7 +500,7 @@ func hold_item(it: String) -> void:
 	var d: Dictionary = data["items"][it]
 	cursor.set("held", load("res://assets/items/%s.png" % d["icon"]))
 	var ko := GameState.lang == "ko"
-	show_toast(Ink.t(d) + " — " + Ink.t(d, "desc") + ("   (쓸 곳을 클릭 · 우클릭으로 내려놓기)" if ko else "   (click where to use it · right-click to put it away)"))
+	show_toast(Ink.t(d) + " — " + Ink.t(d, "desc") + ("   (쓸 곳을 클릭 · 같은 숫자 키나 우클릭으로 내려놓기)" if ko else "   (click where to use it · same number or right-click to put it away)"))
 	play_sfx("pickup", -10.0)
 	_refresh_inventory()
 
@@ -502,12 +515,22 @@ func _on_slot(ev: InputEvent, it: String) -> void:
 	if not (ev is InputEventMouseButton and ev.pressed) or busy or notebook.visible:
 		return
 	if ev.button_index == MOUSE_BUTTON_LEFT:
-		if held_item == it:
-			drop_item()
-		else:
-			hold_item(it)
+		_toggle_item(it)
 	elif ev.button_index == MOUSE_BUTTON_RIGHT:
 		drop_item()
+	get_viewport().set_input_as_handled()
+
+## Number key i (0-based): pick up the thing in that slot, or put it away if it is already in hand.
+func select_slot(i: int) -> void:
+	if busy or notebook.visible or not inv_box.visible or i < 0 or i >= _slots.size() or _slots[i] == "":
+		return
+	_toggle_item(_slots[i])
+
+func _toggle_item(it: String) -> void:
+	if held_item == it:
+		drop_item()
+	else:
+		hold_item(it)
 
 ## Used by the autopilot / tests.
 func click_hotspot(hid: String) -> bool:
@@ -1359,37 +1382,83 @@ func show_toast(t: String) -> void:
 	tw.tween_interval(3.2)
 	tw.tween_property(toast, "modulate:a", 0.0, 0.8)
 
+## The game never has more than two things in hand at once (brass key + pole; Pete's copy + Jace's key),
+## so four slots, keys 1-4, are plenty. Like a hotbar, a thing keeps its slot until it is used up.
+const HOTBAR_SIZE := 4
+const HOTBAR_SLOT := 60   # outer size of one slot
+const HOTBAR_GAP := 6
+var _slots: Array[String] = ["", "", "", ""]
+
 func _refresh_inventory() -> void:
 	if held_item != "" and not held_item in GameState.items:
 		held_item = ""
 		cursor.set("held", null)
-	for c in inv_box.get_children():
-		c.queue_free()
+	# keep each thing in its slot; a new thing takes the first free one
+	var fresh: Array[String] = []
+	for i in _slots.size():
+		if _slots[i] != "" and not _slots[i] in GameState.items:
+			_slots[i] = ""
 	for it in GameState.items:
-		var d: Dictionary = data["items"][it]
+		if not it in _slots:
+			var free := _slots.find("")
+			if free < 0:
+				_slots.append(it)   # never expected; the bar just grows rather than lose something
+			else:
+				_slots[free] = it
+			fresh.append(it)
+	for c in inv_box.get_children():
+		inv_box.remove_child(c)
+		c.queue_free()
+	var ko := GameState.lang == "ko"
+	for i in _slots.size():
+		var it: String = _slots[i]
+		var held: bool = it != "" and it == held_item
 		var slot := PanelContainer.new()
-		var held: bool = it == held_item
-		slot.add_theme_stylebox_override("panel", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.8), Ink.RED if held else Color(Ink.PAPER, 0.35)))
-		if held:
-			(slot.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
-		slot.tooltip_text = Ink.t(d) + "\n" + Ink.t(d, "desc") + ("\n[클릭: 들기]" if GameState.lang == "ko" else "\n[click: pick up]")
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP
-		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		slot.gui_input.connect(_on_slot.bind(it))
-		slot.mouse_entered.connect(func(): play_sfx("hover", -18.0))
-		var tr := TextureRect.new()
-		tr.texture = load("res://assets/items/%s.png" % d["icon"])
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(48, 48)
-		var bgp := ColorRect.new(); bgp.color = Ink.PAPER; bgp.custom_minimum_size = Vector2(48, 48)
-		bgp.add_child(tr); tr.size = Vector2(48, 48)
-		slot.add_child(bgp)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.045, 0.04, 0.82 if it != "" else 0.45)
+		sb.border_color = Ink.RED if held else Color(Ink.PAPER, 0.4 if it != "" else 0.16)
+		sb.set_border_width_all(3 if held else 2)
+		sb.set_content_margin_all(4)
+		slot.add_theme_stylebox_override("panel", sb)
+		slot.custom_minimum_size = Vector2(HOTBAR_SLOT, HOTBAR_SLOT)
+		slot.mouse_filter = Control.MOUSE_FILTER_STOP if it != "" else Control.MOUSE_FILTER_IGNORE
+		# everything inside the slot lets the click through to it: the whole square is the button, icon included
+		var face := Control.new(); face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.custom_minimum_size = Vector2(HOTBAR_SLOT - 8, HOTBAR_SLOT - 8)
+		slot.add_child(face)
+		if it != "":
+			var d: Dictionary = data["items"][it]
+			slot.tooltip_text = Ink.t(d) + "\n" + Ink.t(d, "desc") + ("\n[클릭 또는 %d: 들기]" % (i + 1) if ko else "\n[click or %d: pick up]" % (i + 1))
+			slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			slot.gui_input.connect(_on_slot.bind(it))
+			slot.mouse_entered.connect(func(): play_sfx("hover", -18.0))
+			var bgp := ColorRect.new(); bgp.color = Ink.PAPER if not held else Color(1.0, 0.93, 0.9)
+			bgp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bgp.set_anchors_preset(Control.PRESET_FULL_RECT)
+			face.add_child(bgp)
+			var tr := TextureRect.new()
+			tr.texture = load("res://assets/items/%s.png" % d["icon"])
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			face.add_child(tr)
+		var num := Ink.label(str(i + 1), 14, "bold", Ink.RED if held else (Ink.INK if it != "" else Color(Ink.PAPER, 0.3)))
+		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		num.position = Vector2(2, -2)
+		if it != "":
+			num.add_theme_color_override("font_outline_color", Ink.PAPER)
+			num.add_theme_constant_override("outline_size", 4)
+		face.add_child(num)
 		inv_box.add_child(slot)
-		slot.pivot_offset = Vector2(31, 31)
-		slot.scale = Vector2(1.6, 1.6)
-		create_tween().tween_property(slot, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	inv_box.position.x = BASE.x - 24 - GameState.items.size() * 70
+		if it in fresh:   # a thing just picked up pops into its slot
+			slot.pivot_offset = Vector2(HOTBAR_SLOT, HOTBAR_SLOT) / 2.0
+			slot.scale = Vector2(1.6, 1.6)
+			create_tween().tween_property(slot, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var n := _slots.size()
+	var w := n * HOTBAR_SLOT + maxi(n - 1, 0) * HOTBAR_GAP
+	inv_box.size = Vector2(w, HOTBAR_SLOT)
+	inv_box.position = Vector2(round((BASE.x - w) / 2.0), BASE.y - HOTBAR_SLOT - 14)
 
 func _build_notebook() -> void:
 	notebook = BOARD.new()

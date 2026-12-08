@@ -72,6 +72,9 @@ func _play() -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	GameState.set_flag(&"_autopilot")   # lets the dream play itself
+	if "--hotbar" in OS.get_cmdline_user_args():
+		await _hotbar_check()
+		return
 	if "--board" in OS.get_cmdline_user_args():
 		await game.start_ch3()
 		await _idle()
@@ -480,3 +483,78 @@ func _title_check() -> void:
 	await get_tree().create_timer(3.0).timeout
 	_note("title left")
 	get_tree().quit()
+
+## --hotbar: the item bar alone. Four numbered slots centred at the bottom; keys 1-4 pick up / put away;
+## a click right on the icon (not only its border) picks the item up and never reaches the room behind;
+## a thing keeps its slot when another is used up.
+func _hotbar_check() -> void:
+	var fails := 0
+	for f in ["door_opened", "note_read", "ch1_done"]:
+		GameState.set_flag(StringName(f))
+	game.busy = false
+	game.nb_button.visible = true
+	game.inv_box.visible = true
+	await game.change_room("hall")
+	await _idle()
+	for it in ["house_key", "pole", "recorder"]:
+		GameState.give(it)
+	await get_tree().create_timer(0.8).timeout
+	var bar: HBoxContainer = game.inv_box
+	var r := bar.get_global_rect()
+	var ok: bool = bar.get_child_count() == 4 and absf(r.get_center().x - game.BASE.x / 2.0) < 2.0 and r.end.y <= game.BASE.y
+	_note("%s bar: 4 slots, centred at the bottom (%s)" % ["PASS" if ok else "FAIL", r]); fails += int(not ok)
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/hotbar_idle.png")
+	# number keys (5 is not a slot: nothing happens)
+	for step in [[KEY_2, "pole"], [KEY_2, ""], [KEY_3, "recorder"], [KEY_5, "recorder"], [KEY_1, "house_key"]]:
+		_press(step[0])
+		await get_tree().process_frame
+		ok = game.held_item == step[1]
+		_note("%s key %s -> held '%s'" % ["PASS" if ok else "FAIL", OS.get_keycode_string(step[0]), game.held_item]); fails += int(not ok)
+	if shot_dir != "":
+		await get_tree().create_timer(0.3).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/hotbar_held.png")
+	game.drop_item()
+	await get_tree().process_frame
+	# a click dead centre on the icon of slot 2, then again
+	var room_before: String = game.current_room
+	var c: Vector2 = (bar.get_child(1) as Control).get_global_rect().get_center()
+	await _mouse_click(c)
+	ok = game.held_item == "pole" and game.current_room == room_before and not game.busy
+	_note("%s click on the icon centre picks it up (held '%s', room %s)" % ["PASS" if ok else "FAIL", game.held_item, game.current_room]); fails += int(not ok)
+	await _mouse_click(c)
+	ok = game.held_item == ""
+	_note("%s second click puts it away" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	# a thing used up leaves its slot empty; the others keep their numbers
+	GameState.take("pole")
+	await get_tree().process_frame
+	_press(KEY_2)
+	await get_tree().process_frame
+	ok = game.held_item == "" and bar.get_child_count() == 4
+	_note("%s after the pole is used: slot 2 empty, key 2 does nothing" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	_press(KEY_3)
+	await get_tree().process_frame
+	ok = game.held_item == "recorder"
+	_note("%s key 3 is still the recorder" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	game.drop_item()
+	GameState.give("pete_card")
+	await get_tree().process_frame
+	_press(KEY_2)
+	await get_tree().process_frame
+	ok = game.held_item == "pete_card"
+	_note("%s a new thing takes the free slot 2" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	_note("HOTBAR RESULT: %d failure(s)" % fails)
+	get_tree().quit(1 if fails > 0 else 0)
+
+func _press(key: Key) -> void:
+	var k := InputEventKey.new(); k.keycode = key; k.physical_keycode = key; k.pressed = true
+	get_viewport().push_input(k)
+	var up: InputEventKey = k.duplicate(); up.pressed = false
+	get_viewport().push_input(up)
+
+func _mouse_click(at: Vector2) -> void:
+	for pressed in [true, false]:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT; mb.pressed = pressed; mb.position = at; mb.global_position = at
+		get_viewport().push_input(mb)
+		await get_tree().process_frame
