@@ -26,7 +26,7 @@ def handled(L, W, H, seed, n=20, specks=110):
         x1, y1 = rng.uniform(0, W), rng.uniform(0, H); r = rng.choice([.5, .7, 1, 1.4])
         d.ellipse([x1 - r, y1 - r, x1 + r, y1 + r], fill=rng.randint(60, 160))
 
-# ------------------------------------------------------------------ bus ticket, unpunched, folded in four
+# ------------------------------------------------------------------ bus ticket, unpunched, folded in four (fare: northern Minnesota to Dayton)
 def bus_stub():
     W, H = 560, 300
     im = Image.new("RGB", (W, H), (232, 224, 200)); L = Image.new("L", (W, H), 0); d = ImageDraw.Draw(L); f = {}
@@ -35,13 +35,14 @@ def bus_stub():
     d.text((34, 28), "LAKESHORE BUS LINES", font=fh, fill=255)
     d.text((36, 64), "PASSENGER TICKET  ·  NOT TRANSFERABLE", font=fs, fill=255)
     d.line([(30, 86), (W - 150, 86)], fill=255, width=1)
-    rows = [("PASSENGER", "R. MARLOW"), ("DEPART", "SAT OCT 26  9:15 PM"), ("FROM", "RIDGEWAY DEPOT"), ("TO", "DAYTON, OH"), ("FARE", "$38.50  PAID")]
+    rows = [("PASSENGER", "R. MARLOW"), ("DEPART", "SAT OCT 26  9:15 PM"), ("FROM", "RIDGEWAY DEPOT"), ("TO", "DAYTON, OH"), ("FARE", "$96.00  PAID")]
     for k, (a, b) in enumerate(rows):
         d.text((36, 100 + k * 32), a, font=fs, fill=200); d.text((150, 96 + k * 32), b, font=fm, fill=255)
     f["passenger"] = (146, 94, 260, 28); f["depart"] = (146, 126, 300, 28); f["to"] = (146, 190, 260, 28)
     # the stub side: perforation and the empty punch circle
     for y in range(20, H - 20, 9): d.ellipse([W - 140, y, W - 136, y + 4], fill=255)
-    d.text((W - 124, 40), "CONDUCTOR", font=fs, fill=255); d.text((W - 110, 58), "PUNCH", font=fs, fill=255)
+    for yy, word in ((40, "DRIVER"), (58, "PUNCH")):     # intercity buses had drivers, not conductors
+        d.text((W - 80 - d.textlength(word, font=fs) / 2, yy), word, font=fs, fill=255)
     d.ellipse([W - 110, 96, W - 50, 156], outline=255, width=2)
     d.text((W - 116, 166), "No. 0417", font=fs, fill=255)
     f["punch"] = (W - 116, 90, 74, 74)
@@ -61,20 +62,22 @@ def almanac():
     im = Image.new("RGB", (W, H), (222, 208, 176)); L = Image.new("L", (W, H), 0); d = ImageDraw.Draw(L); f = {}
     fh = ImageFont.truetype(LIB_SERIF_B, 24); fb = ImageFont.truetype(LIB_SERIF, 15); fbb = ImageFont.truetype(LIB_SERIF_B, 15); fi = ImageFont.truetype(LIB_SERIF_I, 13)
     d.text((30, 26), "OCTOBER 1991", font=fh, fill=255)
-    d.text((30, 58), "Farmer's Almanac  ·  Northern Lakes edition", font=fi, fill=255)
+    d.text((30, 58), "Lake Country Almanac  ·  Northern edition", font=fi, fill=255)
     d.line([(26, 82), (W - 26, 82)], fill=255, width=2)
     d.text((30, 92), "DAY", font=fbb, fill=255); d.text((120, 92), "SUNSET", font=fbb, fill=255); d.text((240, 92), "MOONRISE", font=fbb, fill=255); d.text((360, 92), "MOON", font=fbb, fill=255)
-    rows = [("Tu 22", "6:00", "6:31 PM", "full"), ("We 23", "5:58", "7:12 PM", ""), ("Th 24", "5:57", "7:58 PM", ""), ("Fr 25", "5:55", "8:51 PM", ""),
-            ("Sa 26", "5:52", "10:50 PM", "waning"), ("Su 27", "5:51", "11:41 PM", ""), ("Mo 28", "5:49", "—", "")]
+    # Lake County, Minnesota, local clock time (USNO): full moon Wed Oct 23; clocks go back at 2 a.m. Sun Oct 27
+    rows = [("Tu 22", "6:07", "5:20 PM", ""), ("We 23", "6:06", "5:48 PM", "full"), ("Th 24", "6:04", "6:23 PM", ""), ("Fr 25", "6:02", "7:08 PM", ""),
+            ("Sa 26", "6:01", "8:05 PM", "waning"), ("Su 27", "4:59*", "8:12 PM", ""), ("Mo 28", "4:57", "9:27 PM", "")]
     y = 122
     for k, r in enumerate(rows):
         fnt = fbb if r[0] == "Sa 26" else fb
         for x, t in zip((30, 120, 240, 360), r): d.text((x, y + k * 30), t, font=fnt, fill=255)
         if r[0] == "Sa 26": f["moonrise"] = (234, y + k * 30 - 4, 110, 28); f["sat26"] = (26, y + k * 30 - 4, 420, 28)
     d.line([(26, y + 7 * 30 + 6), (W - 26, y + 7 * 30 + 6)], fill=255, width=1)
-    notes = ["Hunter's Moon past full. Frost likely", "in low ground after midnight. Calm", "water at moonrise; wind from the NW", "toward morning.", "",
+    notes = ["Hunter's Moon past full. Frost likely", "in low ground after midnight. Calm", "water at moonrise; wind from the NW", "toward morning.",
+             "* Clocks go back one hour, 2 a.m. Sunday.", "",
              "\"A late moon is a lantern for those", "who have already gone out.\""]
-    for k, ln in enumerate(notes): d.text((30, y + 7 * 30 + 20 + k * 24), ln, font=fi if k >= 5 else fb, fill=255)
+    for k, ln in enumerate(notes): d.text((30, y + 7 * 30 + 20 + k * 24), ln, font=fi if k >= 6 else fb, fill=255)
     handled(L, W, H, 91, 14, 90)
     # brown edges and a drawing-pin hole at the top
     edge = Image.new("L", (W, H), 0); de = ImageDraw.Draw(edge); de.rectangle([0, 0, W, H], outline=255, width=26)
@@ -92,7 +95,7 @@ def body_shop():
     im = page(W, H, 61); L = Image.new("L", (W, H), 0); d = ImageDraw.Draw(L); f = {}
     fh = ImageFont.truetype(LIB_SERIF_B, 30); fs = ImageFont.truetype(LIB_SERIF, 14); fl = ImageFont.truetype(MONO, 13)
     d.text((34, 30), "DALE'S AUTO BODY", font=fh, fill=255)
-    d.text((36, 68), "Collision · Paint · Glass   ·   Rte 9, Ridgeway   ·   555-0130", font=fs, fill=255)
+    d.text((36, 68), "Collision · Paint · Glass   ·   Co. Rd. 9, Ridgeway   ·   555-0130", font=fs, fill=255)
     d.line([(30, 92), (W - 30, 92)], fill=255, width=2)
     for k, lab in enumerate(["DATE", "CUSTOMER", "VEHICLE"]):
         d.text((36, 110 + k * 40), lab, font=fl, fill=200); d.line([(130, 130 + k * 40), (W - 40, 130 + k * 40)], fill=150, width=1)

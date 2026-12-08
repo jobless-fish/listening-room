@@ -76,7 +76,7 @@ All voice is **distorted fragments**. Every line is also a subtitle. Placeholder
 | ev_lily_sketch | Lily's sketch: a car with a crumpled front end, Oct 19 |
 | ev_keys | Jace's keys (one opens the study drawer) |
 | ev_bus_stub | An unpunched ticket for R. Marlow, 9:15 PM |
-| ev_almanac | Moonrise 10:50 PM, Oct 26 |
+| ev_almanac | Moonrise 8:05 PM, Sat Oct 26 |
 | ev_r2 / ev_r2_content | Rose's boathouse tape, Oct 18 |
 | ev_take_care_resolved | "Take care of it" meant the bus |
 | ev_timeline | Helen reached the dock after 21:42 and waited until 23:40 |
@@ -97,7 +97,7 @@ Claims are entered automatically when a ghost says them:
 | C3 They put a paper in front of Dad | Verified (P6): the forged record |
 | C4 Helen was on the dock when they went in | False (P8) |
 | C5 The hall clock struck nine | Accepted as the time anchor |
-| C6 The moon was on Helen's face | Verified (moonrise 22:50); implies Helen waited |
+| C6 The moon was on Helen's face | Consistent (moonrise 20:05); corroborates Lily, proves nothing alone |
 | C7 There was a car on the road | Verified (P11) |
 
 ## F. UI strings (English)

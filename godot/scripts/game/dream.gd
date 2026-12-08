@@ -2,10 +2,12 @@ extends Control
 ## Dream 1, "The Tape Under the Water" (the dream after 3.6).
 ## A hub (black lake, a reel island, the tape across the water) with five stations, each a different way of listening:
 ##   reverse  - a rewind lever and a counter: read Rose's backwards line at 01:42, played back at exactly -1x
-##   splice   - fill a gap in the reel with word strips; HER is offered and is too long
+##   splice   - fill a gap in the reel with word strips; HER (KO: 그 애는/그 애를) is offered and is too long
 ##   breath   - a drowned clock that runs only while the mouse is held; stop at 23:40 or the lake takes it back
 ##   threads  - drag pins until no thread crosses another; it relaxes into a house with one lit window
-##   windows  - lights-out on the house's reflection; only Rose's window may stay lit
+##   windows  - lights-out on the house's reflection; only Lily's window may stay lit
+## Each station's hint button walks through its "hints" tiers; once the last tier has been heard,
+## a LET IT GO button appears that shows the answer and moves on, so no one is stuck in the dream.
 ## Each solved station opens a red lotus on the water there. Five, and Lily's door comes up out of the lake.
 
 const BASE := Vector2(1056, 792)
@@ -22,6 +24,9 @@ var _buds := {}
 var _hover: Label
 var _done := false
 var _open := ""
+var _row: HBoxContainer      # the open station's buttons
+var _hint_i := {}            # station -> hint tiers heard
+var _hint_busy := false
 
 func _ko() -> bool: return GameState.lang == "ko"
 func _t(d: Dictionary) -> String: return str(d["ko"] if _ko() else d["en"])
@@ -93,24 +98,67 @@ func open_station(k: String) -> void:
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.35)
 	var sd: Dictionary = D["stations"][k]
 	var head := Ink.label(_t(L["stations"][k]), 15, "bold", Ink.RED); head.position = Vector2(30, 18); _panel.add_child(head)
-	var row := HBoxContainer.new(); row.position = Vector2(700, 744); row.add_theme_constant_override("separation", 10); _panel.add_child(row)
-	for spec in [["hint", func(): say([sd["hint"]])], ["back", close_station]]:
-		var b := Button.new(); b.text = _t(D[spec[0]])
-		b.add_theme_font_override("font", Ink.font("bold")); b.add_theme_font_size_override("font_size", 14)
-		b.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.9)))
-		b.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
-		b.add_theme_color_override("font_color", Ink.PAPER)
-		b.pressed.connect(spec[1]); row.add_child(b)
+	# the buttons sit bottom right; the row is right-aligned so a third button (LET IT GO) still fits
+	_row = HBoxContainer.new(); _row.position = Vector2(26, 744); _row.size = Vector2(1000, 40)
+	_row.alignment = BoxContainer.ALIGNMENT_END
+	_row.add_theme_constant_override("separation", 10); _panel.add_child(_row)
+	_row.add_child(_button(_t(D["hint"]), _station_hint.bind(k)))
+	_row.add_child(_button(_t(D["back"]), close_station))
 	var w: Control = {"reverse": Reverse, "splice": Splice, "breath": Breath, "threads": Threads, "windows": Windows}[k].new()
-	w.set("dream", self); w.set("sd", sd)
+	w.name = "station"
+	w.set("dream", self); w.set("sd", sd); w.set("key", k)
 	_panel.add_child(w)
 	w.call("build")
+	if _hint_i.get(k, 0) >= _hints(k).size():
+		_add_let_go(k)
 	say(sd["open"])
+
+func _button(text: String, cb: Callable) -> Button:
+	var b := Button.new(); b.text = text
+	b.add_theme_font_override("font", Ink.font("bold")); b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.9)))
+	b.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
+	b.add_theme_color_override("font_color", Ink.PAPER)
+	b.pressed.connect(cb)
+	return b
+
+func _hints(k: String) -> Array:
+	var sd: Dictionary = D["stations"][k]
+	return sd["hints"] if sd.has("hints") else [sd["hint"]]
+
+## The hint button: each press gives the next tier (a tier is one step or a list of steps).
+## After the last tier the button repeats it, and LET IT GO appears.
+func _station_hint(k: String) -> void:
+	if _hint_busy:
+		return
+	_hint_busy = true
+	var hs := _hints(k)
+	var i: int = _hint_i.get(k, 0)
+	_hint_i[k] = i + 1
+	var tier = hs[mini(i, hs.size() - 1)]
+	await say(tier if tier is Array else [tier])
+	_hint_busy = false
+	if i + 1 >= hs.size() and _open == k:
+		_add_let_go(k)
+
+func _add_let_go(k: String) -> void:
+	if _row == null or _row.has_node("let_go"):
+		return
+	var b := _button(_t(D.get("let_go", {"en": "LET IT GO", "ko": "흘려보내기"})), _let_go.bind(k))
+	b.name = "let_go"
+	_row.add_child(b); _row.move_child(b, 0)
+
+func _let_go(k: String) -> void:
+	if _panel == null or _open != k or solved.has(k):
+		return
+	var w := _panel.get_node_or_null("station")
+	if w != null and not w.get("done"):
+		w.call("reveal")
 
 func close_station() -> void:
 	if _panel == null:
 		return
-	var p := _panel; _panel = null; _open = ""
+	var p := _panel; _panel = null; _open = ""; _row = null
 	var tw := create_tween(); tw.tween_property(p, "modulate:a", 0.0, 0.3); tw.tween_callback(p.queue_free)
 
 ## Called by a station when it is solved.
@@ -166,7 +214,7 @@ func _autoplay() -> void:
 		await get_tree().create_timer(0.8).timeout
 		open_station(k)
 		await get_tree().create_timer(2.5).timeout
-		var w: Node = _panel.get_child(_panel.get_child_count() - 1)
+		var w: Node = _panel.get_node("station")
 		await w.call("auto")
 		while not solved.has(k):
 			await get_tree().process_frame
@@ -178,6 +226,7 @@ func _autoplay() -> void:
 class Station extends Control:
 	var dream: Node
 	var sd: Dictionary
+	var key := ""
 	var done := false
 	func _init() -> void:
 		size = Vector2(1056, 792)
@@ -191,6 +240,9 @@ class Station extends Control:
 			return
 		done = true
 		dream.station_solved(k)
+	## LET IT GO: show the answer, then solve. Stations override this to play their answer out.
+	func reveal() -> void:
+		finish(key)
 
 # ------------------------------------------------------------------ 1. reverse
 class Reverse extends Station:
@@ -273,6 +325,9 @@ class Reverse extends Station:
 		while counter > 110.0:
 			await get_tree().process_frame
 		set_speed(-1)
+	func reveal() -> void:
+		counter = 103.0
+		set_speed(-1)
 
 # ------------------------------------------------------------------ 2. splice
 class Splice extends Station:
@@ -282,14 +337,21 @@ class Splice extends Station:
 	const UNIT := 9.0
 	var gap := 0.0
 	var _says := {}
+	var _words: Array = []     # [word, length], this language's strips
+	var _target: Array = []
+	var _decoys: Array = []    # the strips that say "her"
 	func build() -> void:
-		for w in sd["target"]:
-			for s in sd["words"]:
+		var ko := GameState.lang == "ko" and sd.has("words_ko")
+		_words = sd["words_ko"] if ko else sd["words"]
+		_target = sd["target_ko"] if ko else sd["target"]
+		_decoys = sd.get("decoys_ko" if ko else "decoys", ["HER"])
+		for w in _target:
+			for s in _words:
 				if s[0] == w: gap += s[1]
 		var i := 0
-		var order := [6, 2, 0, 5, 7, 3, 1, 4]
+		var order: Array = sd.get("order_ko" if ko else "order", [6, 2, 0, 5, 7, 3, 1, 4])
 		for j in order:
-			var s: Array = sd["words"][j]
+			var s: Array = _words[j]
 			var b := Button.new(); b.text = s[0]
 			b.custom_minimum_size = Vector2(s[1] * UNIT, 40); b.size = b.custom_minimum_size
 			b.position = Vector2(80 + (i % 4) * 230 + randf_range(-20, 20), 470 + (i / 4) * 110 + randf_range(-14, 14))
@@ -316,7 +378,11 @@ class Splice extends Station:
 		if _used() + ln > gap + 0.1:
 			sfx("drawer_stuck", -6.0)
 			var tw := create_tween(); tw.tween_property(b, "position:x", b.position.x + 8, 0.05); tw.tween_property(b, "position:x", b.position.x, 0.08)
-			if word == "HER":
+			# a "her" strip on the line (or in the hand) is why the sentence won't fit
+			var her := word in _decoys
+			for w in line:
+				if w[0] in _decoys: her = true
+			if her:
 				dream.say([sd["her"]])
 			elif not _says.has("long"):
 				_says["long"] = true
@@ -333,7 +399,7 @@ class Splice extends Station:
 		if absf(_used() - gap) < 0.1:
 			await get_tree().create_timer(0.4).timeout
 			var words: Array = line.map(func(w): return w[0])
-			if words == sd["target"]:
+			if words == _target:
 				finish("splice")
 			else:
 				await dream.say([sd["wrong_order"]])
@@ -360,11 +426,16 @@ class Splice extends Station:
 			var y := 440.0 + k * 18
 			draw_line(Vector2(40 + (k * 53) % 200, y), Vector2(600 + (k * 97) % 400, y), Color(Ink.PAPER, 0.12), 1.0)
 	func auto() -> void:
-		for w in sd["target"]:
+		for w in _target:
 			for s in strips:
 				if s[0] == w:
 					pick(s[0], s[1], s[2]); await get_tree().create_timer(0.5).timeout
 					break
+	func reveal() -> void:
+		if not line.is_empty():
+			clear()
+			await get_tree().create_timer(0.4).timeout
+		await auto()
 
 # ------------------------------------------------------------------ 3. breath
 class Breath extends Station:
@@ -438,6 +509,12 @@ class Breath extends Station:
 		# breath: a column of bubbles that shrinks as the air runs out
 		for i in int(air * 10):
 			draw_circle(Vector2(860, 560 - i * 34 - fmod(_t * 20.0, 34.0) * float(holding)), 7.0 - i * 0.3, Color(Ink.PAPER, 0.75))
+	func reveal() -> void:
+		holding = false; _was = false
+		minutes = float(sd["target"])
+		var m := int(minutes) % 1440
+		_clock.text = "%02d:%02d" % [m / 60, m % 60]
+		finish("breath")
 	func auto() -> void:
 		# hold in bursts toward 23:40
 		while not done:
@@ -520,6 +597,9 @@ class Threads extends Station:
 			var tw := create_tween(); tw.tween_method(func(v): nodes[i] = v; queue_redraw(), nodes[i], home[i] + Vector2(randf_range(-6, 6), randf_range(-6, 6)), 0.5)
 			await tw.finished
 		_settle()
+	func reveal() -> void:
+		drag = -1
+		_settle()
 
 # ------------------------------------------------------------------ 5. windows (lights out, on the reflection)
 class Windows extends Station:
@@ -589,3 +669,10 @@ class Windows extends Station:
 		for p in [[2, 1], [0, 0], [1, 1]]:
 			await get_tree().create_timer(0.6).timeout
 			_press(p[0], p[1])
+	func reveal() -> void:
+		for r in 3:
+			for c in 3:
+				lit[r][c] = (r == sd["target"][0] and c == sd["target"][1])
+		sfx("deck_button", -8.0)
+		queue_redraw()
+		finish("windows")

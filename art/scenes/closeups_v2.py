@@ -9,7 +9,7 @@ YEL = (224, 191, 42); RED = (200, 38, 36); BLUE = (84, 132, 210); TEAL = (63, 16
 GREEN = (107, 193, 141); SALMON = (224, 119, 91); TAPE = (214, 190, 140); KRAFT = (176, 140, 96)
 
 def keyring(c, cx, cy, s=1.0, brass=True):
-    """A ring of keys lying flat: a split ring, the small brass key, two car keys, a bottle opener."""
+    """A ring of keys lying flat: a split ring, the small brass key, two door keys, a bottle opener."""
     ring = ellipse_pts(cx, cy, 34 * s, 28 * s, -10)
     c.line(ring, 5 * s, grey(0.15)); c.line(ring, 2.2 * s, grey(0.85))
     def key(x, y, ang, L, col, hi, bow=14):
@@ -78,7 +78,7 @@ def c06():
     c.outline(stub, 2.0, INK, 255, 0.5)
     c.text((762, 312), "BUS", "mono", 34, INK, rot=5.5)
     c.text((764, 350), "ONE WAY", "mono", 18, INK, rot=5.5)
-    c.text((884, 296), "No. 0412", "mono_r", 17, INK, rot=5.5)
+    c.text((884, 296), "No. 0417", "mono_r", 17, INK, rot=5.5)
     c.poly(ellipse_pts(886, 360, 13, 13), YEL); c.outline(ellipse_pts(886, 360, 13, 13), 1.6, INK)
     rp = [(640, 380), (990, 372), (998, 716), (650, 724)]
     c.shadow(rp, 8, 10, 8, 200); c.poly(rp, INK); c.lit(rp, 640, 380, 220, 6, -62, 1.0, grey(0.5)); c.outline(rp, 2.2, grey(0.6))

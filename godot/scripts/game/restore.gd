@@ -13,6 +13,8 @@ const TOL := 0.2          # half-width of the green band
 const GRIP := 0.6         # the wow slows to this while the needle is held in the green
 const DECAY := 0.8        # progress lost per second outside the band
 const DRIFT := 1.2        # wow speed
+const ASSIST_AFTER := 60.0   # seconds stuck on one section before the green band starts to widen
+const ASSIST_MAX := 0.75     # ...up to this much wider, a minute later
 const BASE := Vector2(1056, 792)
 
 var wheel := 0.0          # player's speed correction
@@ -31,6 +33,7 @@ var _lp: AudioEffectLowPassFilter
 var _sub: RichTextLabel
 var _info: Label
 var _sec_label: Label
+var _hint_label: Label
 var _wheel_rect := Rect2(150, 300, 90, 260)
 var _hiss_rect := Rect2(330, 600, 400, 40)
 var _gauge_c := Vector2(528, 430)
@@ -69,7 +72,16 @@ func _ready() -> void:
 	add_child(_sub)
 	_sec_label = Ink.label("", 16, "bold", Ink.DIM); _sec_label.position = Vector2(40, 30); add_child(_sec_label)
 	_info = Ink.label("", 15, "body", Ink.DIM); _info.position = Vector2(40, 740); _info.size = Vector2(980, 30); add_child(_info)
-	_info.text = ("휠/드래그: 속도 · 슬라이더: 히스 · 바늘을 초록 구간에 붙잡아 두기 (붙잡으면 테이프가 안정된다)" if GameState.lang == "ko" else "Wheel/drag: SPEED · slider: HISS · hold the needle in the green (holding it steadies the tape)")
+	_info.text = ("휠/드래그: 속도 · 슬라이더: 히스 · 선명도는 빨간 선 위로, 바늘은 초록 구간에 · 아래 막대가 차면 복원" if GameState.lang == "ko" else "Wheel/drag: SPEED · slider: HISS · CLARITY above the red line, needle in the green, until the bar fills")
+	_hint_label = Ink.label("", 16, "body", Color(0.85, 0.55, 0.5)); _hint_label.position = Vector2(40, 58); _hint_label.size = Vector2(820, 50)
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(_hint_label)
+	var hb := Button.new(); hb.text = "힌트" if GameState.lang == "ko" else "HINT"
+	hb.focus_mode = Control.FOCUS_NONE; hb.position = Vector2(930, 24)
+	hb.add_theme_font_override("font", Ink.font("bold")); hb.add_theme_font_size_override("font_size", 15)
+	hb.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.85)))
+	hb.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
+	hb.add_theme_color_override("font_color", Ink.PAPER)
+	hb.pressed.connect(_on_hint); add_child(hb)
 	_rng.seed = 7
 	modulate.a = 0.0
 
@@ -107,6 +119,16 @@ func play() -> void:
 	_noise.stop()
 	var tw3 := create_tween(); tw3.tween_property(self, "modulate:a", 0.0, 0.6); await tw3.finished
 
+func _on_hint() -> void:
+	var h: String = game.call("next_hint", "obj_restore")
+	if h != "":
+		_hint_label.text = "▸ " + (Ink.keep_words(h) if GameState.lang == "ko" else h)
+		game.call("play_sfx", "paper", -10.0)
+
+## The green band's half-width: after a minute stuck on one section it slowly widens (a quiet assist).
+func _tol() -> float:
+	return TOL * (1.0 + clampf((_sec_t - ASSIST_AFTER) / 60.0, 0.0, ASSIST_MAX))
+
 func _play_line(line: Dictionary) -> void:
 	var key: String = "%s|%s" % [line["who"], line["en"]]
 	var vi: Dictionary = game.subs.voice_index.get(key, {})
@@ -126,7 +148,7 @@ func _human(delta: float) -> void:
 	var k := int(0.4 / maxf(delta, 0.001))
 	var seen: float = (_seen[_seen.size() - 1 - k] if _seen.size() > k else 0.0) + _rng.randfn(0.0, 0.05)
 	if _seen.size() > 600: _seen = _seen.slice(-300)
-	if _t >= _next_notch and absf(seen) > TOL * 0.45:
+	if _t >= _next_notch and absf(seen) > _tol() * 0.45:
 		var ev := InputEventMouseButton.new(); ev.pressed = true; ev.position = _wheel_rect.get_center()
 		ev.button_index = MOUSE_BUTTON_WHEEL_UP if seen > 0.0 else MOUSE_BUTTON_WHEEL_DOWN
 		_gui_input(ev)
@@ -152,8 +174,9 @@ func _process(delta: float) -> void:
 		hiss = lerpf(hiss, 0.62, clampf(delta * 1.5, 0.0, 1.0))
 	_needle = clampf(_wow(_tt) - wheel, -1.2, 1.2)
 	_clarity = clampf(100.0 * (1.0 - absf(hiss - 0.62) / 0.6), 0.0, 100.0)
-	var ok := absf(_needle) < TOL and _clarity > 70.0
-	_tt += delta * (GRIP if absf(_needle) < TOL else 1.0)
+	var tol := _tol()
+	var ok := absf(_needle) < tol and _clarity > 70.0
+	_tt += delta * (GRIP if absf(_needle) < tol else 1.0)
 	if not _done_section:
 		_hold = _hold + delta if ok else maxf(0.0, _hold - delta * DECAY)
 		if _hold >= HOLD:
@@ -209,13 +232,14 @@ func _draw() -> void:
 	# gauge
 	var c := _gauge_c; var rad := 170.0
 	draw_arc(c, rad, PI * 1.15, PI * 1.85, 64, Color(P, 0.5), 3.0)
-	var g0 := PI * 1.5 - TOL * 0.6; var g1 := PI * 1.5 + TOL * 0.6
+	var tol := _tol()
+	var g0 := PI * 1.5 - tol * 0.6; var g1 := PI * 1.5 + tol * 0.6
 	draw_arc(c, rad - 12, g0, g1, 16, Color(0.55, 0.75, 0.5), 16.0)   # the green band (UI exception)
 	for i in 15:
 		var a := PI * 1.15 + (PI * 0.7) * i / 14.0
 		draw_line(c + Vector2.from_angle(a) * (rad - 4), c + Vector2.from_angle(a) * (rad + 8), Color(P, 0.7), 2.0)
 	var na := PI * 1.5 + _needle * 0.6
-	draw_line(c, c + Vector2.from_angle(na) * (rad + 14), R if absf(_needle) >= TOL else P, 3.0)
+	draw_line(c, c + Vector2.from_angle(na) * (rad + 14), R if absf(_needle) >= tol else P, 3.0)
 	draw_circle(c, 9, P)
 	draw_string(f, c + Vector2(-60, 40), "WOW", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(P, 0.7))
 	# speed wheel (knurled)

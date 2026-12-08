@@ -101,7 +101,7 @@ The board lists the **evidence** the player holds. Each is presented one at a ti
 | **E1** | The forged clinic record (K1) | none | openness +1 |
 | **E2** | The typewriter match | E1 | no change; she admits typing it |
 | **E3** | "Dawn" vs 23:40 (K2 a) | E1 | openness +1 |
-| **E6** | The timeline: moonrise, the hour on the dock (K2 b) | E3 | openness +1 |
+| **E6** | The timeline: two hours on the dock (K2 b) | E3 | openness +1 |
 | **E5** | The receipt and the county report (K3) | openness ≥ 3 | Layer 3 |
 | **E4** | Rose's tape from the boathouse (R2) | openness ≥ 3 | Layer 3 |
 
@@ -136,7 +136,7 @@ HELEN: "At dawn." Pete asked me when I found them and I said dawn, because it so
 
 **E6: The timeline** *(requires E3)*
 
-PRODUCER: Moonrise was 10:50. Lily says the moon was on your face.
+PRODUCER: Rose's watch stopped at four minutes past nine. You left the church at nine-thirty. The sheriff's log has your call at twenty to twelve. Nearly two hours. And Lily says the moon was on your face.
 HELEN: ...Lily said that?
 PRODUCER: On a tape.
 HELEN: *(very quietly)* I stood there. I counted the minutes. I thought, if I call, the sheriff comes, and the sheriff asks where Jace is. *(She closes her eyes.)* They were already in the reeds. Face down, both of them. Lily still had a fistful of Rose's sleeve. When I turned Rose over her mouth was full of weed and her lips were blue. I knew. I knew when I came down the path. *(A pause.)* I took one of my pills. Then I stood there till the moon came up.

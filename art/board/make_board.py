@@ -149,7 +149,7 @@ def torn(im, seed=1, amt=6):
 
 def ph_source_helen():
     im, d = canvas((24, 22, 20))
-    c = clipping(["CLINIC RECORD", "SHOWS GIRL"], "HAD SECRET", 11, 430, 420, (40, 300, "\"a close family friend\""), "Ridgeway Courier · Oct 29, 1991")
+    c = clipping(["A FAMILY'S", "GRIEF"], "by Pete Lund", 11, 430, 420, (40, 300, "\"a close family friend\""), "County Courier · Oct 31, 1991")
     c = torn(c, 5).rotate(4, expand=True, resample=Image.BICUBIC)
     im.paste(c, (50, 20), c); red_circle(im, (60, 300, 470, 380), 6, 7)
     return im
@@ -160,15 +160,15 @@ def ph_widow():
     ld = ImageDraw.Draw(lake); ld.rectangle([0, 120, 400, 200], fill=40)
     for k in range(8): ld.line([(0, 128 + k * 9), (400, 126 + k * 9)], fill=90, width=2)
     ld.polygon([(250, 120), (300, 70), (350, 120)], fill=20); ld.rectangle([262, 90, 340, 122], fill=20)
-    c = clipping(["WIDOW", "QUESTIONED"], "in Hale drowning", 21, 440, 440, None, "Ridgeway Courier · Aug 3, 1976", lake.convert("RGB"))
+    c = clipping(["THE WIDOW", "HALE"], "Part 2 · by Pete Lund", 21, 440, 440, None, "County Courier · March 4, 1976", lake.convert("RGB"))
     c = torn(c, 9).rotate(-5, expand=True, resample=Image.BICUBIC)
     im.paste(c, (40, 10), c)
     return im
 
 def ph_same_source():
     im, d = canvas((24, 22, 20))
-    a = clipping(["DROWNING", "'NO ACCIDENT'"], None, 31, 330, 400, (30, 250, "close family friend"), "1976")
-    b = clipping(["GIRL HAD", "SECRET"], None, 41, 330, 400, (30, 250, "close family friend"), "1991")
+    a = clipping(["THE WIDOW", "HALE"], None, 31, 330, 400, (30, 250, "close family friend"), "1976")
+    b = clipping(["A FAMILY'S", "GRIEF"], None, 41, 330, 400, (30, 250, "close family friend"), "1991")
     a = torn(a, 2).rotate(7, expand=True, resample=Image.BICUBIC); b = torn(b, 3).rotate(-6, expand=True, resample=Image.BICUBIC)
     a = a.resize((a.size[0] * 3 // 4, a.size[1] * 3 // 4)); b = b.resize((b.size[0] * 3 // 4, b.size[1] * 3 // 4))
     im.paste(a, (6, 40), a); im.paste(b, (282, 60), b)
@@ -178,9 +178,9 @@ def ph_same_source():
 
 def ph_sheriff():
     im, d = canvas((232, 228, 214)); W, H = im.size
-    d.rectangle([0, 0, W, 64], fill=INK); d.text((20, 14), "TAYLOR CO. SHERIFF · DISPATCH LOG", font=F(MONO, 24), fill=PAPER)
+    d.rectangle([0, 0, W, 64], fill=INK); d.text((20, 14), "LAKE CO. SHERIFF · DISPATCH LOG", font=F(MONO, 24), fill=PAPER)
     d.text((20, 78), "OCT 26 1991", font=F(D.COURIER, 28), fill=INK)
-    rows = [("21:05", "TRAFFIC  RT 9 / MILL"), ("22:18", "NOISE COMPLAINT  DOCK RD"), ("23:40", "HALE, H.  REPORTS DAUGHTER"), ("", "   NOT HOME.  LAKE RD."), ("00:12", "UNIT 4 TO HALE RES.")]
+    rows = [("22:05", "NOISE COMPLAINT  CO RD 9"), ("", "   UNFOUNDED."), ("23:40", "CALL FROM LAKESIDE RES."), ("", "   MARLOW.  R/P: H. HALE"), ("23:41", "UNIT 3, AMBULANCE DISP."), ("23:58", "UNIT ON SCENE.")]
     y = 128
     for i, (t, txt) in enumerate(rows):
         d.line([(16, y + 40), (W - 16, y + 40)], fill=(150, 144, 130), width=2); d.line([(110, y - 6), (110, y + 40)], fill=(150, 144, 130), width=2)
@@ -190,9 +190,9 @@ def ph_sheriff():
 
 def ph_bill():
     im, d = canvas((232, 228, 214)); W, H = im.size
-    d.text((20, 16), "LAKE COUNTY TELEPHONE", font=F(SERIF_B, 30), fill=INK); d.line([(20, 56), (W - 20, 56)], fill=INK, width=2)
+    d.text((20, 16), "LAKE TELEPHONE CO.", font=F(SERIF_B, 30), fill=INK); d.line([(20, 56), (W - 20, 56)], fill=INK, width=2)
     d.text((20, 64), "ITEMIZED CALLS · OCTOBER 1991", font=F(MONO, 20), fill=INK)
-    rows = [("10/24", "14:02", "RIDGEWAY", "3"), ("10/25", "09:40", "ST. PAUL", "11"), ("10/26", "19:10", "LAKEVIEW MTR INN", "6"), ("10/27", "08:15", "SHERIFF", "2")]
+    rows = [("10/25", "21:05", "DAYTON, OH", "14"), ("10/26", "16:48", "LAKESHORE BUS LINES", "2"), ("10/26", "19:10", "LAKEVIEW MTR INN", "6"), ("10/29", "09:40", "SHERIFF'S DEPT.", "4")]
     y = 104
     for r in rows:
         d.text((20, y), r[0], font=F(D.COURIER, 22), fill=INK); d.text((104, y), r[1], font=F(D.COURIER, 22), fill=INK)

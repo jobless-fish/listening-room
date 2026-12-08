@@ -125,6 +125,10 @@ func _play() -> void:
 		GameState.set_flag(&"_autopilot")
 		await game.start_ch4()
 		await _ch4()
+		if "--route=alt" in OS.get_cmdline_user_args():   # the alternate order only checks chapter 4
+			_note("alt route done: k2_arrival=%s k4_bus=%s ch4_done=%s" % [GameState.has_flag(&"k2_arrival"), GameState.has_flag(&"k4_bus"), GameState.has_flag(&"ch4_done")])
+			get_tree().quit()
+			return
 		await _ch5()
 		return
 	if "--from=ch5" in OS.get_cmdline_user_args():
@@ -351,6 +355,9 @@ func _ch3() -> void:
 
 func _ch4() -> void:
 	await _idle()
+	if "--route=alt" in OS.get_cmdline_user_args():
+		await _ch4_alt()
+		return
 	_note("ch4: Lily's room")
 	await _click("door_lily")
 	await _click("shelf_sketchbooks")
@@ -373,6 +380,37 @@ func _ch4() -> void:
 	await _click("door_living")
 	_note("ch4: Dana tape 2, P8, the end")
 	await _click("coffee_table_desk")
+	_note("ch4 done, now in " + game.current_room)
+
+## The other order (--from=ch4 --route=alt): Dana's second tape, then the boathouse, then Lily's Walkman last.
+## P8 has to open at the Walkman, and P10 at the machine has to close the chapter.
+func _ch4_alt() -> void:
+	_note("ch4 alt: Dana tape 2 first")
+	await _click("stairs_down")
+	await _click("door_living")
+	await _click("coffee_table_desk")
+	await _click("door_hall")
+	_note("ch4 alt: the boathouse")
+	await _click("front_door")
+	await _click("path_outbuildings")
+	await _click("door_boathouse")
+	await _click("jacket")
+	await _click("tacklebox")
+	await _click("almanac")
+	_note("ch4 alt: boathouse done, p9_done=%s k2_arrival=%s" % [GameState.has_flag(&"p9_done"), GameState.has_flag(&"k2_arrival")])
+	await _click("back")
+	await _click("back")
+	await _click("door_front")
+	_note("ch4 alt: Lily's Walkman last")
+	await _click("stairs")
+	await _click("door_lily")
+	await _click("shelf_sketchbooks")
+	await _click("walkman")
+	_note("ch4 alt: after the Walkman, k2_arrival=%s" % GameState.has_flag(&"k2_arrival"))
+	await _click("back")
+	await _click("stairs_down")
+	_note("ch4 alt: the machine, P10")
+	await _click("answering_machine")
 	_note("ch4 done, now in " + game.current_room)
 
 func _ch5() -> void:

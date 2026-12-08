@@ -3,7 +3,7 @@ extends Control
 ## (two go to the station ID and the news). Click a segment to put it on the reel, click it on the reel
 ## to take it off; order is the order you add them. Unverified material can be chosen. Facts you never
 ## verified are greyed out. AIR IT, then (if the road or the boathouse tape is in) whether to name the driver.
-## pz: {title_en/ko, intro:[say], max_min, max_n, segments:[{id, en, ko, min, need, verified, note_en/ko}], hint:[say], name:{prompt, a, b}}
+## pz: {title_en/ko, intro:[say], max_min, max_n, segments:[{id, en, ko, min, need, verified, note_en/ko}], hint:[say], name:{pre:[say], prompt, a, b}}
 
 var game: Node
 var pz: Dictionary
@@ -93,7 +93,7 @@ func play() -> void:
 	# the naming prompt
 	if "S3" in reel or "S4" in reel:
 		var nm: Dictionary = pz["name"]
-		await _say([nm["prompt"]])
+		await _say(nm.get("pre", []) + [nm["prompt"]])
 		var pick := [-1]
 		var row := HBoxContainer.new(); row.position = Vector2(300, 540); row.add_theme_constant_override("separation", 20); add_child(row)
 		for j in 2:

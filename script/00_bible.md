@@ -54,20 +54,20 @@ Source skeleton: *Janghwa Hongryeon-jeon* (the sisters' spirits come to be **hea
 | Oct 24 | Helen types a forged "Ridgeway Women's Clinic" record on Richard's study typewriter (a worn **e**), photocopies it at Mill Street Copy. The real Ridgeway Clinic **closed in June 1990**. She plants a vitamin bottle and a clinic pamphlet in Rose's room. Rose hides her recorder in the attic and one tape (R2) in the boathouse tackle box. |
 | **Sat Oct 26** | |
 | 16:00 | Helen "finds" the items and shows Richard the record. Richard, shaken, believes it. |
+| ~16:20 | Richard leaves for the Lakeview Motor Inn (R3 at 19:10: "Dad left hours ago"). |
 | 16:48 | Helen calls Lakeshore Bus Lines (2 min): a seat for Rose on the 21:15 night bus to Aunt Carol's. |
-| 17:30 | Richard leaves for the Lakeview Motor Inn. |
 | 17:40 | Richard leaves a message on the answering machine from the motel (room 14). |
 | ~17:00 | Jace collects Rose's prepaid ticket at the depot counter. |
 | 17:55 | Lakeshore Bus Lines leaves a message confirming the paid seat and that her son collected the ticket. |
 | 19:10 | Helen calls Richard at the motel (6 min). Rose, in the hallway, records through the kitchen door on a second micro-cassette recorder (tape **R3**): Helen says, "I'll take care of it tonight. She'll be gone by morning." |
 | 19:30 | Helen leaves for the church potluck. Jace is told to take Rose to the depot. |
+| 20:05 | Moonrise (almanac). By the time Helen reaches the dock it is over the trees and on her face. |
 | 20:35 | Jace and Rose leave. Jace drives to the boathouse instead. Rose tells him she is still going to the sheriff. |
 | ~20:55 | They argue on the dock. Rose goes into the water (a push, a fall; **never fully resolved**). Lily, watching from her window, runs down and goes in after her. Both drown, ~21:05-21:10. Lily's sketchbook: an unfinished last page (Oct 26) of two figures on the dock, one in a canvas jacket. **Rose's wristwatch stops at 21:04** (coroner's notes, copied by Dana). |
 | 21:15 | The Dayton bus leaves on time with one paid seat empty (depot, via Dana). |
 | ~21:10 | Jace flees in the car, leaving his jacket (Rose's bus stub in the pocket) on the boathouse hook. |
 | 21:30 | Helen leaves the potluck (Mrs. Okafor). |
 | ~21:45 | Helen reaches the dock. She finds the girls. Jace is gone. |
-| 22:50 | The moon rises (almanac). Helen is still standing on the dock. |
 | **23:40** | Helen calls the sheriff, nearly **two hours** after reaching the dock. She reported the time as "dawn" to the paper later. |
 | Sun Oct 27, 10:15 | Pete Lund leaves a message on the answering machine. Helen gives him the "paperwork". That week she sleeps with him; he prints her version. |
 | Oct 31 | The County Courier prints **A Family's Grief**. Both articles quote "a close family friend", who is **Helen herself**. |
@@ -81,7 +81,7 @@ Source skeleton: *Janghwa Hongryeon-jeon* (the sisters' spirits come to be **hea
 | Key | Fact | Proof (puzzle) |
 |---|---|---|
 | **K1** | The pregnancy record is a forgery | Clinic closed June 1990; letterhead is a photocopy of a copy; the typewriter's worn **e** matches (P6, P7) |
-| **K2** | Helen arrived **after** the drowning, and waited nearly two hours before calling | Lily's moonlit dock vs the almanac (moonrise 22:50), the potluck, the 23:40 log (P2, P8) |
+| **K2** | Helen arrived **after** the drowning, and waited nearly two hours before calling | Rose's watch (21:04), the potluck (21:30) and the 12-minute drive vs the 23:40 log; the almanac (moonrise 20:05) only corroborates Lily's "moon on her face" (P2, P8) |
 | **K3** | Jace killed Walter Kemp; Helen covered it; Rose knew | Body-shop receipt, county report, Rose's tape R2 (P9, P11) |
 | **K4** | "Take care of it" meant the bus | Phone bill, depot message on the answering machine, the ticket stub (P5, P10) |
 

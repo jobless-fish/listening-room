@@ -3,6 +3,8 @@ extends Control
 ## Openness 0..4 (four ticks by the recorder). Evidence in a respectful order opens her up; a Layer-3 item
 ## shown too early is a misstep ("Not like that.", -1), and a second misstep ends it. After any Layer-3 item
 ## the closing question; openness 4 with the recorder in view gives the admission clip.
+## A talk option may carry "gain" (asking what she was protecting wins back a tick after a misstep).
+## HINT (top right) reads pz["hints"] in order, one tier per press.
 ## The whole conversation is data (pz); see tools/ch5_content.py.
 
 var game: Node
@@ -21,6 +23,7 @@ var _meter: Label
 var _t := 0.0
 var _speaking := 0.0
 var _pick := ""
+var _hint_i := 0
 
 func _ko() -> bool: return GameState.lang == "ko"
 func _say(lines: Array) -> void:
@@ -34,6 +37,13 @@ func play() -> void:
 	_meter = Ink.label("", 14, "bold", Ink.PAPER); _meter.position = Vector2(820, 24); add_child(_meter)
 	_menu = VBoxContainer.new(); _menu.position = Vector2(560, 150); _menu.custom_minimum_size = Vector2(470, 0)
 	_menu.add_theme_constant_override("separation", 6); add_child(_menu)
+	if not pz.get("hints", []).is_empty():
+		var hb := Button.new(); hb.text = "힌트" if _ko() else "HINT"
+		hb.add_theme_font_override("font", Ink.font("bold")); hb.add_theme_font_size_override("font_size", 14)
+		hb.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.95)))
+		hb.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.96), Ink.RED))
+		hb.add_theme_color_override("font_color", Ink.PAPER)
+		hb.position = Vector2(946, 56); hb.pressed.connect(_on_hint); add_child(hb)
 	_update_meter()
 	modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(self, "modulate:a", 1.0, 1.2)
@@ -73,7 +83,10 @@ func play() -> void:
 		if pick.begins_with("t:"):
 			var id := pick.substr(2); talked[id] = true
 			for t in pz["talk"]:
-				if t["id"] == id: await _say(t["lines"])
+				if t["id"] == id:
+					await _say(t["lines"])
+					if int(t.get("gain", 0)) > 0:
+						openness = mini(4, openness + int(t["gain"])); _update_meter()
 			continue
 		var eid := pick.substr(2)
 		var e: Dictionary = {}
@@ -86,7 +99,7 @@ func play() -> void:
 				await _say(pz["end_early"]); ended_early = true
 				break
 			openness = maxi(0, openness - 1); _update_meter()
-			await _say(pz["misstep"])
+			await _say(pz["misstep"] + (pz.get("misstep_first", []) if missteps == 1 else []))
 			continue
 		var req: String = e.get("requires", "")
 		if req != "" and not shown.has(req):
@@ -117,6 +130,15 @@ func play() -> void:
 	GameState.set_flag(&"interview_done")
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 1.0)
 	await o.finished
+
+## One hint tier per press, never over a line that is still playing; the choices wait while it speaks.
+func _on_hint() -> void:
+	var h: Array = pz.get("hints", [])
+	if h.is_empty() or _speaking > 0.0: return
+	_menu.visible = false
+	await _say([h[mini(_hint_i, h.size() - 1)]])
+	_hint_i += 1
+	_menu.visible = true
 
 func _auto_pick(keys: Array) -> int:
 	for want in ["e:E1", "e:E2", "e:E3", "e:E6", "t:protect", "e:E5", "e:E4", "e:E7", "final"]:

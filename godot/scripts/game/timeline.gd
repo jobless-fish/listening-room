@@ -1,5 +1,5 @@
 extends Control
-## P8 "Time and light": a strip of masking tape across the board is the night of Oct 26, 20:30 to 24:00.
+## P8 "Time and light": a strip of masking tape across the board is the night of Oct 26, 20:00 to 24:00 (t0..t1).
 ## Pick a card, then click the tape where it belongs (snaps to 5 minutes). A card sticks if it is within
 ## its window; otherwise it falls back and the producer says what's off. Some cards have to be worked out
 ## (Helen reaching the dock = potluck + drive). When every card is up, two questions settle claim C4.

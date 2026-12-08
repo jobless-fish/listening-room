@@ -4,6 +4,7 @@ extends Control
 
 signal field_clicked(doc_id: String, field: String)
 signal glyph_clicked(doc_id: String, index: int)
+signal field_hovered(doc_id: String, field: String)   # "" when the pointer leaves every field
 
 var doc_id := ""
 var meta: Dictionary = {}
@@ -56,6 +57,8 @@ func _gui_input(e: InputEvent) -> void:
 		if h != _hover:
 			_hover = h
 			queue_redraw()
+			if mode == "fields":
+				field_hovered.emit(doc_id, "" if h == null else str(h))
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		var key = pick_at(e.position)
 		if key == null:
@@ -67,6 +70,8 @@ func _gui_input(e: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
+		if _hover != null and mode == "fields":
+			field_hovered.emit(doc_id, "")
 		_hover = null
 		queue_redraw()
 

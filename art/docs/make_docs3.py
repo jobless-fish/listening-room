@@ -1,7 +1,7 @@
 """Chapter 3 documents, typeset (not drawn): the clues live in the pixels.
   d_forged         photocopy: pasted letterhead inside a faint gray rectangle (A3), typed on Richard's Royal:
                    worn e (filled loop), jumping r (sits high), broken g (tail gone); traced signature (A2)
-  d_genuine        1989 clinic letter: same letterhead, typed on the clinic's machine (clean), the SAME signature
+  d_genuine        1987 clinic letter: same letterhead, typed on the clinic's machine (clean), the SAME signature
   d_clinic_closing County Courier clipping, May 29 1990
   d_copy_receipt   Mill Street Copy thermal receipt, Oct 24 1991
   d_lawyer_letter  Whitcomb & Pryor, Nov 18 1996
@@ -153,14 +153,14 @@ def save(id_, im, fields, glyphs=None, extra=None):
     if extra: DB[id_].update(extra)
     print(id_, im.size)
 
-# ------------------------------------------------------------------ d_genuine (1989, clean machine)
+# ------------------------------------------------------------------ d_genuine (1987, clean machine; Rose was 16, so it goes to her father)
 def genuine():
     W, H = 640, 820
     im = page(W, H, 3); L = Image.new("L", (W, H), 0)
     letterhead(L, 40, 44, W - 80, suite=True)
     t = Typer(L, 19, defects=(), seed=5, darkness=(200, 250)); f = {}
     y = 170
-    t.type(70, y, "March 14, 1989"); f["date"] = (66, y - 18, 160, 24)
+    t.type(70, y, "March 14, 1987"); f["date"] = (66, y - 18, 160, 24)
     y += 52; t.type(70, y, "Dear Mr. Marlow,"); f["salutation"] = (66, y - 18, 200, 24)
     body = ["Rose's routine visit is complete and", "there is nothing to report. Please", "schedule her next appointment at the", "front desk."]
     y0 = y + 40
@@ -189,9 +189,9 @@ def forged():
     t.type(x0, y, "Patient:  Rose A. Marlow", gl); t.type(x0 + 360, y, "DOB: 04/02/1970", gl); f["patient"] = (x0 - 4, y - 18, 520, 24)
     y += 40; e = t.type(x0, y, "Date of visit:  ", gl); e2 = t.type(e, y, "October 9, 1991", gl); f["visit_date"] = (e - 4, y - 18, e2 - e + 8, 26)
     y += 40; t.type(x0, y, "Test:  serum hCG", gl)
-    y += 40; t.type(x0, y, "Findings:  positive. Estimated 8 weeks.", gl); f["findings"] = (x0 - 4, y - 18, 480, 26)
+    y += 40; t.type(x0, y, "Findings:  positive. Pregnant, 8 weeks.", gl); f["findings"] = (x0 - 4, y - 18, 480, 26)
     y += 40; t.type(x0, y, "Patient counseled. Follow-up arranged.", gl)
-    y += 40; t.type(x0, y, "Notes:  guardian to be informed.", gl)
+    y += 40; t.type(x0, y, "Notes:  patient to return in two weeks.", gl)
     y += 70
     f["signature"] = signature(L, x0, y)
     y += 96; e = t.type(x0, y, "Physician:  ", gl); t.type(e, y, "R. Alden, M.D.", gl); f["physician"] = (x0 - 4, y - 18, 330, 26)
@@ -284,7 +284,7 @@ def receipt():
     row(102, "* * * * * * * * * * * *", center=True)
     row(128, "10/24/91  16:12  REG 1"); f["datetime"] = (X0 + 8, 124, PW - 16, 24)
     row(160, "COPY B/W LTR"); row(182, "  3 @ .10          .30"); f["copies"] = (X0 + 8, 156, PW - 16, 50)
-    row(214, "SUBTOTAL           .30"); row(234, "TAX 6%             .02"); row(256, "TOTAL              .32")
+    row(214, "SUBTOTAL           .30"); row(234, "TAX 6.5%           .02"); row(256, "TOTAL              .32")
     row(282, "CASH              1.00"); row(302, "CHANGE             .68")
     row(330, "- - - - - - - - - - - -", center=True); row(352, "NO. ITEMS 3   CLERK 04")
     row(386, "Thank you!", fb, True); row(412, "COME AGAIN", center=True)
@@ -324,7 +324,7 @@ def lawyer():
     t = "ATTORNEYS AT LAW  ·  40 COURT SQUARE, SUITE 300"; tw = d.textlength(t, font=fs); d.text(((W - tw) / 2, 84), t, font=fs, fill=255)
     d.line([(60, 110), (W - 60, 110)], fill=255, width=1)
     y = 150
-    d.text((70, y), "November 18, 1996", font=fb, fill=255); f["date"] = (66, y - 2, 200, 26)
+    d.text((70, y), "October 18, 1996", font=fb, fill=255); f["date"] = (66, y - 2, 200, 26)
     d.text((70, y + 40), "Ms. Dana Ortiz", font=fb, fill=255)
     d.text((70, y + 84), "Dear Ms. Ortiz:", font=fb, fill=255)
     body = ["We represent Mrs. Helen Hale. It has come to our", "attention that you intend to broadcast material", "concerning her family.", "",
@@ -351,7 +351,7 @@ def lawyer():
     st = Image.new("L", (W, H), 0); ds = ImageDraw.Draw(st); fs2 = ImageFont.truetype(LIB_SERIF_B, 22); fs3 = ImageFont.truetype(MONO, 15)
     bx, by = 360, 640
     ds.rectangle([bx, by, bx + 214, by + 84], outline=255, width=3); ds.rectangle([bx + 6, by + 6, bx + 208, by + 78], outline=255, width=1)
-    ds.text((bx + 22, by + 12), "RECEIVED", font=fs2, fill=255); ds.text((bx + 22, by + 40), "NOV 21 1996", font=fs3, fill=255)
+    ds.text((bx + 22, by + 12), "RECEIVED", font=fs2, fill=255); ds.text((bx + 22, by + 40), "OCT 21 1996", font=fs3, fill=255)
     ds.text((bx + 22, by + 58), "WKRL NEWSROOM", font=fs3, fill=255)
     st = st.rotate(-6, center=(bx + 107, by + 42), resample=Image.BICUBIC)
     st = ImageChops.multiply(st, Image.effect_noise((W, H), 60).point(lambda v: 255 if v > 95 else 90))

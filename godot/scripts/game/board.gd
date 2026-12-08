@@ -144,7 +144,7 @@ func _claim_card(cid: String) -> Control:
 	c.add_child(tx)
 	var st := Ink.label("", 34, "bold", Ink.RED)
 	st.name = "stamp"
-	st.position = Vector2(290, 196)
+	st.position = Vector2(236, 196)
 	st.rotation_degrees = -7
 	c.add_child(st)
 	return c
@@ -211,7 +211,7 @@ func refresh() -> void:
 		var hl: int = GameState.hint_level.get(o, 0)
 		for i in hl:
 			var hpair: Array = od["hints"][i]
-			s += "[color=#8a1f1f]· %s[/color]\n" % (hpair[1] if ko else hpair[0])
+			s += "[color=#8a1f1f]· %s[/color]\n" % (Ink.keep_words(hpair[1]) if ko else hpair[0])
 	else:
 		s += "—"
 	_note_text.text = s
@@ -220,7 +220,7 @@ func refresh() -> void:
 		var c: Control = _cards[eid]
 		c.visible = GameState.evidence.has(eid) or GameState.evidence.has(StringName(eid))
 		var d: Dictionary = _cfg["cards"][eid]
-		(c.get_node("cap") as Label).text = d["ko"] if ko else d["en"]
+		(c.get_node("cap") as Label).text = Ink.keep_words(d["ko"]) if ko else d["en"]
 	# claims
 	var held := {}
 	for cl in GameState.claims:
@@ -230,9 +230,13 @@ func refresh() -> void:
 		c.visible = held.has(cid)
 		if c.visible:
 			var cl: Array = held[cid]
-			(c.get_node("text") as Label).text = cl[2] if ko else cl[1]
-			var ok := GameState.has_flag(StringName("verified_" + cid))
-			(c.get_node("stamp") as Label).text = ("✓ 확인" if ko else "✓ VERIFIED") if ok else ""
+			(c.get_node("text") as Label).text = Ink.keep_words(cl[2]) if ko else cl[1]
+			var stamp := ""
+			if GameState.has_flag(StringName("refuted_" + cid)):
+				stamp = "✗ 사실 아님" if ko else "✗ FALSE"
+			elif GameState.has_flag(StringName("verified_" + cid)):
+				stamp = "✓ 확인" if ko else "✓ VERIFIED"
+			(c.get_node("stamp") as Label).text = stamp
 	# questions on scraps
 	for ch in _q_box.get_children():
 		ch.queue_free()

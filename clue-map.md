@@ -29,7 +29,7 @@ The chain of failed investigators (원작의 죽어 나간 사또들) = Dana and
 - **Oct 21:** Helen pays cash at Dale's Auto Body (fender, headlight).
 - **Oct 23:** Rose tells Helen she will go to the sheriff (Monday, Oct 28).
 - **Oct 24:** Helen types a forged "Ridgeway Women's Clinic" record on the study typewriter, copies it at Mill Street Copy (4:12 PM). The real clinic **closed June 1990**. She plants a vitamin bottle and pamphlet in Rose's room. Rose hides her recorder in the attic and R2 in the boathouse tackle box.
-- **Sat Oct 26:** 16:00 Helen shows Richard the record; he believes it. 16:48 Helen calls Lakeshore Bus Lines (a seat for Rose on the 21:15 bus to Aunt Carol's). 17:30 Richard leaves for the Lakeview Motor Inn; 17:40 he leaves an answering-machine message; 17:55 the bus line confirms the seat. 19:10 Helen calls Richard at the motel (6 min); Rose records through the kitchen door, tape **R3**: "I'll take care of it tonight. She'll be gone by morning." 19:30 Helen leaves for the church potluck; Jace is told to take Rose to the depot. 20:35 Jace drives to the boathouse instead. ~20:55 argument on the dock; Rose goes into the water (push or fall: **never resolved**); Lily runs down from her window and goes in after her. ~21:05–21:10 both drown. Jace flees, leaving his jacket (Rose's bus stub in the pocket). 21:30 Helen leaves the potluck. **~21:45 Helen reaches the dock** and finds them. 22:50 moonrise; she is still standing there. **23:40** she calls the sheriff (later says "dawn").
+- **Sat Oct 26:** 16:00 Helen shows Richard the record; he believes it. ~16:20 Richard leaves for the Lakeview Motor Inn. 16:48 Helen calls Lakeshore Bus Lines (a seat for Rose on the 21:15 bus to Aunt Carol's). 17:40 Richard leaves an answering-machine message from the motel; 17:55 the bus line confirms the seat. 19:10 Helen calls Richard at the motel (6 min); Rose records through the kitchen door, tape **R3**: "I'll take care of it tonight. She'll be gone by morning." 19:30 Helen leaves for the church potluck; Jace is told to take Rose to the depot. 20:05 moonrise. 20:35 Jace drives to the boathouse instead. ~20:55 argument on the dock; Rose goes into the water (push or fall: **never resolved**); Lily runs down from her window and goes in after her. ~21:05–21:10 both drown. Jace flees, leaving his jacket (Rose's bus stub in the pocket). 21:30 Helen leaves the potluck. **~21:45 Helen reaches the dock** and finds them, the moon over the trees and on her face; she stands there nearly two hours. **23:40** she calls the sheriff (later says "dawn").
 - **Oct 27–31:** Pete gets Helen's photocopied "paperwork"; the County Courier prints **A Family's Grief** (Oct 31). Both articles quote "a close family friend", who is **Helen herself**.
 - **Nov 1991:** Richard leaves; the house is **closed** (Helen lives in town); Jace cuts contact.
 - **1996–97:** Dana records tape one (Oct '96), gets the lawyer's letter (Nov 18, 1996), quits; records Mrs. Okafor on tape two (Apr '97). Dana got the forged-record copy from Pete Lund's files.
@@ -43,7 +43,7 @@ The chain of failed investigators (원작의 죽어 나간 사또들) = Dana and
 | Rose: "They put a paper in front of Dad" | C3 | True: the forged record | P6 |
 | Lily: "Mom was on the dock when we went in" | C4 | False. Helen arrived after | P8 |
 | Lily: "The hall clock struck nine" | C5 | Accepted as the time anchor | n/a |
-| Lily: "The moon was on Mom's face" | C6 | True (moonrise 22:50), which implies Helen **waited** nearly two hours | P8 |
+| Lily: "The moon was on Mom's face" | C6 | Consistent (moonrise 20:05: the moon was up when Helen came down). It corroborates Lily but proves nothing alone; the two hours come from the watch, the potluck, the drive and the 23:40 log | P8 |
 | Lily/Rose: "There was a car on the road" | C7 | True | P11 |
 
 ## Chapter map
@@ -69,7 +69,7 @@ The chain of failed investigators (원작의 죽어 나간 사또들) = Dana and
 | P7 | 3 | Match the typewriter: worn e, jumping r, broken g (three matches); copy-shop receipt Oct 24, 4:12 PM | Typewriter match | `ev_typewriter`, `ev_copy_receipt` |
 | P9 | 4 | Search the garage (decoy key ring) and boathouse: Jace's jacket (brass drawer key, bus stub), almanac, tackle box with R2 | Spatial search | `ev_keys`, `ev_bus_stub`, `ev_almanac`, `ev_r2` |
 | P10 | 4 | Settle "take care of it": phone bill + answering-machine tape (depot message) + unpunched stub | Cross-source | **K4**, `ev_take_care_resolved` |
-| P8 | 4 | Build the timeline: Lily's nine o'clock, Okafor tape (Helen left 21:30), almanac (moonrise 22:50), sheriff log 23:40 | Time and light | **K2**, `ev_timeline` |
+| P8 | 4 | Build the timeline: Lily's nine o'clock, Okafor tape (Helen left 21:30), almanac (moonrise 20:05), sheriff log 23:40 | Time and light | **K2**, `ev_timeline` |
 | P11 | 5 | Tie county report (headlight lens, County Road 9) to body-shop receipt and R2 line "On Nine"; bonus: Lily's sketch, cash_hale vs obituary | Evidence board | **K3**, `ev_road` |
 | P12 | 5 | Interview Helen (see below) | Sequence / dialogue | openness 0–4, optional admission clip |
 | P13 | 5 | Edit the broadcast: up to 6 of 8 segments, 24 of 26 min | Publish | Ending |
@@ -81,7 +81,7 @@ Order in Chapter 4 is P9 → P10 → P8. Cut first if behind: P9's garage decoy,
 | Key | Fact | Proof |
 |---|---|---|
 | K1 | The pregnancy record is a forgery | Clinic closed June 1990; letterhead is a copy of a copy; typewriter match (P6, P7) |
-| K2 | Helen arrived **after** the drowning and waited nearly two hours before calling | Nine o'clock, potluck (21:30 departure), moonrise 22:50, log 23:40 (P2, P8) |
+| K2 | Helen arrived **after** the drowning and waited nearly two hours before calling | Rose's watch 21:04, potluck (21:30 departure) and the 12-minute drive, log 23:40; moonrise 20:05 corroborates Lily (P2, P8) |
 | K3 | Jace killed Walter Kemp; Helen covered it; Rose knew | Body-shop receipt, county report, R2 (P9, P11) |
 | K4 | "Take care of it" meant the bus | Phone bill, depot message, stub (P5, P10) |
 

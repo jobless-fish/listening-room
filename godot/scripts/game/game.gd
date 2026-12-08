@@ -219,7 +219,7 @@ const CH3_EV := ["ev_phone_motel", "ev_pete_photocopy", "ev_source_helen", "ev_p
 	"ev_click_water", "ev_dawn_vs_2340", "ev_same_source", "ev_genuine", "ev_closing", "ev_forgery", "ev_typewriter",
 	"ev_copy_receipt", "ev_lawyer"]
 const CH4_FLAGS := ["ch4_started", "lily_opened", "walkman_heard", "jacket_searched", "r2_heard", "machine_heard", "okafor_heard",
-	"p9_done", "k4_bus", "k2_arrival", "ch4_done", "verified_C2", "verified_C4"]
+	"p9_done", "k4_bus", "k2_arrival", "ch4_done", "refuted_C2", "refuted_C4"]
 const CH4_EV := ["ev_lily_sketch", "ev_walkman", "ev_keys", "ev_bus_stub", "ev_r2", "ev_almanac", "ev_r2_content", "ev_r2_nine",
 	"ev_machine_bus", "ev_bill_bus", "ev_richard_motel", "ev_pete_call", "ev_okafor", "ev_take_care_resolved", "ev_timeline",
 	"ev_watch", "ev_depot_noshow", "ev_lily_last"]
@@ -476,9 +476,10 @@ func _on_click(h: Dictionary) -> void:
 				break
 
 var _item_hint_shown := {}
-## An item is "for" a hotspot when that hotspot's action checks for it.
+## An item is "for" a hotspot when that hotspot's action checks for it ("!item:x", "doesn't have it", doesn't count).
 func _uses_item(h: Dictionary, it: String) -> bool:
-	return JSON.stringify(h.get("do", [])).contains("item:" + it)
+	var s := JSON.stringify(h.get("do", []))
+	return s.count("item:" + it) > s.count("!item:" + it)
 
 func hold_item(it: String) -> void:
 	held_item = it
@@ -593,6 +594,10 @@ func _step(st: Dictionary) -> void:
 	elif st.has("verify"):
 		GameState.set_flag(StringName("verified_" + str(st["verify"])))
 		show_toast(("수첩 · 주장 %s 확인됨" if GameState.lang == "ko" else "Notebook · claim %s verified") % st["verify"])
+	elif st.has("refute"):
+		# a claim the evidence shows to be wrong (ghost testimony is true in feeling, wrong in detail)
+		GameState.set_flag(StringName("refuted_" + str(st["refute"])))
+		show_toast(("수첩 · 주장 %s, 사실과 다름" if GameState.lang == "ko" else "Notebook · claim %s disproved") % st["refute"])
 		_refresh_notebook()
 	elif st.has("bill"):
 		await open_bill(st["bill"])
@@ -1389,10 +1394,26 @@ func _build_notebook() -> void:
 
 func _on_hint() -> void:
 	var o := GameState.objective
-	if o == "":
+	if o == "" or not data["objectives"].has(o):
 		return
-	GameState.hint_level[o] = mini(GameState.hint_level.get(o, 0) + 1, data["objectives"][o]["hints"].size())
+	var hs: Array = data["objectives"][o].get("hints", [])
+	if hs.is_empty():
+		return
+	GameState.hint_level[o] = mini(GameState.hint_level.get(o, 0) + 1, hs.size())
 	_refresh_notebook()
+
+## The next hint for an objective, for puzzles that cover the notebook (P4): raises the hint level like the
+## notebook's HINT button and returns the newest hint in the current language ("" if there is none).
+func next_hint(o: String) -> String:
+	if not data["objectives"].has(o):
+		return ""
+	var hs: Array = data["objectives"][o].get("hints", [])
+	if hs.is_empty():
+		return ""
+	var lv: int = mini(GameState.hint_level.get(o, 0) + 1, hs.size())
+	GameState.hint_level[o] = lv
+	var h: Array = hs[lv - 1]
+	return str(h[1] if GameState.lang == "ko" else h[0])
 
 func _refresh_notebook() -> void:
 	if notebook != null:

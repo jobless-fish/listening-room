@@ -65,9 +65,9 @@ NARR: "If that's true."
 
 3. **Almanac page (beam).**
    **DOC d_almanac**
-   > OCTOBER 1991   (clipped from the Farmer's Almanac)
-   > Sat 26: Sunset 5:52 PM. **Moonrise 10:50 PM.** **[F:moonrise]**
-   > Sun 27: Moonrise 11:41 PM.
+   > OCTOBER 1991   (Lake Country Almanac, Northern edition)
+   > Sat 26: Sunset 6:01 PM. **Moonrise 8:05 PM.** Waning. **[F:moonrise]**
+   > Sun 27: Sunset 4:59 PM (clocks go back one hour, 2 a.m. Sunday). Moonrise 8:12 PM.
    *Evidence: ev_almanac.*
 
 **EXAMINE (boathouse phone):** "An extension. The line is dead, but the cord is frayed in two places, like it's been pulled hard and often."
@@ -161,24 +161,24 @@ NARR: The girl on the tape is the one whose name was on a forged paper a week la
 - **Potluck: Helen leaves** (Okafor tape): **21:30**
 - **Drive home** (about 12 minutes; Dana's note on the card): **~21:42**
 - **Lily at the window: hall clock strikes nine** (Lily): **21:00**
-- **Moonrise** (almanac): **22:50**
+- **Moonrise** (almanac): **20:05**
 - **Sheriff's log: call received**: **23:40**
 - **Lily: "the moon was on her face"**: *must go at or after moonrise*
 
 **Solution (K2):**
 1. The girls went in at about nine (C5). Helen could not have reached the lake until **~21:42**. **C4 is false:** she was not on the dock when they went in.
-2. The moon was not up until 22:50. Lily's **moonlit** memory of her mother on the dock happened **at least an hour later**.
-3. The sheriff was called at 23:40. **Helen stood on that dock for about an hour before she called.**
+2. The moon rose at 20:05, so it was up and over the trees when Helen came down. Lily's **moonlit** memory agrees with the almanac, but a dead girl's tape proves nothing by itself.
+3. The sheriff was called at 23:40. **Helen stood on that dock for nearly two hours (about 21:42 to 23:40) before she called.**
 *FLAG: k2_arrival. Evidence: ev_timeline.*
 
 **Resolution:**
-> "Not there when they went in. There when it was over. And then she stood on the dock for an hour, in the moonlight, with her stepdaughters in the reeds, and nobody was alive to tell her what to do."
+> "Not there when they went in. There when it was over. And then she stood on the dock for nearly two hours, with her stepdaughters in the reeds, before she called anyone."
 > *(NARR:)* That's a different crime, and a more human one. I'm not sure it's better.
 
 **Hints:**
 1. "When did Helen leave the potluck? How long is the drive?"
-2. "The moon wasn't up at nine. When does the almanac say it rises?"
-3. "Put Lily's moon memory after moonrise. Count the time until the call."
+2. "When did Helen leave the potluck? How long is the drive?" (the game's hints: watch and bus, potluck and drive, then count to the log)
+3. "Count from her arrival to the sheriff's log."
 
 ## 4.7 Chapter 4 end
 

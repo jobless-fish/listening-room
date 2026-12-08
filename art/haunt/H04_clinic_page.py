@@ -53,7 +53,7 @@ tim=Image.new("L",(TW,TH),0); td=ImageDraw.Draw(tim)
 rim=Image.new("L",(TW,TH),0); rd=ImageDraw.Draw(rim)      # red layer
 x0=34*SS; y=40*SS
 td.text((x0,y),"RIDGEWAY WOMEN'S CLINIC",font=monob,fill=255); y+=24*SS
-td.text((x0,y),"412 Lake Shore Rd.  Ridgeway",font=small,fill=255); y+=18*SS
+td.text((x0,y),"214 Mill Street  Ridgeway",font=small,fill=255); y+=18*SS
 td.line((x0,y,TW-x0,y),fill=255,width=2*SS); y+=30*SS
 rows=[("Patient:","Rose A. Marlow"),("Date:","October 9, 1991"),("Test:","hCG (serum)"),("Findings:","positive.")]
 for a,b in rows:

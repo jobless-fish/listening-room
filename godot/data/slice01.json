@@ -8,7 +8,7 @@
  "evidence_titles": {
   "ev_click_water": "Click and water on the tape, 01:42 (not in the transcript)",
   "ev_dawn_vs_2340": "Helen told the paper she found them at dawn. The sheriff's log says she called at 23:40.",
-  "ev_same_source": "Both of Pete Lund's articles cite 'a close family friend'."
+  "ev_same_source": "Both of Pete Lund's articles cite 'a close family friend.'"
  },
  "audio": {
   "id": "tape_dana_01",
@@ -230,7 +230,7 @@
     },
     {
      "text": "Sheriff's officials called the deaths a tragedy.",
-     "text_ko": "보안관 관계자들은 이번 사망을 비극이라고 했다."
+     "text_ko": "보안관 관계자들은 이번 사망 사건을 비극이라고 했다."
     }
    ],
    "tab_label_ko": "1991년 기사",
@@ -244,8 +244,8 @@
    "subtitle": "Saturday, October 26, 1991",
    "blocks": [
     {
-     "text": "22:05 — Noise complaint, Route 9. Unfounded.",
-     "text_ko": "22:05: 소음 신고, 9번 도로. 사실무근."
+     "text": "22:05 — Noise complaint, County Road 9. Unfounded.",
+     "text_ko": "22:05: 소음 신고, 카운티 로드 9번. 사실무근."
     },
     {
      "text": "23:40 — Call received from lakeside residence, Marlow. Reporting party: H. Hale.",
@@ -253,8 +253,12 @@
      "text_ko": "23:40: 호숫가 주택 말로 가에서 신고 접수. 신고자: H. 헤일."
     },
     {
-     "text": "23:58 — Unit dispatched.",
-     "text_ko": "23:58: 출동 유닛 파견."
+     "text": "23:41 — Unit 3 and ambulance dispatched.",
+     "text_ko": "23:41: 3호차·구급차 출동."
+    },
+    {
+     "text": "23:58 — Unit on scene.",
+     "text_ko": "23:58: 현장 도착."
     }
    ],
    "tab_label_ko": "보안관 일지",
@@ -284,12 +288,12 @@
    "grants": [
     "ev_same_source"
    ],
-   "resolution_text": "Same phrase, fifteen years apart: 'a close family friend'. One source for the Hale family, never named. Either Pete was lazy or somebody was feeding him.",
+   "resolution_text": "Same phrase, fifteen years apart: 'a close family friend.' One source for the Hale family, never named. Either Pete was lazy or somebody was feeding him.",
    "resolution_text_ko": "15년 간격을 두고 똑같은 표현이 나온다. '가까운 가족 친구'. 헤일 가 기사의 취재원은 두 번 다 같은 사람이고, 이름은 한 번도 나오지 않는다. 피트가 게을렀거나, 누군가 피트에게 이야기를 떠먹여 줬거나."
   }
  ],
  "intro_ko": "다나 오르티스의 카세트, 그리고 그녀의 서류 상자. 테이프부터 들어 보자.",
- "gate_message_ko": "테이프가 더 나아가지 않는다. 다나는 여기서 멈췄다. 먼저 그녀의 상자를 살펴보는 게 좋겠다.",
+ "gate_message_ko": "테이프가 더 이상 돌아가지 않는다. 다나는 여기서 멈췄다. 먼저 그녀의 상자를 살펴보는 게 좋겠다.",
  "ending_ko": {
   "title": "계속 (TO BE CONTINUED)",
   "text": "다나의 테이프가 끝난다. 딸깍 소리와 물소리가 더 가까이에서 다시 들려온다.\n집 안의 무언가가 아직도 녹음하고 있다."
@@ -297,7 +301,7 @@
  "evidence_titles_ko": {
   "ev_click_water": "테이프 속 딸깍 소리와 물소리, 01:42 (녹취록에 없음)",
   "ev_dawn_vs_2340": "헬렌은 신문에 새벽에 발견했다고 말했다. 보안관 일지에는 23:40에 신고했다고 적혀 있다.",
-  "ev_same_source": "피트 룬드의 두 기사 모두 '한 가까운 가족 친구'를 인용한다."
+  "ev_same_source": "피트 룬드의 두 기사 모두 '가까운 가족 친구'를 인용한다."
  },
  "ui": {
   "en": {
@@ -311,7 +315,7 @@
    "marked": "Marked %s. Nothing out of place here.",
    "box": "DANA'S BOX",
    "guide_listen": "Listen. Dana typed what she heard; if the tape has a sound she didn't type, press MARK on it.",
-   "guide_box": "The tape stops at 02:00. Open Dana's papers. Click a line, then a line in another paper that can't both be true. Then FLAG.",
+   "guide_box": "The tape stops at 02:00. Open Dana's papers. Click a line, then a line in another paper that contradicts it. Then FLAG.",
    "guide_finish": "The tape runs on by itself. Let it finish.",
    "compare": "COMPARE TWO LINES",
    "pick_a": "click a line in a paper",
@@ -340,8 +344,8 @@
    "marked": "%s에 표시함. 여기에는 이상한 점이 없다.",
    "box": "다나의 상자",
    "guide_listen": "테이프를 들어 보세요. 다나는 들은 걸 타자했습니다. 녹취록에 없는 소리가 들리면 그 순간 MARK를 누르세요.",
-   "guide_box": "테이프가 02:00에서 멈췄습니다. 다나의 서류를 보세요. 한 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'.",
-   "guide_finish": "테이프가 저절로 다시 돈다. 끝까지 들어 본다.",
+   "guide_box": "테이프가 02:00에서 멈췄습니다. 다나의 서류를 보세요. 한 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'를 누르세요.",
+   "guide_finish": "테이프가 저절로 다시 돌아갑니다. 끝까지 들어 보세요.",
    "compare": "두 문장 비교",
    "pick_a": "서류에서 문장 하나를 클릭",
    "pick_b": "그것과 맞지 않는 문장을 클릭",

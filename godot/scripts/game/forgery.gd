@@ -25,6 +25,9 @@ var _link: Button
 var _inspect: Button
 var _clear: Button
 var _close: Button
+var _hover_lbl: Label
+var _trans: Control          # Korean reading copy of the three papers, over the desk
+var _trans_btn: Button
 var _hint_i := 0
 var _wrong_i := 0
 var _busy := false
@@ -62,10 +65,16 @@ func _build() -> void:
 		v.call("setup", L[0], _meta, L[2], "fields")
 		v.position = L[1]
 		v.connect("field_clicked", _on_field)
+		v.connect("field_hovered", _on_hover)
 		add_child(v)
 		_views.append(v)
 		var cap := Ink.label(names.get(L[0], L[0]), 12, "bold", Color(Ink.PAPER, 0.55))
 		cap.position = L[1] + Vector2(0, -18); add_child(cap)
+	# what the pointer is over, in the player's language (the papers themselves are English)
+	_hover_lbl = Ink.label("", 14, "body", Color(Ink.PAPER, 0.85)); _hover_lbl.position = Vector2(30, 508); _hover_lbl.size = Vector2(1000, 22)
+	_hover_lbl.clip_text = true; add_child(_hover_lbl)
+	if _ko() and puzzle.has("translations"):
+		_build_translation(lay)
 	# bottom: the two slots, buttons, found list
 	var y0 := 536.0
 	for i in 2:
@@ -88,7 +97,43 @@ func _build() -> void:
 
 func _process(_d: float) -> void:
 	if _lens:
-		_lens.call("follow", _views, get_global_mouse_position())
+		if _trans != null and _trans.visible:
+			_lens.visible = false
+		else:
+			_lens.call("follow", _views, get_global_mouse_position())
+
+## A dark sheet over each paper with its Korean text; toggled by the 번역 button (the papers stay English).
+func _build_translation(lay: Array) -> void:
+	_trans = Control.new(); _trans.size = Vector2(BASE.x, 505); _trans.visible = false   # the desk only; the buttons stay live
+	_trans.mouse_filter = Control.MOUSE_FILTER_STOP
+	_trans.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed: _toggle_translation())
+	for L in lay:
+		var v: Control = null
+		for vv in _views:
+			if vv.doc_id == L[0]: v = vv
+		var pnl := PanelContainer.new()
+		pnl.add_theme_stylebox_override("panel", Ink.panel_style(Color(0.06, 0.055, 0.05, 0.95), Color(Ink.PAPER, 0.4)))
+		pnl.position = L[1]; pnl.custom_minimum_size = v.size if v else Vector2(330, 420)
+		pnl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t := Ink.label(Ink.keep_words(str(puzzle["translations"].get(L[0], ""))), 14, "body", Ink.PAPER)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(pnl.custom_minimum_size.x - 20, 0)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pnl.add_child(t); _trans.add_child(pnl)
+	add_child(_trans)
+	_trans_btn = _button("번역 보기", false); _trans_btn.position = Vector2(886, 18)
+	_trans_btn.pressed.connect(_toggle_translation); add_child(_trans_btn)
+
+func _toggle_translation() -> void:
+	if _trans == null:
+		return
+	_trans.visible = not _trans.visible
+	_trans_btn.text = "원문 보기" if _trans.visible else "번역 보기"
+	game.call("play_sfx", "paper", -12.0)
+
+func _on_hover(doc_id: String, field: String) -> void:
+	_hover_lbl.text = "" if field == "" else "▸ " + _label_of(doc_id + ":" + field)
 
 # ------------------------------------------------------------------ picking
 func _on_field(doc_id: String, field: String) -> void:
@@ -205,11 +250,27 @@ func _after() -> void:
 	_busy = false
 	_refresh()
 
+## Hints run in order, general to explicit. A hint may name the anomaly it points at as a third element;
+## once that anomaly is found the hint is skipped. Past the end, the last one still pointing at something
+## unfound repeats.
 func _on_hint() -> void:
 	var hs: Array = puzzle["hints"]
-	var h: Array = hs[mini(_hint_i, hs.size() - 1)]
-	_hint_i += 1
-	_guide.text = "▸ " + _l(h)
+	var pick := -1
+	var i := _hint_i
+	while i < hs.size():
+		var c: Array = hs[i]
+		if c.size() < 3 or not (str(c[2]) in _found):
+			pick = i; break
+		i += 1
+	if pick >= 0:
+		_hint_i = pick + 1
+	else:
+		for j in range(hs.size() - 1, -1, -1):
+			var c: Array = hs[j]
+			if c.size() >= 3 and not (str(c[2]) in _found):
+				pick = j; break
+		if pick < 0: pick = hs.size() - 1
+	_guide.text = "▸ " + _l(hs[pick])
 	game.call("play_sfx", "paper", -10.0)
 
 func _button(text: String, accent: bool) -> Button:
