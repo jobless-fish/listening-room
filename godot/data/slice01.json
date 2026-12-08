@@ -315,7 +315,7 @@
    "marked": "Marked %s. Nothing out of place here.",
    "box": "DANA'S BOX",
    "guide_listen": "Listen. Dana typed what she heard; if the tape has a sound she didn't type, press MARK on it.",
-   "guide_box": "The tape stops at 01:00. Open Dana's papers. Click a line, then a line in another paper that contradicts it. Then FLAG.",
+   "guide_box": "The tape stops at 01:00 and Dana's box is open. Pull out a paper, click a line, then a line in another paper that can't also be true. Then FLAG.",
    "guide_finish": "The tape runs on by itself. Let it finish.",
    "compare": "COMPARE TWO LINES",
    "pick_a": "click a line in a paper",
@@ -331,7 +331,14 @@
     "The paper and the log should agree about one night. Do they?",
     "Look at when each document says Helen found them.",
     "Link 'I found them at dawn' (1991 story) to the 23:40 call (Sheriff's log)."
-   ]
+   ],
+   "box_shut": "Dana's box. Tape first: whatever she heard comes before whatever she kept.",
+   "box_skipped": "The tape stops at 01:00, but I skipped most of it. I should hear what Dana actually said before I go through her papers.",
+   "translate_hint": "",
+   "put_back": "click the desk to put it back",
+   "stamp": "CONTRADICTION",
+   "found": "FOUND",
+   "tape_card": "ON THE TAPE"
   },
   "ko": {
    "transcript": "다나가 타자한 녹취록",
@@ -344,7 +351,7 @@
    "marked": "%s에 표시함. 여기에는 이상한 점이 없다.",
    "box": "다나의 상자",
    "guide_listen": "테이프를 들어 보세요. 다나는 들은 걸 타자했습니다. 녹취록에 없는 소리가 들리면 그 순간 MARK를 누르세요.",
-   "guide_box": "테이프가 01:00에서 멈췄습니다. 다나의 서류를 보세요. 한 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'를 누르세요.",
+   "guide_box": "테이프가 01:00에서 멈추고 다나의 상자가 열렸습니다. 서류를 하나 뽑아 문장을 클릭하고, 다른 서류에서 그것과 함께 참일 수 없는 문장을 클릭한 뒤 '모순 지적하기'를 누르세요.",
    "guide_finish": "테이프가 저절로 다시 돌아갑니다. 끝까지 들어 보세요.",
    "compare": "두 문장 비교",
    "pick_a": "서류에서 문장 하나를 클릭",
@@ -360,7 +367,14 @@
     "신문과 일지는 그날 밤에 대해 일치해야 합니다. 일치하나요?",
     "각 문서가 헬렌이 아이들을 발견한 '시각'을 뭐라고 하는지 보세요.",
     "'새벽에 아이들을 발견했습니다'(1991년 기사)를 23:40 신고(보안관 일지)와 연결하세요."
-   ]
+   ],
+   "box_shut": "다나의 상자. 테이프부터 듣자. 그녀가 들은 것이 먼저고, 그녀가 모아 둔 것은 그다음이다.",
+   "box_skipped": "테이프가 01:00에서 멈췄다. 그런데 거의 다 건너뛰었다. 서류를 보기 전에 다나가 실제로 뭐라고 했는지부터 들어 보자.",
+   "translate_hint": "문장 위에 마우스를 올리면 번역이 나온다",
+   "put_back": "책상을 클릭하면 내려놓는다",
+   "stamp": "모순",
+   "found": "찾은 모순",
+   "tape_card": "테이프에서"
   }
  }
 }

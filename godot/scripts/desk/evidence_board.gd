@@ -1,7 +1,8 @@
 class_name EvidenceBoard
 extends VBoxContainer
 ## Minimal board: pick two passages, press FLAG. If they match a Contradiction, it is recorded
-## and its evidence is granted. Collected evidence shows as cards.
+## and its evidence is granted. Collected evidence shows as cards unless the owner pins it
+## somewhere nicer (show_cards = false; the desk pins it on the papers).
 
 signal selection_changed(refs: Array)
 signal contradiction_flagged(contradiction: Contradiction)
@@ -13,6 +14,9 @@ var evidence_titles: Dictionary = {}
 var ref_text: Dictionary = {}
 ## UI strings for the current language (set by the desk)
 var ui: Dictionary = {}
+## while locked nothing can be picked or flagged (the desk keeps it locked until the tape is heard)
+var locked := false
+var show_cards := true
 var _header: Label
 var _flag_button: Button
 var _slot_rows: Array[Label] = []
@@ -78,6 +82,8 @@ func relocalize(new_ui: Dictionary, new_contradictions: Array[Contradiction], ti
 		_on_evidence_added(id)
 
 func select_ref(ref: String) -> void:
+	if locked:
+		return
 	if _slot_a != "" and _slot_b != "":
 		_slot_a = ref
 		_slot_b = ""
@@ -138,6 +144,9 @@ func _refresh_slots() -> void:
 		_flag_button.disabled = _slot_a == "" or _slot_b == ""
 
 func _on_flag() -> void:
+	if locked:
+		message.emit(_tr("box_shut"))
+		return
 	if _slot_a == "" or _slot_b == "":
 		message.emit(_tr("select_two"))
 		return
@@ -159,6 +168,8 @@ func _on_flag() -> void:
 	message.emit(_tr("no_match"))
 
 func _on_evidence_added(id: StringName) -> void:
+	if not show_cards:
+		return
 	var card := Label.new()
 	card.text = "* %s" % str(evidence_titles.get(str(id), str(id)))
 	card.set_meta("id", id)

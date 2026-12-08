@@ -74,20 +74,36 @@ func _initialize() -> void:
 	desk._on_mark(49.4)
 	_check(gs.evidence.size() == 1, "marking twice does not duplicate evidence")
 
-	# --- gate on the tape ---
+	# --- the box stays shut until the tape has been heard ---
 	var deck = desk._deck
+	_check(desk._viewer.locked and not desk._board.visible, "box shut and compare strip hidden before the tape is heard")
+	desk._viewer.show_doc(desk._docs[1])
+	_check(desk._viewer._open == -1, "no paper can be pulled out of the shut box")
+	desk._board.select_ref("d_story_1991:found_dawn")
+	_check(desk._board._current_refs().is_empty(), "nothing can be picked before the tape is heard")
+	desk._viewer.box_clicked.emit()
+	_check(desk._message.text == str(desk._ui["box_shut"]), "clicking the shut box says to listen first")
+
+	# --- gate on the tape ---
 	_check(deck._gate_active(), "gate active before the contradiction")
 	deck.position_s = 59.9
 	deck._play()
 	await create_timer(0.6).timeout   # real time must pass for the tape to reach the gate
 	_check(deck.position_s <= 60.0 + 0.001, "tape stays at or before 01:00")
 	_check(deck.mode == deck.Mode.STOPPED, "tape stopped at the gate")
+	_check(not desk._box_unlocked and desk._viewer.locked, "winding to 01:00 without listening keeps the box shut")
+	_check(desk._message.text == str(desk._ui["box_skipped"]), "skipping the tape is called out")
+	for i in desk._heard_secs.size():   # as if the first minute had been played through
+		desk._heard_secs[i] = 1
+	deck._play()   # PLAY at the gate asks again
+	await process_frame
+	_check(desk._box_unlocked and not desk._viewer.locked and desk._board.visible, "the box opens once the tape up to 01:00 was heard")
 
 	# --- document selection and contradictions ---
 	desk._viewer.show_doc(desk._docs[1])   # 1991 story
 	await process_frame
 	_check(desk._viewer._fields.has("d_story_1991:found_dawn"), "viewer shows selectable field")
-	_check(desk._viewer._paper.visible and desk._viewer._fields["d_story_1991:found_dawn"]["rect"].size.x > 0.0, "the paper is shown as a picture with its clickable line")
+	_check(desk._viewer._open == 1 and desk._viewer._paper.visible and desk._viewer._fields["d_story_1991:found_dawn"]["rect"].size.x > 0.0, "the paper is pulled out with its clickable line")
 	desk._board.select_ref("d_story_1991:found_dawn")
 	desk._board.select_ref("d_series_1976:source")
 	desk._board._on_flag()
@@ -100,6 +116,7 @@ func _initialize() -> void:
 	_check(gs.has_flag(&"contradiction_dawn"), "dawn vs 23:40 sets the flag")
 	_check(gs.has_evidence(&"ev_dawn_vs_2340"), "dawn contradiction grants evidence")
 	_check(not deck._gate_active(), "gate opens after the contradiction")
+	_check(desk._viewer._pins.size() >= 1 and desk._viewer._pins.back()["kind"] == "pair", "the contradiction is pinned on the desk")
 
 	# optional contradiction, reversed order
 	desk._board.select_ref("d_story_1991:source")

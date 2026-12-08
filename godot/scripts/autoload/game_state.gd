@@ -14,6 +14,7 @@ var claims: Array = []          # [id, en, ko]
 var lang: String = "ko"         # "ko" or "en"
 var objective: String = ""
 var hint_level: Dictionary = {}  # objective id -> hints shown
+var tape_heard: Dictionary = {}  # desk tape -> PackedByteArray: which seconds were played (leaving the desk keeps them)
 
 func add_evidence(id: StringName) -> void:
 	if id == &"" or id in evidence:
@@ -86,4 +87,5 @@ func reset() -> void:
 	items.clear()
 	claims.clear()
 	hint_level.clear()
+	tape_heard.clear()
 	objective = ""

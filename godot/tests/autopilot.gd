@@ -7,6 +7,7 @@ var game: Node
 var log_lines: PackedStringArray = []
 
 var shot_dir := ""
+var _fails := 0
 
 func _ready() -> void:
 	await get_tree().process_frame
@@ -74,6 +75,33 @@ func _play() -> void:
 	GameState.set_flag(&"_autopilot")   # lets the dream play itself
 	if "--hotbar" in OS.get_cmdline_user_args():
 		await _hotbar_check()
+		return
+	if "--desk" in OS.get_cmdline_user_args():   # only chapter 1's desk, in Korean then English
+		for f in ["door_opened", "note_read", "answering_machine_seen"]:
+			GameState.set_flag(StringName(f))
+		await game.change_room("living")
+		game.open_desk()
+		while game.desk_node == null:
+			await get_tree().process_frame
+		await get_tree().create_timer(1.5).timeout
+		var desk: Control = game.desk_node
+		_check(desk._viewer.locked and not desk._board.visible, "desk: box shut, compare strip hidden at the start")
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_shut.png")
+		await _desk_flow(desk)
+		GameState.toggle_lang()
+		await get_tree().create_timer(0.6).timeout
+		var v = desk._viewer
+		await _mouse_click(_desk_point(v, 1, v._nat(1) * Vector2(0.5, 0.3)))
+		await get_tree().create_timer(0.6).timeout
+		_mouse_move(_desk_point(v, 1, (v._fields["d_story_1991:found_dawn"]["rect"] as Rect2).get_center()))
+		await get_tree().create_timer(0.3).timeout
+		_check(v._open == 1 and v._pins.size() == 2, "desk: language switch keeps the open paper and the pins")
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_en.png")
+		_note("caption (EN): " + v._caption.text)
+		_note("desk check done, %d failed" % _fails)
+		get_tree().quit()
 		return
 	if "--board" in OS.get_cmdline_user_args():
 		await game.start_ch3()
@@ -169,53 +197,7 @@ func _play() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var desk: Control = game.desk_node
 	_note("desk open")
-	desk._deck._play()
-	await get_tree().create_timer(5.0).timeout
-	if shot_dir != "":
-		desk._deck.position_s = 18.0
-		desk._deck._player.play(18.0)
-		await get_tree().create_timer(2.0).timeout
-		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_live.png")
-		desk._deck.position_s = 29.0
-		desk._deck._player.play(29.0)
-		await get_tree().create_timer(2.0).timeout
-		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_door.png")
-		desk._deck.position_s = 47.5
-		desk._deck._player.play(47.5)
-		await get_tree().create_timer(1.6).timeout
-		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_mark.png")
-	desk._deck.position_s = 49.0
-	desk._deck._player.play(49.0)
-	await get_tree().create_timer(0.5).timeout
-	desk._on_mark(49.5)
-	await get_tree().create_timer(3.0).timeout
-	desk._viewer_show(desk._docs[1])
-	await get_tree().create_timer(1.5).timeout
-	desk._board.select_ref("d_story_1991:found_dawn")
-	await get_tree().create_timer(0.8).timeout
-	desk._viewer_show(desk._docs[2])
-	await get_tree().create_timer(1.2).timeout
-	desk._board.select_ref("d_blotter:call_2340")
-	await get_tree().create_timer(0.8).timeout
-	if "--human" in OS.get_cmdline_user_args():
-		desk._board.select_ref("")
-		desk._deck.position_s = 56.0
-		desk._deck._player.play(56.0)
-		desk._deck.mode = 1
-		while desk._deck.mode == 1:
-			await get_tree().process_frame
-		_note("tape stopped at the gate at %.1f" % desk._deck.position_s)
-		await get_tree().create_timer(1.0).timeout
-		desk._viewer_show(desk._docs[1])
-		await get_tree().create_timer(0.5).timeout
-		if shot_dir != "":
-			get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_box.png")
-		desk._board.select_ref("d_story_1991:found_dawn")
-		desk._board.select_ref("d_blotter:call_2340")
-	desk._board._on_flag()
-	await get_tree().create_timer(3.5).timeout
-	if "--human" in OS.get_cmdline_user_args():
-		_note("after the flag the deck is %s" % ("PLAYING by itself" if desk._deck.mode == 1 else "still stopped"))
+	await _desk_flow(desk)
 	desk._deck.position_s = 76.0
 	desk._deck._player.play(76.0)
 	desk._deck.mode = 1
@@ -551,6 +533,98 @@ func _press(key: Key) -> void:
 	get_viewport().push_input(k)
 	var up: InputEventKey = k.duplicate(); up.pressed = false
 	get_viewport().push_input(up)
+
+## Chapter 1's desk: listen, mark the hidden sound, open Dana's box at 01:00, pull papers, flag the contradiction.
+func _desk_flow(desk: Control) -> void:
+	desk._deck._play()
+	await get_tree().create_timer(5.0).timeout
+	if shot_dir != "":
+		desk._deck.position_s = 18.0
+		desk._deck._player.play(18.0)
+		await get_tree().create_timer(2.0).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_live.png")
+		desk._deck.position_s = 29.0
+		desk._deck._player.play(29.0)
+		await get_tree().create_timer(2.0).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_door.png")
+		desk._deck.position_s = 47.5
+		desk._deck._player.play(47.5)
+		await get_tree().create_timer(1.6).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_mark.png")
+	desk._deck.position_s = 49.0
+	desk._deck._player.play(49.0)
+	await get_tree().create_timer(0.5).timeout
+	desk._on_mark(49.5)
+	await get_tree().create_timer(3.0).timeout
+	# the box stays shut until the tape is heard: the autopilot jumped around, so it counts as having listened
+	_check(desk._viewer.locked, "desk: Dana's box is shut while the tape is still playing")
+	for i in desk._heard_secs.size():
+		desk._heard_secs[i] = 1
+	desk._deck.position_s = 56.0
+	desk._deck._player.play(56.0)
+	desk._deck.mode = 1
+	while desk._deck.mode == 1:
+		await get_tree().process_frame
+	_note("tape stopped at the gate at %.1f" % desk._deck.position_s)
+	_check(desk._box_unlocked and not desk._viewer.locked, "desk: the box opens at 01:00 after listening")
+	await get_tree().create_timer(1.6).timeout
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_box.png")
+	# pull the 1991 story out of the pile with the mouse and pick its line
+	var v = desk._viewer
+	await _mouse_click(_desk_point(v, 1, v._nat(1) * Vector2(0.5, 0.3)))
+	await get_tree().create_timer(0.6).timeout
+	_check(v._open == 1, "desk: a click on a paper in the pile pulls it out")
+	var dawn: Vector2 = _desk_point(v, 1, (v._fields["d_story_1991:found_dawn"]["rect"] as Rect2).get_center())
+	_mouse_move(dawn)
+	await get_tree().create_timer(0.3).timeout
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_paper.png")
+	_note("caption under the paper: " + v._caption.text)
+	await _mouse_click(dawn)
+	_check("d_story_1991:found_dawn" in desk._board._current_refs(), "desk: a click on the line picks it")
+	# put it back by clicking the desk beside it, then pull the blotter
+	await _mouse_click(v.get_global_transform_with_canvas() * Vector2(6, 6))
+	await get_tree().create_timer(0.5).timeout
+	_check(v._open == -1, "desk: a click beside the paper puts it back")
+	await _mouse_click(_desk_point(v, 2, v._nat(2) * Vector2(0.5, 0.2)))
+	await get_tree().create_timer(0.6).timeout
+	_check(v._open == 2, "desk: the blotter comes out")
+	await _mouse_click(_desk_point(v, 2, (v._fields["d_blotter:call_2340"]["rect"] as Rect2).get_center()))
+	_check("d_blotter:call_2340" in desk._board._current_refs(), "desk: the blotter line is picked")
+	desk._board._on_flag()
+	await get_tree().create_timer(0.9).timeout
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_stamp.png")
+	await get_tree().create_timer(2.4).timeout
+	_check(v._pins.size() == 2, "desk: the hidden sound and the contradiction are pinned")
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_found.png")
+	var pj: int = v._pins.size() - 1
+	_mouse_move(v.get_global_transform_with_canvas() * (v._pin_slots()[pj] as Rect2).get_center())
+	await get_tree().create_timer(0.4).timeout
+	_check(v._caption_box.visible == (GameState.lang == "ko"), "desk: pointing at the pinned pair translates its two lines (Korean only)")
+	_note("pinned pair caption: " + v._caption.text.replace("\n", " / "))
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_found_hover.png")
+	_mouse_move(Vector2(200, 700))
+	if "--human" in OS.get_cmdline_user_args():
+		_note("after the flag the deck is %s" % ("PLAYING by itself" if desk._deck.mode == 1 else "still stopped"))
+
+func _check(ok: bool, what: String) -> void:
+	_note("%s %s" % ["PASS" if ok else "FAIL", what])
+	_fails += int(not ok)
+
+## A point on a desk paper (picture pixels) in viewport coordinates, wherever the paper lies now.
+func _desk_point(v, i: int, img: Vector2) -> Vector2:
+	var p: Array = v._pose(i)
+	var local: Vector2 = p[0] + ((img - v._nat(i) / 2.0) * float(p[1])).rotated(float(p[2]))
+	return v.get_global_transform_with_canvas() * local
+
+func _mouse_move(at: Vector2) -> void:
+	var mm := InputEventMouseMotion.new()
+	mm.position = at; mm.global_position = at
+	get_viewport().push_input(mm)
 
 func _mouse_click(at: Vector2) -> void:
 	for pressed in [true, false]:

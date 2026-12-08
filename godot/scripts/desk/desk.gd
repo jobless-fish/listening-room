@@ -4,7 +4,8 @@ extends Control
 ##   left  = the deck (counter, VU, transport, MARK), a fixed strip with what the tape is saying right now,
 ##           then Dana's typed transcript (a paper sheet): its lines come up as the tape reaches them,
 ##           and the line being played gets a faint red ground (its text never changes, so nothing jumps)
-##   right = folder tabs + the open paper, then the COMPARE strip (A, B, FLAG)
+##   right = Dana's box: shut until the tape has been heard up to the gate, then her papers in a pile (pull one
+##           out to read it); found contradictions pinned along the bottom; then the COMPARE strip (A, B, FLAG)
 ##   bottom = guide line (what to do now, with a HINT button) and the message line (what Dana/the narrator says)
 
 const SLICE_PATH := "res://data/slice01.json"
@@ -27,7 +28,6 @@ var _transcript: RichTextLabel
 ## the words on the tape right now, damaged like the tape (kept out of the typed sheet so its lines never jump)
 var _live: RichTextLabel
 var _live_key := ""
-var _tab_buttons: Array[Button] = []
 var _current_doc := 0
 var _guide: Label
 var _hint_button: Button
@@ -36,6 +36,12 @@ var _hint_stage := ""
 var _box_unlocked := false
 ## furthest point of the tape actually heard: the typed lines only come up once the tape gets there
 var _heard := -1.0
+## which seconds of the tape before the gate were actually played (fast-forwarding hears nothing):
+## the box opens only once most of them have been
+var _heard_secs: PackedByteArray = PackedByteArray()
+const HEARD_SHARE := 0.85
+const HEARD_KEY := "desk_ch1"
+const BOX_FLAG := &"desk_box_open"
 var _transcript_key := ""
 var _glow_t := 0.0
 
@@ -79,11 +85,9 @@ func _on_language_changed() -> void:
 	_transcript_key = ""
 	_live_key = ""
 	_render_transcript()
-	for i in _tab_buttons.size():
-		_tab_buttons[i].text = _short_title(_docs[i])
 	_hint_button.text = _tr("hint")
 	_board.relocalize(_ui, fresh["contradictions"], fresh["evidence_titles"], _build_ref_text())
-	_viewer_show_index(_current_doc)
+	_viewer.setup(_docs, _ui, fresh["evidence_titles"])
 	_refresh_guide()
 	if was_intro:
 		_say(str(_slice["intro"]))
@@ -207,43 +211,29 @@ func _build_ui() -> void:
 	sheet_col.add_child(_transcript)
 	_render_transcript()
 
-	# ---- right column: folder tabs + paper, compare strip
+	# ---- right column: Dana's box / her papers on the desk, then the compare strip
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 0)
+	right.add_theme_constant_override("separation", 10)
 	main_row.add_child(right)
 
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
-	right.add_child(tabs)
-	for i in _docs.size():
-		var b := Button.new()
-		b.text = _short_title(_docs[i])
-		b.toggle_mode = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_stylebox_override("pressed", box(Ink.PAPER, Ink.PAPER, 0, 3))
-		b.add_theme_stylebox_override("hover_pressed", box(Ink.PAPER, Ink.PAPER, 0, 3))
-		b.pressed.connect(_viewer_show_index.bind(i))
-		tabs.add_child(b)
-		_tab_buttons.append(b)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.add_theme_stylebox_override("panel", box(Color(0.13, 0.12, 0.11), Color(Ink.PAPER, 0.10), 1, 0))   # the desk top the papers lie on
-	right.add_child(scroll)
-
+	var desk_top := PanelContainer.new()
+	desk_top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desk_top.add_theme_stylebox_override("panel", box(Color(0.13, 0.12, 0.11), Color(Ink.PAPER, 0.10), 1, 4))   # the desk top the papers lie on
+	right.add_child(desk_top)
 	_viewer = DocumentViewer.new()
-	_viewer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_viewer)
-
-	var gap := Control.new(); gap.custom_minimum_size = Vector2(0, 12); right.add_child(gap)
+	_viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desk_top.add_child(_viewer)
+	_viewer.setup(_docs, _ui, _slice["evidence_titles"])
 
 	_board = EvidenceBoard.new()
 	_board.ui = _ui
 	_board.contradictions = _slice["contradictions"]
 	_board.evidence_titles = _slice["evidence_titles"]
 	_board.ref_text = _build_ref_text()
+	_board.visible = false   # comes up with the papers
+	_board.locked = true
+	_board.show_cards = false   # found things are pinned on the desk instead
 	right.add_child(_board)
 
 	# ---- bottom: what to do now + what was said
@@ -271,7 +261,9 @@ func _build_ui() -> void:
 	root.add_child(_message)
 
 	_wire()
-	_viewer_show_index(0)
+	_heard_secs = GameState.tape_heard.get(HEARD_KEY, PackedByteArray())
+	if GameState.has_flag(_audio.gate_flag) or GameState.has_flag(BOX_FLAG):
+		_open_box(false)
 
 func _wire() -> void:
 	_deck.mark_pressed.connect(_on_mark)
@@ -279,6 +271,8 @@ func _wire() -> void:
 	_deck.gate_hit.connect(_on_gate)
 	_deck.tape_finished.connect(_on_tape_finished)
 	_viewer.field_selected.connect(_board.select_ref)
+	_viewer.box_clicked.connect(func(): _say(_tr("box_shut") if not _gate_reached else _tr("box_skipped")))
+	_viewer.paper_changed.connect(func(i: int): if i >= 0: _current_doc = i)
 	_board.selection_changed.connect(_viewer.set_selected)
 	_board.contradiction_flagged.connect(_on_contradiction)
 	_board.message.connect(_say)
@@ -309,10 +303,34 @@ func _on_hint() -> void:
 	_say(str(list[mini(_hint_step, list.size() - 1)]))
 	_hint_step += 1
 
+var _gate_reached := false
+
 func _on_gate() -> void:
-	_box_unlocked = true
-	_refresh_guide()
+	_gate_reached = true
+	if _box_unlocked:
+		return
+	if _heard_share() < HEARD_SHARE:
+		_say(_tr("box_skipped"))
+		return
+	_open_box(true)
 	_say(str(_slice["gate_message"]))
+
+func _open_box(animated: bool) -> void:
+	_box_unlocked = true
+	GameState.set_flag(BOX_FLAG)
+	_board.locked = false
+	_board.visible = true
+	_viewer.unlock(animated)
+	_refresh_guide()
+
+## Share of the seconds before the gate that were played (not wound past).
+func _heard_share() -> float:
+	if _heard_secs.is_empty():
+		return 0.0
+	var n := 0
+	for v in _heard_secs:
+		n += v
+	return float(n) / _heard_secs.size()
 
 ## Once the box is open, the lines that belong to a question still open get a faint red margin,
 ## and their folder tabs a faint red label. Nothing is lit before the tape asks for the papers.
@@ -331,17 +349,7 @@ func _open_refs() -> Array:
 func _refresh_hints() -> void:
 	if _viewer == null or _board == null:
 		return
-	var refs := _open_refs()
-	_viewer.set_hints(refs)
-	for i in _tab_buttons.size():
-		var lit := false
-		for r in refs:
-			if str(r).begins_with(str(_docs[i].id) + ":"):
-				lit = true
-		if lit:
-			_tab_buttons[i].add_theme_color_override("font_color", Color(0.93, 0.45, 0.45))
-		else:
-			_tab_buttons[i].remove_theme_color_override("font_color")
+	_viewer.set_hints(_open_refs())
 
 func _process(delta: float) -> void:
 	if _deck == null:
@@ -366,12 +374,11 @@ func _process(delta: float) -> void:
 		fb.modulate.a = (0.7 + 0.3 * pulse) if not fb.disabled else 1.0
 
 # ------------------------------------------------------------------ papers
+## Pull a paper out of the pile (the autopilot and tests use this; a player clicks the paper).
 func _viewer_show(doc: DocEvidence) -> void:
 	var i := _docs.find(doc)
 	if i >= 0:
 		_current_doc = i
-	for j in _tab_buttons.size():
-		_tab_buttons[j].set_pressed_no_signal(j == _current_doc)
 	_viewer.show_doc(doc)
 	_viewer.hint_refs = _open_refs()
 	_viewer.set_selected(_board._current_refs())
@@ -384,7 +391,17 @@ func _viewer_show_index(i: int) -> void:
 func _on_position(t: float) -> void:
 	if _deck.mode == CassetteDeck.Mode.PLAYING:
 		_heard = maxf(_heard, t)
+		_mark_heard(t)
 	_render_transcript()
+
+func _mark_heard(t: float) -> void:
+	if _heard_secs.is_empty():
+		_heard_secs.resize(maxi(int(ceil(_audio.gate_time)), 1))
+		_heard_secs.fill(0)
+	var i := int(t)
+	if i >= 0 and i < _heard_secs.size() and _heard_secs[i] == 0:
+		_heard_secs[i] = 1
+		GameState.tape_heard[HEARD_KEY] = _heard_secs
 
 func _on_mark(t: float) -> void:
 	for hs in _audio.hidden_sounds:
@@ -392,10 +409,12 @@ func _on_mark(t: float) -> void:
 			_say(hs.found_text)
 			if not hs.known:
 				GameState.add_evidence(hs.evidence_id)
+				_viewer.pin_tape(str(hs.evidence_id), hs.time)
 			return
 	_say(_tr("marked") % CassetteDeck._format_time(t))
 
 func _on_contradiction(c: Contradiction) -> void:
+	_viewer.pin_pair(c.field_a, c.field_b)
 	_say(c.resolution_text)
 	_refresh_guide()
 	_refresh_hints()
