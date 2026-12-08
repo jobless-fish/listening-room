@@ -1,0 +1,4 @@
+# Godot 4: the import cache is rebuilt on open. *.import files and export_presets.cfg ARE kept:
+# they carry the import settings (lossy art, loops) and the Windows export preset.
+.godot/
+/android/

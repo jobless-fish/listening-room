@@ -1,0 +1,420 @@
+extends Node
+## Plays the build from start to end with no input, for recordings and end-to-end checks.
+## Run:  godot --path . --write-movie out.avi -- --autopilot
+## Skips voice lines after a short read so a recording stays watchable.
+
+var game: Node
+var log_lines: PackedStringArray = []
+
+var shot_dir := ""
+
+func _ready() -> void:
+	await get_tree().process_frame
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			shot_dir = a.substr(8)
+	if shot_dir != "":
+		_shooter()
+	_skipper()
+	await _play()
+
+func _skipper() -> void:
+	# advance subtitles and cards a beat after they finish revealing
+	while true:
+		await get_tree().create_timer(0.25).timeout
+		if game.subs.is_open():
+			await get_tree().create_timer(2.2).timeout
+			game.subs.click()
+		elif game.waiting_click:
+			await get_tree().create_timer(2.5).timeout
+			if game.waiting_click:
+				game.auto_click()
+
+func _shooter() -> void:
+	var i := 0
+	while true:
+		await get_tree().create_timer(2.0).timeout
+		var img := get_viewport().get_texture().get_image()
+		if not "--full" in OS.get_cmdline_user_args():
+			img.resize(528, 396)
+		img.save_png("%s/s%04d.png" % [shot_dir, i])
+		i += 1
+
+func _note(s: String) -> void:
+	print("[autopilot] ", s)
+
+func _click(hid: String) -> void:
+	_note("click " + hid + " in " + game.current_room)
+	await _idle()
+	await game.click_hotspot(hid)
+	await get_tree().create_timer(0.4).timeout
+
+## Use an item the way a player has to: pick it up from the inventory, then click the hotspot.
+func _use(it: String, hid: String) -> void:
+	_note("use " + it + " on " + hid + " in " + game.current_room)
+	await _idle()
+	for h in game.room_view.room.get("hotspots", []):
+		if h["id"] == hid:
+			game.hold_item(it)
+			await get_tree().create_timer(0.5).timeout
+			await game._on_click(h)
+			await get_tree().create_timer(0.4).timeout
+			return
+	push_error("autopilot: no hotspot " + hid)
+
+func _idle() -> void:
+	while game.busy:
+		await get_tree().process_frame
+
+func _play() -> void:
+	if "--title" in OS.get_cmdline_user_args():
+		await _title_check()
+		return
+	var t0 := Time.get_ticks_msec()
+	GameState.set_flag(&"_autopilot")   # lets the dream interlude play itself
+	if "--board" in OS.get_cmdline_user_args():
+		await game.start_ch3()
+		await _idle()
+		for e in game.data["evidence"]:
+			GameState.add_evidence(StringName(e))
+		GameState.add_claim(["K1", "The forgery was made Oct 24: typed on Richard's Royal, copied at Mill Street Copy, 4:12 PM.", "위조는 10월 24일에 만들어졌다: 리처드의 로열 타자기로 치고, 오후 4:12 밀 스트리트 복사점에서 복사했다."])
+		GameState.add_claim(["Q3", "Who typed it?", "누가 타자를 쳤나?"])
+		GameState.add_claim(["Q4", "Did Richard know what he was signing?", "리처드는 자기가 무엇에 서명하는지 알았을까?"])
+		GameState.set_flag(&"verified_C3")
+		game.toggle_notebook()
+		await get_tree().create_timer(1.0).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/board_en.png")
+		GameState.toggle_lang()
+		await get_tree().create_timer(0.6).timeout
+		var c: Control = game.notebook._cards["ev_forgery"]
+		game.notebook._hover(c, "ev_forgery", true)
+		await get_tree().create_timer(0.6).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/board_ko.png")
+		game.toggle_notebook()
+		await get_tree().create_timer(0.5).timeout
+		# item pick-up: hold the pole, hover a hotspot, try it on the wrong thing
+		GameState.give("pole")
+		await get_tree().create_timer(0.6).timeout
+		game.hold_item("pole")
+		var r: Rect2 = game.room_view.hotspot_rect("bookshelf")
+		game.cursor.call("glide_to", r.get_center())
+		for h in game.room_view.room["hotspots"]:
+			if h["id"] == "bookshelf":
+				game._on_hover(h, r)
+				await get_tree().create_timer(0.8).timeout
+				get_viewport().get_texture().get_image().save_png(shot_dir + "/item_hover.png")
+				game._on_click(h)
+		await get_tree().create_timer(1.2).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/item_wrong.png")
+		_note("held after wrong use: " + game.held_item)
+		get_tree().quit()
+		return
+	if "--from=dream" in OS.get_cmdline_user_args():
+		GameState.set_flag(&"_autopilot")
+		await game.start_dream()
+		_note("dream done")
+		get_tree().quit()
+		return
+	if "--from=ch3" in OS.get_cmdline_user_args():
+		await game.start_ch3()
+		await _ch3()
+		await _ch4()
+		await _ch5()
+		return
+	if "--from=ch4" in OS.get_cmdline_user_args():
+		GameState.set_flag(&"_autopilot")
+		await game.start_ch4()
+		await _ch4()
+		await _ch5()
+		return
+	if "--from=ch5" in OS.get_cmdline_user_args():
+		GameState.set_flag(&"_autopilot")
+		await game.start_ch5()
+		await _ch5()
+		return
+	if "--from=ch2" in OS.get_cmdline_user_args():
+		for f in ["door_opened", "note_read", "ch1_done", "answering_machine_seen"]:
+			GameState.set_flag(StringName(f))
+		await game.change_room("hall")
+		await _ch2(t0)
+		return
+	game.call("start")
+	await get_tree().create_timer(1.0).timeout
+	# wait through opening (card + three narration lines)
+	while game.current_room != "ext" or game.subs.is_open() or game.black.visible:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	await _click("mailbox")
+	await _click("door_front")
+	await _click("photo_family")
+	await _click("answering_machine")
+	await _click("stairs")
+	await _click("door_living")
+	await _click("coffee_table_desk")
+	# desk: play, mark the hidden sound, flag the contradiction, let the tape finish
+	game.click_hotspot("coffee_table_desk")
+	while game.desk_node == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	var desk: Control = game.desk_node
+	_note("desk open")
+	desk._deck._play()
+	await get_tree().create_timer(5.0).timeout
+	if shot_dir != "":
+		desk._deck.position_s = 31.0
+		desk._deck._player.play(31.0)
+		await get_tree().create_timer(2.0).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_live.png")
+		desk._deck.position_s = 99.0
+		desk._deck._player.play(99.0)
+		await get_tree().create_timer(1.6).timeout
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_mark.png")
+	desk._deck.position_s = 101.6
+	desk._deck._player.play(101.6)
+	await get_tree().create_timer(0.5).timeout
+	desk._on_mark(102.0)
+	await get_tree().create_timer(3.0).timeout
+	desk._viewer_show(desk._docs[1])
+	await get_tree().create_timer(1.5).timeout
+	desk._board.select_ref("d_story_1991:found_dawn")
+	await get_tree().create_timer(0.8).timeout
+	desk._viewer_show(desk._docs[2])
+	await get_tree().create_timer(1.2).timeout
+	desk._board.select_ref("d_blotter:call_2340")
+	await get_tree().create_timer(0.8).timeout
+	if "--human" in OS.get_cmdline_user_args():
+		desk._board.select_ref("")
+		desk._deck.position_s = 116.0
+		desk._deck._player.play(116.0)
+		desk._deck.mode = 1
+		while desk._deck.mode == 1:
+			await get_tree().process_frame
+		_note("tape stopped at the gate at %.1f" % desk._deck.position_s)
+		await get_tree().create_timer(1.0).timeout
+		desk._viewer_show(desk._docs[1])
+		await get_tree().create_timer(0.5).timeout
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_box.png")
+		desk._board.select_ref("d_story_1991:found_dawn")
+		desk._board.select_ref("d_blotter:call_2340")
+	desk._board._on_flag()
+	await get_tree().create_timer(3.5).timeout
+	if "--human" in OS.get_cmdline_user_args():
+		_note("after the flag the deck is %s" % ("PLAYING by itself" if desk._deck.mode == 1 else "still stopped"))
+	desk._deck.position_s = 136.0
+	desk._deck._player.play(136.0)
+	desk._deck.mode = 1
+	_note("waiting for tape end")
+	while game.desk_node != null:
+		await get_tree().process_frame
+	await _idle()
+	# chapter 1 ends in the living room; chapter 2 begins on the stairs
+	while game.current_room != "living" or game.subs.is_open() or game.busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	await _click("door_hall")
+	await _ch2(t0)
+
+func _ch2(t0: int) -> void:
+	await _click("stairs")
+	await _click("door_rose")
+	await _click("calendar")
+	await _click("desk_drawer")
+	await _click("closet")            # locked: owning the key isn't using it
+	await _use("brass_key", "closet")
+	await _click("back")
+	await _click("closet_hall")
+	await _click("door_rose")
+	await _use("pole", "closet")
+	await _click("closet")
+	await _click("chest_cedar")
+	# the tin starts the restore puzzle; let the autopilot hold the needle
+	game.click_hotspot("tin_sewing")
+	var restore: Control = null
+	while restore == null:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.RESTORE:
+				restore = c
+	restore.set("autopilot", true)
+	_note("restore puzzle")
+	while is_instance_valid(restore) and restore.is_inside_tree():
+		await get_tree().process_frame
+	await _idle()
+	_note("rose spoke")
+	await _ch2_end()
+	await _ch3()
+	_note("dream done")
+	await _ch4()
+	await _ch5()
+	_note("done in %d s" % ((Time.get_ticks_msec() - t0) / 1000))
+	await get_tree().create_timer(9.0).timeout
+	get_tree().quit()
+
+## 2.6-2.8: the phone bill, Pete's card, the call, the study door.
+func _find_overlay(script: Script) -> Control:
+	while true:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == script:
+				return c
+	return null
+
+func _ch2_end() -> void:
+	await _click("down")
+	await _click("back")
+	await _click("stairs_down")
+	game.click_hotspot("console_drawer")
+	var bill: Control = await _find_overlay(game.BILL)
+	while bill.get("_rows").is_empty() or bill.get("_busy"):
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	_note("bill: wrong pair, then the bus call, then C1 x 19:10")
+	for pair in [["C1", 0], ["C1", 2], ["C1", 3]]:
+		if bill.get("_claim") != pair[0]:
+			bill.call("pick_claim", pair[0])
+		await get_tree().create_timer(0.8).timeout
+		bill.call("pick_row", pair[1])
+		await get_tree().create_timer(0.8).timeout
+		bill.call("_on_check")
+		await get_tree().process_frame
+		while is_instance_valid(bill) and bill.get("_busy"):
+			await get_tree().process_frame
+		await get_tree().create_timer(0.6).timeout
+		if not is_instance_valid(bill) or GameState.has_flag(&"c1_verified"):
+			break
+	while is_instance_valid(bill) and bill.is_inside_tree():
+		await get_tree().process_frame
+	await _idle()
+	await _click("door_living")
+	await _click("coffee_table_desk")
+	await _click("door_hall")
+	var ph: Dictionary = {}
+	for h in game.room_view.room.get("hotspots", []):
+		if h["id"] == "phone_hall": ph = h
+	game.hold_item("pete_card")
+	game._on_click(ph)
+	var call: Control = await _find_overlay(game.CALL)
+	call.set("autopilot", true)
+	_note("calling Pete")
+	while is_instance_valid(call) and call.is_inside_tree():
+		await get_tree().process_frame
+	await _idle()
+	await get_tree().create_timer(1.0).timeout
+	_note("study door")
+	await _click("door_study")
+
+
+## 3.1-3.6: the cabinet and P6, the typewriter and P7, the kitchen drawer, Dana's tab, the ending.
+func _ch3() -> void:
+	while game.current_room != "study" or game.black.visible:
+		await get_tree().process_frame
+	await _idle()
+	await get_tree().create_timer(1.0).timeout
+	game.click_hotspot("cabinet_medical")
+	var fg: Control = await _find_overlay(game.FORGERY)
+	while fg.get("_views").is_empty():
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	_note("P6: one wrong link, then A1, A2, A3")
+	for step in [["d_forged:patient", "d_genuine:date", "link"], ["d_forged:visit_date", "d_clinic_closing:closing_date", "link"],
+			["d_forged:signature", "d_genuine:signature", "link"], ["d_forged:copy_border", "", "inspect"]]:
+		while is_instance_valid(fg) and fg.get("_busy"):
+			await get_tree().process_frame
+		if not is_instance_valid(fg):
+			break
+		fg.call("pick", step[0]); await get_tree().create_timer(0.7).timeout
+		if step[1] != "":
+			fg.call("pick", step[1]); await get_tree().create_timer(0.7).timeout
+		fg.call("_on_link" if step[2] == "link" else "_on_inspect")
+		await get_tree().create_timer(0.5).timeout
+	while is_instance_valid(fg) and fg.is_inside_tree():
+		await get_tree().process_frame
+	await _idle()
+	_note("P7: the typewriter")
+	game.click_hotspot("typewriter")
+	var tw: Control = await _find_overlay(game.TYPEWRITER)
+	while is_instance_valid(tw) and tw.is_inside_tree():
+		await get_tree().process_frame
+	await _idle()
+	await _click("back")
+	await _click("door_living")
+	await _click("door_kitchen")
+	await _click("pill_bottle")
+	await _click("kitchen_drawer")
+	await _click("back")
+	await _click("coffee_table_desk")
+	await _click("door_hall")
+	await _click("door_study")
+	_note("3.6")
+	await _click("typewriter")
+
+func _ch4() -> void:
+	await _idle()
+	_note("ch4: Lily's room")
+	await _click("door_lily")
+	await _click("shelf_sketchbooks")
+	await _click("walkman")
+	await _click("back")
+	await _click("stairs_down")
+	await _click("front_door")
+	_note("ch4: the dock")
+	await _click("path_outbuildings")
+	await _click("reeds")
+	await _click("door_boathouse")
+	await _click("jacket")
+	await _click("tacklebox")
+	await _click("almanac")
+	await _click("back")
+	await _click("back")
+	await _click("door_front")
+	_note("ch4: the machine, P10")
+	await _click("answering_machine")
+	await _click("door_living")
+	_note("ch4: Dana tape 2, P8, the end")
+	await _click("coffee_table_desk")
+	_note("ch4 done, now in " + game.current_room)
+
+func _ch5() -> void:
+	await _idle()
+	_note("ch5: the drawer")
+	await _use("desk_key", "drawer_locked")
+	await _click("back")
+	await _click("door_living")
+	_note("ch5: Dana's box, P11, dusk, P12")
+	await _click("coffee_table_desk")
+	_note("ch5: interview done, flags admission=%s early=%s" % [GameState.has_flag(&"admission_clip"), GameState.has_flag(&"interview_early")])
+	await _click("back")
+	await _click("door_living")
+	_note("ch5: P13 and the end")
+	await _click("coffee_table_desk")
+
+## Title screen: wait out the notice, then force two lamp events (the second brings the ghost and the sting)
+## and shoot the glitch as it tracks the sound.
+func _title_check() -> void:
+	GameState.set_meta("warned", true)
+	game.show_title()
+	var t: Control = null
+	while t == null:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.TITLE:
+				t = c
+	await get_tree().create_timer(6.0).timeout
+	t.set("_next_event", 999.0)
+	t.call("_event")
+	await get_tree().create_timer(3.5).timeout
+	t.set("_next_event", 999.0)
+	t.call("_event")
+	var marks := [0.3, 0.5, 0.75, 1.0, 1.5, 2.3, 3.5]
+	var last := 0.0
+	for m in marks:
+		await get_tree().create_timer(m - last).timeout
+		last = m
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png("%s/title_%02d.png" % [shot_dir, int(m * 10)])
+	_note("title events done")
+	t.call("_leave", "new")
+	await get_tree().create_timer(3.0).timeout
+	_note("title left")
+	get_tree().quit()

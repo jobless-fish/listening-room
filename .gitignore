@@ -1,0 +1,20 @@
+# builds, exports, review captures: all reproducible
+/build/
+/review/
+
+# Godot import cache (rebuilt when the project is opened)
+godot/.godot/
+
+# old art versions kept only on the work machine (the current art is in art/scenes/<scene>/)
+art/scenes/_v1/
+art/scenes/_v2/
+art/scenes/_v3/
+art/scenes/_v_rooms_old/
+art/scenes/_v_rooms_v2/
+
+# python / node / OS noise
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db

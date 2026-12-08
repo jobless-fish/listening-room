@@ -1,0 +1,109 @@
+{
+  "intro": "Dana Ortiz's cassette and her box of papers. Start with the tape.",
+  "gate_message": "The tape won't go further. Dana stopped here. I should go through her box first.",
+  "ending": {
+    "title": "TO BE CONTINUED",
+    "text": "Dana's tape ends. The click and the water come again, closer.\nSomething in the house is still recording."
+  },
+  "evidence_titles": {
+    "ev_click_water": "Click and water on the tape, 01:42 (not in the transcript)",
+    "ev_dawn_vs_2340": "Helen told the paper she found them at dawn. The sheriff's log says she called at 23:40.",
+    "ev_same_source": "Both of Pete Lund's articles cite 'a close family friend'."
+  },
+  "audio": {
+    "id": "tape_dana_01",
+    "stream": "res://audio/dana_tape_01.wav",
+    "gate_time": 120.0,
+    "gate_flag": "contradiction_dawn",
+    "cues": [
+      { "start": 0.0,   "end": 7.0,   "text": "This is Dana Ortiz. Tape one. The Marlow house, October.", "glitch": 0.05 },
+      { "start": 8.0,   "end": 16.0,  "text": "Two sisters, Rose and Lily. Five years now. Everyone agrees on the story.", "glitch": 0.10 },
+      { "start": 18.0,  "end": 27.0,  "text": "Pete Lund wrote it. Grief and shame. Tidy. Too tidy.", "glitch": 0.15 },
+      { "start": 30.0,  "end": 40.0,  "text": "The house is cold. Mrs. Hale won't see me. Her lawyer says I won't be seeing her.", "glitch": 0.20 },
+      { "start": 42.0,  "end": 52.0,  "text": "I'm in the kitchen. Nothing here but the clock and the water pipes.", "glitch": 0.25 },
+      { "start": 56.0,  "end": 62.0,  "text": "Door's loose. Wind, probably.", "glitch": 0.30 },
+      { "start": 64.0,  "end": 78.0,  "text": "Rose recorded everything. Her professor said so. Where did those tapes go?", "glitch": 0.30 },
+      { "start": 80.0,  "end": 96.0,  "text": "I keep a list. What's written down. What isn't. The paper says one thing.", "glitch": 0.35 },
+      { "start": 98.0,  "end": 112.0, "text": "Did you hear that? No. Nothing. Keep going.", "glitch": 0.60 },
+      { "start": 114.0, "end": 119.0, "text": "Okay. Let me look at the papers again.", "glitch": 0.20 },
+      { "start": 122.0, "end": 134.0, "text": "I'm stopping here. They sent a letter. A lawyer's letter.", "glitch": 0.25 },
+      { "start": 136.0, "end": 150.0, "text": "There's something in the house. I think it's still listening.", "glitch": 0.50 }
+    ],
+    "hidden_sounds": [
+      { "time": 58.0,  "window": 1.5, "label": "door creak", "known": true,
+        "found_text": "The creak. Dana already noted it in her transcript." },
+      { "time": 102.0, "window": 1.2, "label": "click and water", "known": false, "evidence_id": "ev_click_water",
+        "found_text": "A small plastic click. Then water. It isn't in her transcript. A recorder switching on, somewhere close." }
+    ]
+  },
+  "transcript": [
+    { "time": "00:00", "text": "DANA: This is Dana Ortiz. Tape one. The Marlow house, October." },
+    { "time": "00:08", "text": "DANA: Two sisters, Rose and Lily. Five years now. Everyone agrees on the story." },
+    { "time": "00:18", "text": "DANA: Pete Lund wrote it. Grief and shame. Tidy. Too tidy." },
+    { "time": "00:30", "text": "DANA: The house is cold. Mrs. Hale won't see me." },
+    { "time": "00:42", "text": "DANA: I'm in the kitchen. Nothing here but the clock and the water pipes." },
+    { "time": "00:58", "text": "[door creaks]" },
+    { "time": "01:04", "text": "DANA: Rose recorded everything. Where did those tapes go?" },
+    { "time": "01:20", "text": "DANA: I keep a list. What's written down. What isn't." },
+    { "time": "01:38", "text": "DANA: Did you hear that? No. Nothing. Keep going." },
+    { "time": "01:54", "text": "DANA: Okay. Let me look at the papers again." },
+    { "time": "02:02", "text": "DANA: I'm stopping here. They sent a letter." },
+    { "time": "02:16", "text": "DANA: There's something in the house." }
+  ],
+  "docs": [
+    {
+      "id": "d_series_1976",
+      "tab_label": "1976 series",
+      "title": "COUNTY COURIER, March 4, 1976",
+      "subtitle": "THE WIDOW HALE, Part 2 — by Pete Lund",
+      "blocks": [
+        { "text": "Neighbors say the widow Helen Hale kept to herself after the accident." },
+        { "text": "\"She never cried. Not once,\" said a close family friend.", "field": "source" },
+        { "text": "The county has declined to reopen the matter." }
+      ]
+    },
+    {
+      "id": "d_story_1991",
+      "tab_label": "1991 story",
+      "title": "COUNTY COURIER, October 31, 1991",
+      "subtitle": "A Family's Grief — by Pete Lund",
+      "blocks": [
+        { "text": "Rose and Lily Marlow were found in the lake behind the family home." },
+        { "text": "\"I found them at dawn,\" said stepmother Helen Hale.", "field": "found_dawn" },
+        { "text": "A close family friend described the household as \"a house in mourning.\"", "field": "source" },
+        { "text": "Sheriff's officials called the deaths a tragedy." }
+      ]
+    },
+    {
+      "id": "d_blotter",
+      "tab_label": "Sheriff's log",
+      "title": "SHERIFF'S LOG, copy, page 14",
+      "subtitle": "Saturday, October 26, 1991",
+      "blocks": [
+        { "text": "22:05 — Noise complaint, Route 9. Unfounded." },
+        { "text": "23:40 — Call received from lakeside residence, Marlow. Reporting party: H. Hale.", "field": "call_2340" },
+        { "text": "23:58 — Unit dispatched." }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c_dawn",
+      "field_a": "d_story_1991:found_dawn",
+      "field_b": "d_blotter:call_2340",
+      "required": true,
+      "flag": "contradiction_dawn",
+      "grants": ["ev_dawn_vs_2340"],
+      "resolution_text": "Helen told the paper she found them at dawn. The sheriff's log has her calling it in at 23:40. Where was she in between? The tape can go on now."
+    },
+    {
+      "id": "c_source",
+      "field_a": "d_series_1976:source",
+      "field_b": "d_story_1991:source",
+      "required": false,
+      "flag": "",
+      "grants": ["ev_same_source"],
+      "resolution_text": "Same phrase, fifteen years apart: 'a close family friend'. Pete Lund seems to have had one source for the Hale family."
+    }
+  ]
+}
