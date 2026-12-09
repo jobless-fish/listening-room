@@ -243,7 +243,7 @@ func _after() -> void:
 	if _found.size() >= int(puzzle["need"]):
 		_guide.text = "▸ " + _ui["done"]
 		_refresh()
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
 		await game.call("run", puzzle["solve"])
 		_done = true
 		return

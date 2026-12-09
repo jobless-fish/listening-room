@@ -265,7 +265,7 @@ func _on_check() -> void:
 		await game.call("run", solve["do"])
 		GameState.set_flag(StringName(solve["flag"]))
 		await game.call("run", [{"verify": solve["verify"]}])
-		await get_tree().create_timer(1.2).timeout
+		await get_tree().create_timer(1.2, false).timeout
 		_done = true
 		return
 	if field == side["field"] and not GameState.has_flag(StringName(side["flag"])):

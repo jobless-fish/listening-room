@@ -104,7 +104,7 @@ func play() -> void:
 			while _voice.playing and not _done_section:
 				await get_tree().process_frame
 			li += 1
-			await get_tree().create_timer(0.3).timeout
+			await get_tree().create_timer(0.3, false).timeout
 		_voice.stop()
 		print("[restore] section %d held in %.1f s" % [i + 1, _sec_t])
 		game.call("play_sfx", "deck_button")

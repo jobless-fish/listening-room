@@ -157,26 +157,42 @@ func _relabel() -> void:
 	var ko := _ko()
 	_labels["sub"].text = "더 리스닝 룸  ·  1991 / 1999" if ko else "LAKE ROAD  ·  1991 / 1999"
 	_labels["tag"].text = "어떤 테이프는 아직도 녹음 중이다." if ko else "Some tapes are still recording."
-	_foot.text = ("17세 이상  ·  헤드폰 권장  ·  build 1.0" if ko else "17+  ·  headphones recommended  ·  build 1.0")
+	_foot.text = ("17세 이상  ·  헤드폰 권장  ·  Esc: 메뉴  ·  버전 1.0" if ko else "17+  ·  headphones recommended  ·  Esc: menu  ·  version 1.0")
 	_show_page(_page)
 
 # ------------------------------------------------------------------ menu
 func _items(page: String) -> Array:
 	var ko := _ko()
-	var fs := get_window().mode == Window.MODE_FULLSCREEN
 	if page == "chapters":
-		return [["new", "프롤로그  ·  1991 / 1999" if ko else "PROLOGUE  ·  1991 / 1999"],
-				["ch1", "1장  ·  테이프 제로" if ko else "1  ·  TAPE ZERO"],
-				["ch2", "2장  ·  로즈" if ko else "2  ·  ROSE"],
-				["ch3", "3장  ·  누명" if ko else "3  ·  THE FRAME"],
-				["ch4", "4장  ·  릴리와 물" if ko else "4  ·  LILY AND THE WATER"],
-				["ch5", "5장  ·  청문" if ko else "5  ·  THE HEARING"],
-				["back", "←  뒤로" if ko else "←  BACK"]]
-	return [["new", "처음부터" if ko else "BEGIN"],
-			["chapters", "장 선택" if ko else "CHAPTERS"],
-			["lang", "언어  ·  한국어" if ko else "LANGUAGE  ·  ENGLISH"],
-			["full", ("전체 화면  ·  " + ("켬" if fs else "끔")) if ko else ("FULLSCREEN  ·  " + ("ON" if fs else "OFF"))],
-			["quit", "끝내기" if ko else "QUIT"]]
+		var out := []
+		for i in CHAPTERS.size():
+			var c: Array = CHAPTERS[i]
+			if GameState.chapter_open(i):
+				out.append([c[0], c[1] if ko else c[2]])
+			else:
+				out.append(["locked", ("%d장  ·  ─ ─ ─" % i) if ko else ("%d  ·  ─ ─ ─" % i)])
+		out.append(["back", "←  뒤로" if ko else "←  BACK"])
+		return out
+	var items := []
+	var last := GameState.last_chapter
+	if last >= 1:
+		var c: Array = CHAPTERS[mini(last, 5)]
+		items.append(["continue", ("이어하기  ·  " + c[1]) if ko else ("CONTINUE  ·  " + c[2])])
+	items.append(["new", "처음부터" if ko else "BEGIN"])
+	if GameState.reached >= 1 or OS.is_debug_build():
+		items.append(["chapters", "장 선택" if ko else "CHAPTERS"])
+	items.append(["settings", "설정" if ko else "SETTINGS"])
+	items.append(["lang", "언어  ·  한국어" if ko else "LANGUAGE  ·  ENGLISH"])
+	items.append(["credits", "만든 사람들" if ko else "CREDITS"])
+	items.append(["quit", "끝내기" if ko else "QUIT"])
+	return items
+
+const CHAPTERS := [["new", "프롤로그  ·  1991 / 1999", "PROLOGUE  ·  1991 / 1999"],
+		["ch1", "1장  ·  테이프 제로", "1  ·  TAPE ZERO"],
+		["ch2", "2장  ·  로즈", "2  ·  ROSE"],
+		["ch3", "3장  ·  누명", "3  ·  THE FRAME"],
+		["ch4", "4장  ·  릴리와 물", "4  ·  LILY AND THE WATER"],
+		["ch5", "5장  ·  청문", "5  ·  THE HEARING"]]
 
 func _show_page(page: String) -> void:
 	_page = page
@@ -185,6 +201,9 @@ func _show_page(page: String) -> void:
 	for it in _items(page):
 		var b := Button.new()
 		b.text = "    " + it[1]
+		if it[0] == "locked":
+			b.disabled = true
+			b.add_theme_color_override("font_disabled_color", Color(Ink.PAPER, 0.22))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
@@ -221,22 +240,47 @@ func _on_item(k: String) -> void:
 		"lang":
 			GameState.toggle_lang()
 		"full":
-			var w := get_window()
-			w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+			GameState.toggle_fullscreen()
 			_show_page(_page)
+		"settings":
+			_open_panel(SETTINGS)
+		"credits":
+			_open_panel(CREDITS)
+		"locked":
+			pass
 		"quit":
 			get_tree().quit()
 		"new":
 			_leave("new")
-		"ch1", "ch2", "ch3", "ch4", "ch5":
+		"ch1", "ch2", "ch3", "ch4", "ch5", "continue":
 			_leave(k)
+
+const SETTINGS := preload("res://scripts/game/settings_panel.gd")
+const CREDITS := preload("res://scripts/game/credits_panel.gd")
+var _panel: Control
+
+## Settings or credits over the title: the menu steps aside until the panel closes.
+func _open_panel(script: GDScript) -> void:
+	if _panel:
+		return
+	_menu.visible = false
+	_panel = Control.new()
+	_panel.set_script(script)
+	_panel.set("game", game)
+	_panel.position = Vector2(48, 300) if script == SETTINGS else Vector2(48, 60)
+	add_child(_panel)
+	_panel.connect("closed", func():
+		_panel.queue_free()
+		_panel = null
+		_menu.visible = true
+		_show_page(_page))
 
 func _leave(what: String) -> void:
 	_ready_for_input = false
 	# the lamp goes out, then everything
 	_sfx("title_leave", -7.0)
 	_post("glitch", 0.3)
-	get_tree().create_timer(0.35).timeout.connect(func(): _post("glitch", 0.0))
+	get_tree().create_timer(0.35, false).timeout.connect(func(): _post("glitch", 0.0))
 	var tw := create_tween()
 	tw.tween_property(self, "_lamp", 0.0, 0.15)
 	tw.tween_interval(0.5)
@@ -279,7 +323,7 @@ func _type_in(l: Label) -> void:
 		l.visible_characters = i + 1
 		if l.text[i] != " " and i % 2 == 0:
 			_sfx("type", -10.0)
-		await get_tree().create_timer(0.045 if n > 12 else 0.07).timeout
+		await get_tree().create_timer(0.045 if n > 12 else 0.07, false).timeout
 
 func _notice() -> void:
 	var ko := _ko()

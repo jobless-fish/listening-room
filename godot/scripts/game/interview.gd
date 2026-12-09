@@ -161,7 +161,7 @@ func _choose(opts: Array, auto_i: int) -> int:
 		b.pressed.connect(func(): _pick = str(j))
 		_menu.add_child(b)
 	if autopilot:
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
 		_pick = str(auto_i)
 	while _pick == "":
 		await get_tree().process_frame

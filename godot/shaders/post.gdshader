@@ -8,6 +8,7 @@ uniform float flicker : hint_range(0.0, 0.3) = 0.035;
 uniform float cold : hint_range(0.0, 1.0) = 0.0;
 uniform float glitch : hint_range(0.0, 1.0) = 0.0;
 uniform float dim : hint_range(0.0, 1.0) = 0.0;
+uniform float calm : hint_range(0.0, 1.0) = 0.0;   // the "reduce flashing" setting: softer tearing, no exposure flicker
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float n2(vec2 p) {
@@ -20,22 +21,23 @@ void fragment() {
 	float t = TIME;
 	// gate weave: sub-pixel drift like a projector
 	uv += vec2(sin(t * 1.3) * 0.0006, cos(t * 0.9) * 0.0005);
+	float gl = glitch * (1.0 - 0.75 * calm);
 	// glitch: horizontal tearing bands + block displacement
-	if (glitch > 0.001) {
+	if (gl > 0.001) {
 		float band = floor(uv.y * 48.0 + floor(t * 18.0) * 7.0);
 		float r = h(vec2(band, floor(t * 24.0)));
-		if (r < glitch * 0.6) uv.x += (h(vec2(band, 3.0)) - 0.5) * 0.12 * glitch;
+		if (r < gl * 0.6) uv.x += (h(vec2(band, 3.0)) - 0.5) * 0.12 * gl;
 		vec2 blk = floor(uv * vec2(16.0, 12.0));
-		if (h(blk + floor(t * 12.0)) < glitch * 0.08) uv += (vec2(h(blk), h(blk + 1.7)) - 0.5) * 0.05;
+		if (h(blk + floor(t * 12.0)) < gl * 0.08) uv += (vec2(h(blk), h(blk + 1.7)) - 0.5) * 0.05;
 	}
 	vec3 c = texture(screen_tex, uv).rgb;
-	if (glitch > 0.001) {   // monochrome ghosting rather than colour split (one-accent rule)
-		vec3 c2 = texture(screen_tex, uv + vec2(0.006 * glitch, 0.0)).rgb;
+	if (gl > 0.001) {   // monochrome ghosting rather than colour split (one-accent rule)
+		vec3 c2 = texture(screen_tex, uv + vec2(0.006 * gl, 0.0)).rgb;
 		c = max(c, c2 * 0.6);
-		if (h(vec2(floor(uv.y * 200.0), floor(t * 30.0))) < glitch * 0.05) c = vec3(0.93, 0.91, 0.85);
+		if (calm < 0.5 && h(vec2(floor(uv.y * 200.0), floor(t * 30.0))) < gl * 0.05) c = vec3(0.93, 0.91, 0.85);
 	}
 	// exposure flicker
-	float fl = 1.0 + (n2(vec2(t * 9.0, 0.0)) - 0.5) * flicker * 2.0;
+	float fl = 1.0 + (n2(vec2(t * 9.0, 0.0)) - 0.5) * flicker * 2.0 * (1.0 - calm);
 	c *= fl * (1.0 - dim);
 	// cold breath fog: pale fog creeping in from the edges, breathing
 	if (cold > 0.001) {

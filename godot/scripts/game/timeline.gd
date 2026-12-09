@@ -76,7 +76,7 @@ func play() -> void:
 		_auto()
 	while not _all_placed():
 		await get_tree().process_frame
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	await _questions()
 	await _say(pz.get("solved", []))
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 0.5)
@@ -174,7 +174,7 @@ func _questions() -> void:
 			await _say([q["wrong"]])
 			picked[0] = -1
 		ql.queue_free(); back.queue_free()
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 
 func _on_hint() -> void:
 	var h: Array = pz.get("hint", [])
@@ -212,11 +212,11 @@ func _process(_d: float) -> void:
 	if _sel != "" and _ink: _ink.queue_redraw()
 
 func _auto() -> void:
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	for k in _cards:
 		var cd: Dictionary = _cards[k]["data"]
 		_pick(k)
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 		_place(k, round((float(cd["lo"]) + float(cd["hi"])) * 0.5 * 12.0) / 12.0)
 		while _busy: await get_tree().process_frame
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout

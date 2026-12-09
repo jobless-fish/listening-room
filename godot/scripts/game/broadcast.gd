@@ -83,7 +83,7 @@ func play() -> void:
 		if "--ending=tidy" in OS.get_cmdline_user_args(): pick = ["S1", "S3", "S8"]
 		if "--ending=voices" in OS.get_cmdline_user_args(): pick = ["S1", "S2", "S5", "S3", "S7"]
 		for id in pick:
-			if not _cards[id].disabled: _toggle(id); await get_tree().create_timer(0.4).timeout
+			if not _cards[id].disabled: _toggle(id); await get_tree().create_timer(0.4, false).timeout
 		_done = true
 	while true:
 		while not _done:

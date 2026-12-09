@@ -161,7 +161,7 @@ func pin_pair(field_a: String, field_b: String) -> void:
 	_pin_anim = 0.0
 	var tw := create_tween()
 	tw.tween_property(self, "_pin_anim", 1.0, 2.8)
-	get_tree().create_timer(0.62).timeout.connect(func(): _play_sfx("card", -2.0))
+	get_tree().create_timer(0.62, false).timeout.connect(func(): _play_sfx("card", -2.0))
 
 ## Something marked on the tape: a small card in the same strip.
 func pin_tape(ev_id: String, time: float) -> void:

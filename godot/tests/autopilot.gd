@@ -145,6 +145,9 @@ func _play() -> void:
 	if "--story" in OS.get_cmdline_user_args():
 		await _story_check()
 		return
+	if "--release" in OS.get_cmdline_user_args():
+		await _release_check()
+		return
 	if "--puzzles" in OS.get_cmdline_user_args():
 		await _puzzles_check()
 		return
@@ -592,6 +595,91 @@ func _story_check() -> void:
 	if shot_dir != "":
 		get_viewport().get_texture().get_image().save_png(shot_dir + "/ch4_start.png")
 	_note("story check done, %d failed" % _fails)
+	get_tree().quit()
+
+## --release: what a public build adds. The title's settings and credits panels, volumes reaching the buses,
+## locked chapters, and the Esc menu: the house really stops (a pausable timer does not fire), settings open
+## from it, Esc resumes.
+func _release_check() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # this test keeps running while the game is paused
+	GameState.set_meta("warned", true)
+	var shot := func(n: String):
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shot_dir, n])
+	game.show_title()
+	var t: Control = null
+	while t == null:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.TITLE:
+				t = c
+	while not t.get("_ready_for_input"):
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	shot.call("title_main")
+	var keys: Array = t.call("_items", "main").map(func(it): return it[0])
+	_check("settings" in keys and "credits" in keys and "quit" in keys, "release: the title offers settings, credits and quit (%s)" % ", ".join(keys))
+	# volumes
+	GameState.set_volume("music", 0.5)
+	var mdb := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
+	GameState.set_volume("sfx", 0.5)
+	var adb := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Amb"))
+	_check(absf(mdb - linear_to_db(0.5)) < 0.1 and absf(adb - (-13.0 + linear_to_db(0.5))) < 0.1, "release: the music and effects sliders reach their buses (%.1f dB, %.1f dB)" % [mdb, adb])
+	GameState.set_volume("voice", 0.0)
+	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index("TapeVoice")) and AudioServer.is_bus_mute(AudioServer.get_bus_index("Voice")), "release: voices at zero mute the tape voices too")
+	for k in ["music", "sfx", "voice"]:
+		GameState.set_volume(k, 1.0)
+	# chapter select: all open in a debug build, locked in a release build
+	var ch: Array = t.call("_items", "chapters")
+	_check(ch.size() == 7 and ch.all(func(it): return it[0] != "locked"), "release: a debug build opens every chapter")
+	GameState.calm = true
+	GameState.save_settings()
+	_check(is_equal_approx(float((game.post.material as ShaderMaterial).get_shader_parameter("calm")), 1.0), "release: 'reduce flashing' reaches the screen shader")
+	GameState.calm = false
+	GameState.save_settings()
+	t.call("_on_item", "settings")
+	await get_tree().create_timer(0.8).timeout
+	shot.call("title_settings")
+	_check(t.get("_panel") != null and not t.get("_menu").visible, "release: settings open over the title")
+	t.get("_panel").emit_signal("closed")
+	await get_tree().create_timer(0.3).timeout
+	t.call("_on_item", "credits")
+	await get_tree().create_timer(0.8).timeout
+	shot.call("title_credits")
+	GameState.toggle_lang()
+	await get_tree().create_timer(0.5).timeout
+	shot.call("title_credits_en")
+	GameState.toggle_lang()
+	t.get("_panel").emit_signal("closed")
+	await get_tree().create_timer(0.3).timeout
+	_check(t.get("_menu").visible, "release: closing a panel brings the menu back")
+	t.call("_leave", "ch3")
+	while not GameState.has_flag(&"ch3_started"):
+		await get_tree().process_frame
+	await _idle()
+	# Esc in play
+	var esc := InputEventKey.new(); esc.keycode = KEY_ESCAPE; esc.pressed = true
+	Input.parse_input_event(esc)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(get_tree().paused and game.get("_pause") != null, "release: Esc pauses the game and opens the menu")
+	var fired := [false]
+	get_tree().create_timer(0.3, false).timeout.connect(func(): fired[0] = true)
+	await get_tree().create_timer(1.2).timeout
+	_check(not fired[0], "release: a game timer waits while paused")
+	shot.call("pause_menu")
+	game.get("_pause").call("_on_item", "settings")
+	await get_tree().create_timer(0.6).timeout
+	shot.call("pause_settings")
+	var esc2 := InputEventKey.new(); esc2.keycode = KEY_ESCAPE; esc2.pressed = true
+	Input.parse_input_event(esc2)
+	await get_tree().create_timer(0.4).timeout
+	_check(get_tree().paused and game.get("_pause") != null, "release: Esc in the settings goes back to the menu, still paused")
+	var esc3 := InputEventKey.new(); esc3.keycode = KEY_ESCAPE; esc3.pressed = true
+	Input.parse_input_event(esc3)
+	await get_tree().create_timer(0.6).timeout
+	_check(not get_tree().paused and fired[0], "release: Esc again resumes, and the waiting timer fires")
+	_note("release check done, %d failed" % _fails)
 	get_tree().quit()
 
 func _title_check() -> void:

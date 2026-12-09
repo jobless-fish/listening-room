@@ -81,7 +81,7 @@ func play() -> void:
 	await out.finished
 
 func _wait(s: float) -> void:
-	await get_tree().create_timer(s).timeout
+	await get_tree().create_timer(s, false).timeout
 
 func _open_options() -> Array:
 	var out: Array = []

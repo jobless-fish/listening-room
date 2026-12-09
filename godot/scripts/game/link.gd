@@ -99,7 +99,7 @@ func play() -> void:
 		_auto()
 	while not _done:
 		await get_tree().process_frame
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 0.5)
 	await o.finished
 
@@ -139,7 +139,7 @@ func _on_card(e: String) -> void:
 	var need: Array = s["data"]["need"]
 	if s["pins"].size() >= need.size():
 		_busy = true
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(0.5, false).timeout
 		var ok := _matches(need, s["pins"])
 		if ok:
 			s["solved"] = true
@@ -225,7 +225,7 @@ func _draw_ink() -> void:
 				_ink.draw_line(a, b.position + Vector2(75, 4), Ink.RED, 2.0)
 
 func _auto() -> void:
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	for s in _slots:
 		if s["data"].get("optional", false) and not s["data"].get("auto", false):
 			continue
@@ -237,8 +237,8 @@ func _auto() -> void:
 			if n != "":
 				while _busy: await get_tree().process_frame
 				_on_card(n)
-				await get_tree().create_timer(0.6).timeout
+				await get_tree().create_timer(0.6, false).timeout
 		while _busy: await get_tree().process_frame
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	if not _done and _finish_btn.visible:
 		_done = true

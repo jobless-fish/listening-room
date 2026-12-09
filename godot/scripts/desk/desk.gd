@@ -460,7 +460,7 @@ func _on_contradiction(c: Contradiction) -> void:
 	# the tape was held at the gate; once the gate opens it picks up by itself, no second PLAY needed
 	if _audio.gate_flag != &"" and GameState.has_flag(_audio.gate_flag) and _deck.mode != CassetteDeck.Mode.PLAYING \
 			and _deck.position_s >= _audio.gate_time - 0.1:
-		await get_tree().create_timer(2.2).timeout
+		await get_tree().create_timer(2.2, false).timeout
 		if is_inside_tree() and _deck.mode != CassetteDeck.Mode.PLAYING:
 			_deck._play()
 

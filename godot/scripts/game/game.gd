@@ -59,7 +59,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	GameState.items_changed.connect(_refresh_inventory)
 	GameState.language_changed.connect(_on_lang)
-	if "--autopilot" in OS.get_cmdline_user_args():
+	if "--autopilot" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://tests/autopilot.gd"):   # tests stay out of a release
 		var ap := Node.new()
 		ap.set_script(load("res://tests/autopilot.gd"))
 		ap.set("game", self)
@@ -73,7 +73,10 @@ func start() -> void:
 # ------------------------------------------------------------------ title
 const TITLE := preload("res://scripts/game/title.gd")
 
+var in_title := false
+
 func show_title() -> void:
+	in_title = true
 	busy = true
 	nb_button.visible = false
 	inv_box.visible = false
@@ -87,6 +90,7 @@ func show_title() -> void:
 	set_music("lakehouse_midnight", -2.0, 2.0)
 	t.call("play_in")
 	var what: String = await t.chosen
+	in_title = false
 	black.visible = true
 	black.modulate.a = 1.0
 	t.queue_free()
@@ -95,6 +99,8 @@ func show_title() -> void:
 	busy = false
 	nb_button.visible = true
 	inv_box.visible = true
+	if what == "continue":
+		what = ["new", "ch1", "ch2", "ch3", "ch4", "ch5"][clampi(GameState.last_chapter, 0, 5)]
 	if what == "ch2":
 		await start_ch2()
 	elif what == "ch3":
@@ -175,7 +181,7 @@ func choice(d: Dictionary) -> void:
 		b.pressed.connect(func(): pick[0] = j)
 		box.add_child(b)
 	if "--autopilot" in OS.get_cmdline_user_args():
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
 		pick[0] = int(d.get("auto", 0))
 	while pick[0] < 0:
 		await get_tree().process_frame
@@ -197,9 +203,9 @@ func flash(name: String, hold := 2.5) -> void:
 	var pm := post.material as ShaderMaterial
 	play_sfx("glitch_hd", -9.0)
 	create_tween().tween_method(func(v): pm.set_shader_parameter("glitch", v), 0.7, 0.05, 0.8)
-	await get_tree().create_timer(hold).timeout
+	await get_tree().create_timer(hold, false).timeout
 	pm.set_shader_parameter("glitch", 0.5); play_sfx("glitch", -10.0)
-	await get_tree().create_timer(0.15).timeout
+	await get_tree().create_timer(0.15, false).timeout
 	pm.set_shader_parameter("glitch", 0.0)
 	img.queue_free(); bg.queue_free()
 
@@ -283,8 +289,21 @@ func start_ch5() -> void:
 	await run([{"seq": "ch5_start"}])
 
 func to_title() -> void:
+	get_tree().paused = false
 	GameState.reset()
 	get_tree().reload_current_scene()
+
+# ------------------------------------------------------------------ pause (Esc)
+const PAUSE := preload("res://scripts/game/pause_menu.gd")
+var _pause: CanvasLayer
+
+func open_pause() -> void:
+	if _pause and is_instance_valid(_pause):
+		return
+	_pause = CanvasLayer.new()
+	_pause.set_script(PAUSE)
+	_pause.set("game", self)
+	add_child(_pause)
 
 # ================================================================== tree
 func _setup_buses() -> void:
@@ -304,6 +323,7 @@ func _setup_buses() -> void:
 	if AudioServer.get_bus_effect_count(ai) == 0:
 		var lp := AudioEffectLowPassFilter.new(); lp.cutoff_hz = 3800.0
 		AudioServer.add_bus_effect(ai, lp)
+	GameState.apply_audio()   # the player's volumes on top of these levels
 
 func _build_tree() -> void:
 	world = Control.new()
@@ -321,6 +341,7 @@ func _build_tree() -> void:
 	trans = CanvasLayer.new(); trans.layer = 50; add_child(trans)
 	post_layer = CanvasLayer.new(); post_layer.layer = 90; add_child(post_layer)
 	cursor_layer = CanvasLayer.new(); cursor_layer.layer = 100; add_child(cursor_layer)
+	cursor_layer.process_mode = Node.PROCESS_MODE_ALWAYS   # the cursor still moves over the pause menu
 
 	black = ColorRect.new(); black.color = Ink.INK; black.size = BASE; black.visible = false
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -384,6 +405,8 @@ func _build_tree() -> void:
 	trans.add_child(wipe)
 	post = ColorRect.new(); post.size = BASE; post.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new(); pm.shader = POST; post.material = pm
+	pm.set_shader_parameter("calm", 1.0 if GameState.calm else 0.0)
+	GameState.settings_changed.connect(func(): pm.set_shader_parameter("calm", 1.0 if GameState.calm else 0.0))
 	post_layer.add_child(post)
 	_set_wipe(1.0)
 
@@ -434,11 +457,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_L:
 				GameState.toggle_lang()
 			KEY_F11:
-				var w := get_window()
-				w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+				GameState.toggle_fullscreen()
 			KEY_ESCAPE:
 				if notebook.visible:
 					toggle_notebook()
+				elif not in_title:
+					get_viewport().set_input_as_handled()
+					open_pause()
 
 func _on_hover(h: Dictionary, rect: Rect2) -> void:
 	if busy:
@@ -560,9 +585,9 @@ func click_hotspot(hid: String) -> bool:
 		if h["id"] == hid:
 			var r := room_view.hotspot_rect(hid)
 			cursor.call("glide_to", r.get_center())
-			await get_tree().create_timer(0.6).timeout
+			await get_tree().create_timer(0.6, false).timeout
 			_on_hover(h, r)
-			await get_tree().create_timer(0.5).timeout
+			await get_tree().create_timer(0.5, false).timeout
 			_on_unhover()
 			# same rules as a player's click: an item only counts if it is held on the cursor
 			GameState.use_mode = true
@@ -633,12 +658,12 @@ func _step(st: Dictionary) -> void:
 		var c: Array = st["claim"]
 		show_toast(("수첩 · 미확인 주장 " if GameState.lang == "ko" else "Notebook · unverified claim ") + c[0])
 		_refresh_notebook()
-		await get_tree().create_timer(1.2).timeout
+		await get_tree().create_timer(1.2, false).timeout
 	elif st.has("question"):
 		GameState.add_claim(st["question"])
 		show_toast(("수첩 · 미해결 의문 " if GameState.lang == "ko" else "Notebook · open question ") + str(st["question"][0]))
 		_refresh_notebook()
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(1.0, false).timeout
 	elif st.has("verify"):
 		GameState.set_flag(StringName("verified_" + str(st["verify"])))
 		show_toast(("수첩 · 주장 %s 확인됨" if GameState.lang == "ko" else "Notebook · claim %s verified") % st["verify"])
@@ -696,9 +721,9 @@ func _step(st: Dictionary) -> void:
 		_refresh_notebook()
 	elif st.has("sfx"):
 		play_sfx(st["sfx"], float(st.get("db", 0.0)))
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.25, false).timeout
 	elif st.has("wait"):
-		await get_tree().create_timer(float(st["wait"])).timeout
+		await get_tree().create_timer(float(st["wait"]), false).timeout
 	elif st.has("go"):
 		await change_room(st["go"], st.get("silent", false))
 	elif st.has("refresh"):
@@ -849,6 +874,10 @@ func set_bed(name: String, db := -12.0) -> void:
 func lightning(strength := 1.0) -> void:
 	play_sfx("lightning_a" if randf() < 0.5 else "lightning_b", -6.0 + 4.0 * strength)
 	var tw := create_tween()
+	if GameState.calm:   # reduce flashing: one slow, faint glow instead of a double strobe
+		tw.tween_property(_flash_rect, "modulate:a", 0.12 * strength, 0.4)
+		tw.tween_property(_flash_rect, "modulate:a", 0.0, 0.9)
+		return
 	tw.tween_property(_flash_rect, "modulate:a", 0.75 * strength, 0.04)
 	tw.tween_property(_flash_rect, "modulate:a", 0.1, 0.08)
 	tw.tween_property(_flash_rect, "modulate:a", 0.55 * strength, 0.05)
@@ -857,7 +886,7 @@ func lightning(strength := 1.0) -> void:
 ## While the room (or the title) is in the rain, lightning now and then.
 func _storm() -> void:
 	while is_inside_tree():
-		await get_tree().create_timer(randf_range(22.0, 48.0)).timeout
+		await get_tree().create_timer(randf_range(22.0, 48.0), false).timeout
 		var raining: bool = _amb_name == "rain"
 		if raining and not black.visible and not GameState.has_flag(&"_autopilot"):
 			lightning(randf_range(0.5, 1.0))
@@ -949,7 +978,7 @@ func _close_closeup() -> void:
 var waiting_click := false
 func _wait_click(min_t := 0.4) -> void:
 	waiting_click = true
-	await get_tree().create_timer(min_t).timeout
+	await get_tree().create_timer(min_t, false).timeout
 	while true:
 		await get_tree().process_frame
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed("ui_accept") or _auto_click:
@@ -1020,7 +1049,7 @@ func show_card(name: String) -> void:
 	tw.tween_property(tr, "modulate:a", 1.0, 0.25)
 	tw.tween_property(tr, "scale", Vector2(1.02, 1.02), 7.0).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tw.tween_method(func(v): pm.set_shader_parameter("glitch", v), 0.8, 0.0, 0.6)
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	var t := 0.0
 	while t < 4.5 and not _auto_click:
 		await get_tree().process_frame
@@ -1052,11 +1081,11 @@ func show_stamp(d: Dictionary) -> void:
 	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	over.add_child(lb)
 	var full := Ink.t(d)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	for i in full.length():
 		lb.text = full.substr(0, i + 1)
 		if full[i] != " ": play_sfx("type_key", -12.0)
-		await get_tree().create_timer(0.045).timeout
+		await get_tree().create_timer(0.045, false).timeout
 		if _auto_click: break
 	lb.text = full
 	var t := 0.0
@@ -1129,7 +1158,7 @@ func open_desk() -> void:
 		await get_tree().process_frame
 	if result[0] == "done":
 		play_sfx("deck_button", -8.0)
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
 	await _wipe_to(1.0, 0.8)
 	holder.queue_free()
 	desk_node = null
@@ -1279,27 +1308,27 @@ func ghostline(_d: Dictionary) -> void:
 	cloth.position = Vector2(420, -40); cloth.rotation = deg_to_rad(-8)
 	var tw := create_tween(); tw.tween_property(holder, "modulate:a", 1.0, 1.0)
 	await tw.finished
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	play_sfx("cloth_slide")
 	var t2 := create_tween().set_parallel(true)
 	t2.tween_property(cloth, "position", Vector2(-120, 760), 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t2.tween_property(cloth, "rotation", deg_to_rad(14), 2.2)
 	await t2.finished
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	# nobody at the keys: sixteen strikes
 	var n := 16
 	for i in n:
 		m.set_shader_parameter("reveal", float(i + 1) / n)
 		if "she did not know"[i] != " ":
 			play_sfx("type_key", -3.0)
-		await get_tree().create_timer(randf_range(0.16, 0.3)).timeout
-	await get_tree().create_timer(2.6).timeout
+		await get_tree().create_timer(randf_range(0.16, 0.3), false).timeout
+	await get_tree().create_timer(2.6, false).timeout
 	play_sfx("counter_tick", -10.0)
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.4, false).timeout
 	var t3 := create_tween()
 	t3.tween_method(func(v): m.set_shader_parameter("dissolve", v), 0.0, 1.0, 5.0)
 	await t3.finished
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	var t4 := create_tween(); t4.tween_property(holder, "modulate:a", 0.0, 1.2)
 	await t4.finished
 	holder.queue_free()
@@ -1334,7 +1363,7 @@ func ghost(tape_id: String) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(shade, "color:a", 0.88, 2.5)
 	tw.tween_method(func(v): pm.set_shader_parameter("cold", v), 0.0, 0.75, 4.0)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(2.0, false).timeout
 	var t0 := 75.0
 	var cur := ""
 	for line in tape["lines"]:
@@ -1361,10 +1390,10 @@ func ghost(tape_id: String) -> void:
 		# brief tape dropout between lines
 		pm.set_shader_parameter("glitch", 0.35)
 		play_sfx("glitch", -14.0)
-		await get_tree().create_timer(0.18).timeout
+		await get_tree().create_timer(0.18, false).timeout
 		pm.set_shader_parameter("glitch", 0.0)
 	counter.text = "02:30"
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	var tw3 := create_tween().set_parallel(true)
 	tw3.tween_property(shade, "color:a", 0.0, 3.0)
 	tw3.tween_property(img, "modulate:a", 0.0, 1.5)
@@ -1388,7 +1417,7 @@ func show_end(d: Dictionary) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.visible_ratio = 0.0
 	over.add_child(l)
-	var sub := Ink.label("THE LISTENING ROOM · build 1.0 · %s" % ("클릭하면 처음부터" if GameState.lang == "ko" else "click to start over"), 14, "body", Ink.DIM)
+	var sub := Ink.label("THE LISTENING ROOM · 1.0 · %s" % ("클릭하면 처음부터" if GameState.lang == "ko" else "click to start over"), 14, "body", Ink.DIM)
 	sub.position = Vector2(0, 730); sub.size = Vector2(1056, 30); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.modulate.a = 0.0
 	over.add_child(sub)
@@ -1399,6 +1428,7 @@ func show_end(d: Dictionary) -> void:
 	tw.tween_property(l, "visible_ratio", 1.0, 4.0)
 	tw.tween_property(sub, "modulate:a", 1.0, 1.0)
 	await tw.finished
+	GameState.mark_finished()
 	await _wait_click(1.0)
 	if "--autopilot" in OS.get_cmdline_user_args():
 		get_tree().quit()   # a recorded run ends here instead of looping back to the title

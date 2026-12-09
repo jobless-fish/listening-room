@@ -22,6 +22,118 @@ var _heard_keys: Dictionary = {}
 var material: Array = []
 
 signal heard_added
+signal settings_changed
+
+# ------------------------------------------------------------------ settings and progress (user://)
+## Settings survive a restart: language, fullscreen, four volumes (0..1).
+## Progress is a chapter checkpoint: the furthest chapter begun, and the one to continue from.
+## Test runs (--autopilot) neither read nor write either file.
+const SETTINGS_PATH := "user://settings.cfg"
+const SAVE_PATH := "user://save.cfg"
+const VOLUME_BUSES := {"master": ["Master"], "music": ["Music"], "voice": ["Voice", "TapeVoice"], "sfx": ["Sfx", "Amb"]}
+const BUS_BASE_DB := {"Amb": -13.0}   # room tone sits under everything (game.gd)
+## the flag that marks the start of each chapter, in order
+const CHAPTER_FLAGS := {&"prologue": 0, &"prologue_done": 1, &"ch2_begun": 2, &"ch3_started": 3, &"ch4_started": 4, &"ch5_started": 5}
+
+var volume := {"master": 1.0, "music": 1.0, "voice": 1.0, "sfx": 1.0}
+var fullscreen := false
+var calm := false      ## reduce flashing: soft lightning, gentler glitches, no exposure flicker
+var reached := -1      ## furthest chapter begun (-1: never played)
+var last_chapter := -1 ## the chapter "continue" starts
+var finished := false  ## an ending has been seen
+var _persist := true
+
+func _ready() -> void:
+	_persist = not ("--autopilot" in OS.get_cmdline_user_args())
+	if _persist:
+		_load_settings()
+		_load_progress()
+	_apply_window()
+
+func _load_settings() -> void:
+	var c := ConfigFile.new()
+	if c.load(SETTINGS_PATH) != OK:
+		return
+	lang = str(c.get_value("game", "lang", lang))
+	if not lang in ["ko", "en"]:
+		lang = "ko"
+	fullscreen = bool(c.get_value("game", "fullscreen", fullscreen))
+	calm = bool(c.get_value("game", "calm", calm))
+	for k in volume:
+		volume[k] = clampf(float(c.get_value("volume", k, volume[k])), 0.0, 1.0)
+
+func save_settings() -> void:
+	settings_changed.emit()
+	if not _persist:
+		return
+	var c := ConfigFile.new()
+	c.set_value("game", "lang", lang)
+	c.set_value("game", "fullscreen", fullscreen)
+	c.set_value("game", "calm", calm)
+	for k in volume:
+		c.set_value("volume", k, volume[k])
+	c.save(SETTINGS_PATH)
+
+func _load_progress() -> void:
+	var c := ConfigFile.new()
+	if c.load(SAVE_PATH) != OK:
+		return
+	reached = int(c.get_value("progress", "reached", -1))
+	last_chapter = int(c.get_value("progress", "last", -1))
+	finished = bool(c.get_value("progress", "finished", false))
+
+func _save_progress() -> void:
+	if not _persist:
+		return
+	var c := ConfigFile.new()
+	c.set_value("progress", "reached", reached)
+	c.set_value("progress", "last", last_chapter)
+	c.set_value("progress", "finished", finished)
+	c.save(SAVE_PATH)
+
+## A chapter has begun: it becomes the checkpoint.
+func _checkpoint(ch: int) -> void:
+	last_chapter = ch
+	reached = maxi(reached, ch)
+	_save_progress()
+
+func mark_finished() -> void:
+	finished = true
+	reached = 5
+	_save_progress()
+
+## Chapter select offers chapters already begun (all of them in editor/debug builds, for testing).
+func chapter_open(ch: int) -> bool:
+	return OS.is_debug_build() or finished or ch <= reached
+
+func set_volume(key: String, v: float) -> void:
+	volume[key] = clampf(v, 0.0, 1.0)
+	apply_audio()
+
+func apply_audio() -> void:
+	for k in VOLUME_BUSES:
+		for bus in VOLUME_BUSES[k]:
+			var i := AudioServer.get_bus_index(bus)
+			if i == -1:
+				continue
+			var v: float = volume[k]
+			AudioServer.set_bus_mute(i, v <= 0.001)
+			AudioServer.set_bus_volume_db(i, float(BUS_BASE_DB.get(bus, 0.0)) + linear_to_db(maxf(v, 0.001)))
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	_apply_window()
+	save_settings()
+
+func toggle_fullscreen() -> void:
+	set_fullscreen(get_window().mode != Window.MODE_FULLSCREEN)
+
+func _apply_window() -> void:
+	var w := get_window()
+	if fullscreen and w.mode != Window.MODE_FULLSCREEN:
+		w.mode = Window.MODE_FULLSCREEN
+	elif not fullscreen and w.mode == Window.MODE_FULLSCREEN:
+		w.mode = Window.MODE_WINDOWED
 
 ## The chapter a line belongs to (0 = the prologue).
 func chapter() -> int:
@@ -62,7 +174,10 @@ func has_evidence(id: StringName) -> bool:
 func set_flag(flag: StringName) -> void:
 	if flag == &"":
 		return
+	var fresh := not flags.has(flag)
 	flags[flag] = true
+	if fresh and CHAPTER_FLAGS.has(flag):
+		_checkpoint(CHAPTER_FLAGS[flag])
 	flag_set.emit(flag)
 
 func has_flag(flag: StringName) -> bool:
@@ -89,6 +204,7 @@ func add_claim(c: Array) -> void:
 func toggle_lang() -> void:
 	lang = "en" if lang == "ko" else "ko"
 	language_changed.emit()
+	save_settings()
 
 var use_mode := false      ## true while a player's click runs a hotspot
 var using_item := ""       ## the item held on the cursor for that click

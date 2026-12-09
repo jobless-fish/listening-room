@@ -78,7 +78,7 @@ func play() -> void:
 	_running = false
 	game.call("play_sfx", "deck_button", -4.0)
 	create_tween().tween_property(hiss, "volume_db", -60.0, 0.8)
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(0.9, false).timeout
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 0.5)
 	await o.finished
 
@@ -129,7 +129,7 @@ func _reverse(rv: Dictionary) -> void:
 	while not _rv_done:
 		await get_tree().process_frame
 	_rv_set(0)
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.4, false).timeout
 	for n in _rv_nodes:
 		n.queue_free()
 	_rv_nodes.clear(); _rv_btns.clear(); _rv = {}
@@ -151,7 +151,7 @@ func _rv_on_hint() -> void:
 	_rv_hint += 1
 
 func _rv_auto() -> void:
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	_rv_set(-2)
 	while _rv_counter > float(_rv["at"]) + 8.0:
 		await get_tree().process_frame

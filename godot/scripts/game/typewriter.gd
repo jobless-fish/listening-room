@@ -44,7 +44,7 @@ func play() -> void:
 	await tw.finished
 	_build_pick()
 	if autopilot:
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
 		choose(0)
 	while not _done:
 		await get_tree().process_frame
@@ -126,14 +126,14 @@ func _type_it() -> void:
 			if absf(g[2] - line_tops[j]) < 20: li = j
 		if li != cur:
 			game.call("play_sfx", "carriage_return", -6.0)
-			await get_tree().create_timer(0.5).timeout
+			await get_tree().create_timer(0.5, false).timeout
 			cur = li
 		clips[li].size.x = maxf(clips[li].size.x, (g[1] + g[3] + 2) * k)
 		game.call("play_sfx", "type_key", -4.0)
-		await get_tree().create_timer(0.07 if autopilot else randf_range(0.07, 0.13)).timeout
+		await get_tree().create_timer(0.07 if autopilot else randf_range(0.07, 0.13), false).timeout
 	var clip := holder
 	game.call("play_sfx", "typewriter_ding", -6.0)
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(0.9, false).timeout
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(clip, "modulate:a", 0.0, 0.5)
 	tw.tween_property(_machine, "modulate:a", 0.12, 0.7)
@@ -178,7 +178,7 @@ func _build_compare() -> void:
 	_lens.set("zoom", 3.0)
 	modulate.a = 1.0
 	if autopilot:
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(0.6, false).timeout
 		for ch in ["e", "r", "g"]:
 			await auto_match(ch)
 
@@ -219,12 +219,12 @@ func _on_glyph(doc_id: String, i: int) -> void:
 		_test_view.found.append(_pick_test); _rec_view.found.append(i)
 		game.call("play_sfx", "deck_button", -2.0)
 		_guide.text = "▸ " + _l(d)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	_pick_test = -1
 	_test_view.selected = []; _rec_view.selected = []
 	_test_view.queue_redraw(); _rec_view.queue_redraw()
 	if _matched.size() >= int(puzzle["need"]):
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(0.6, false).timeout
 		await game.call("run", puzzle["solve"])
 		_done = true
 		return
@@ -241,9 +241,9 @@ func auto_match(ch: String) -> void:
 	if ti < 0 or ri < 0:
 		return
 	_on_glyph(_test_view.doc_id, ti)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	await _on_glyph("d_forged", ri)
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 
 func _on_hint() -> void:
 	var hs: Array = puzzle["hints"]
