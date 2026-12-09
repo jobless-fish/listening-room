@@ -151,6 +151,9 @@ func _play() -> void:
 	if "--cover" in OS.get_cmdline_user_args():
 		await _cover_shot()
 		return
+	if "--gallery" in OS.get_cmdline_user_args():
+		await _gallery()
+		return
 	if "--puzzles" in OS.get_cmdline_user_args():
 		await _puzzles_check()
 		return
@@ -728,6 +731,102 @@ func _release_check() -> void:
 		and not GameState.has_evidence(&"ev_not_saved"), "release: loading puts back the room and the case (%s, %d evidence)" % [game.current_room, GameState.evidence.size()])
 	shot.call("loaded")
 	_note("release check done, %d failed" % _fails)
+	get_tree().quit()
+
+## --gallery: store screenshots, art first. Run with --lang=en (and a large --resolution for sharp text).
+## Rooms with the HUD hidden, close-ups, the nightmare flashes, chapter cards, one line of dialogue.
+func _gallery() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameState.set_meta("warned", true)
+	var shot := func(n: String):
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shot_dir, n])
+		_note("shot " + n)
+	var clean := func():
+		game.nb_button.visible = false
+		game.inv_box.visible = false
+		game.toast.modulate.a = 0.0
+		game.hover_box.visible = false
+		game.cursor.visible = false
+		game.room_title.visible = false   # its fade tween would bring it back; the art speaks for itself
+	# the title, menu in English
+	game.show_title()
+	var t: Control = null
+	while t == null:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.TITLE:
+				t = c
+	while not t.get("_ready_for_input"):
+		await get_tree().process_frame
+	await get_tree().create_timer(2.0).timeout
+	game.cursor.visible = false
+	await shot.call("title")
+	t.queue_free()
+	game.in_title = false
+	game.busy = false
+	game.black.visible = true
+	game.black.modulate.a = 1.0
+	# rooms: every first-visit scene marked as seen, so a room just stands there
+	for r in game.data["rooms"].keys():
+		game._seen_enter[r] = true
+	var rooms := [["ext", []], ["hall", []], ["living", ["ch1_done"]], ["landing", []], ["rose", ["hatch_down"]],
+		["attic", ["tin_open"]], ["lily", []], ["study", []], ["kitchen", []], ["dock", []], ["boathouse", []]]
+	for rr in rooms:
+		for f in rr[1]:
+			GameState.flags[StringName(f)] = true
+		await game.change_room(rr[0], true)
+		clean.call()
+		await get_tree().create_timer(4.5).timeout   # the room's name fades in and out
+		clean.call()
+		game.room_title.modulate.a = 0.0
+		await shot.call("room_" + rr[0])
+	# one line of dialogue over a room, to show the subtitles
+	await game.change_room("landing", true)
+	clean.call()
+	await get_tree().create_timer(3.0).timeout
+	game.room_title.modulate.a = 0.0
+	var line: Dictionary = {}
+	for st in game.data["sequences"]["ch4_start"]:
+		if st is Dictionary and st.has("say") and str(st["say"].get("en", "")).begins_with("The door that says LILY"):
+			line = st["say"]
+	game.subs.say(line)
+	await get_tree().create_timer(4.5).timeout
+	clean.call()
+	await shot.call("line_landing")
+	game.subs.click()
+	await get_tree().create_timer(1.5).timeout
+	if game.subs.is_open():
+		game.subs.click()
+	# close-ups over the study
+	await game.change_room("study", true)
+	clean.call()
+	await get_tree().create_timer(3.0).timeout
+	game.room_title.modulate.a = 0.0
+	for cu in ["family_photo", "cu_c05_calendar_oct1991", "cu_c08_sewing_tin", "cu_c10_walkman", "cu_c09_lily_sketch",
+			"cu_c15_white_car", "cu_c17_two_chairs", "cu_c16_porch_door", "cu_c07_tackle_box", "cu_c02_answering_machine_off"]:
+		await game.show_closeup(cu)
+		await get_tree().create_timer(1.2).timeout
+		clean.call()
+		await shot.call("closeup_" + cu)
+		await game._close_closeup()
+		await get_tree().create_timer(0.4).timeout
+	# the nightmare flashes (held still, no glitch)
+	for h in ["H03_door_hands", "H05_window_lights", "H06_under_the_moon", "H02_county_road", "H08_face_in_the_glass", "H01_deck_voice", "H04_clinic_page", "H07_helen_on_the_dock"]:
+		game.flash(h, 3.0)
+		await get_tree().create_timer(1.6).timeout
+		(game.post.material as ShaderMaterial).set_shader_parameter("glitch", 0.0)
+		await shot.call("haunt_" + h)
+		await get_tree().create_timer(2.0).timeout
+	# chapter cards (the English titles are painted on them)
+	for c in ["card_ch1", "card_ch2", "card_ch3", "card_ch4", "card_ch5"]:
+		game.show_card(c)
+		await get_tree().create_timer(1.6).timeout
+		(game.post.material as ShaderMaterial).set_shader_parameter("glitch", 0.0)
+		await shot.call(c)
+		game.auto_click()
+		await get_tree().create_timer(1.4).timeout
+	_note("gallery done")
 	get_tree().quit()
 
 ## --cover: the title art with no menu, for the store page's cover image.
