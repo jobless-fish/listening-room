@@ -682,6 +682,51 @@ func _release_check() -> void:
 	Input.parse_input_event(esc3)
 	await get_tree().create_timer(0.6).timeout
 	_check(not get_tree().paused and fired[0], "release: Esc again resumes, and the waiting timer fires")
+	# the language is not changed during play
+	var lang0 := GameState.lang
+	var lk := InputEventKey.new(); lk.keycode = KEY_L; lk.pressed = true
+	Input.parse_input_event(lk)
+	await get_tree().create_timer(0.3).timeout
+	_check(GameState.lang == lang0, "release: L does not change the language during play")
+	# save from the Esc menu, change things, load: the save comes back whole
+	await _idle()
+	_note("can_save: title=%s busy=%s depth=%d room=%s black=%s" % [game.in_title, game.busy, game.get("_run_depth"), game.current_room, game.black.visible])
+	var waited := 0.0
+	while not game.can_save() and waited < 90.0:
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	_note("save possible after %.1f s more" % waited)
+	game.open_pause()
+	await get_tree().process_frame
+	game.get("_pause").call("_on_item", "save")
+	await get_tree().process_frame
+	_check(GameState.has_slot() and game.get("_pause").get("_saved") == "ok", "release: SAVE in the Esc menu saves")
+	shot.call("pause_saved")
+	game.get("_pause").call("close")
+	await get_tree().process_frame
+	var room0: String = game.current_room
+	var ev0 := GameState.evidence.size()
+	var fl0 := GameState.flags.size()
+	GameState.add_evidence(&"ev_not_saved")
+	GameState.set_flag(&"not_saved")
+	game.busy = true
+	_check(not game.can_save(), "release: no saving while a scene or puzzle runs")
+	game.open_pause()
+	await get_tree().process_frame
+	game.get("_pause").call("_on_item", "save")
+	_check(game.get("_pause").get("_saved") == "no", "release: the Esc menu says when it can't save")
+	game.get("_pause").call("close")
+	await get_tree().process_frame
+	game.busy = false
+	var tt := Control.new(); tt.set_script(game.TITLE)
+	var tkeys: Array = tt.call("_items", "main")
+	_check(tkeys.size() > 0 and tkeys[0][0] == "continue" and ("저장" in str(tkeys[0][1]) or "SAVE" in str(tkeys[0][1])), "release: the title's CONTINUE names the save (%s)" % str(tkeys[0][1]))
+	tt.free()
+	await game.load_game(GameState.read_slot())
+	await _idle()
+	_check(game.current_room == room0 and GameState.evidence.size() == ev0 and GameState.flags.size() == fl0 \
+		and not GameState.has_evidence(&"ev_not_saved"), "release: loading puts back the room and the case (%s, %d evidence)" % [game.current_room, GameState.evidence.size()])
+	shot.call("loaded")
 	_note("release check done, %d failed" % _fails)
 	get_tree().quit()
 

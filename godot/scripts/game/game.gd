@@ -102,6 +102,10 @@ func show_title() -> void:
 	nb_button.visible = true
 	inv_box.visible = true
 	if what == "continue":
+		var slot := GameState.read_slot()
+		if not slot.is_empty():
+			await load_game(slot)
+			return
 		what = ["new", "ch1", "ch2", "ch3", "ch4", "ch5"][clampi(GameState.last_chapter, 0, 5)]
 	if what == "ch2":
 		await start_ch2()
@@ -295,6 +299,43 @@ func to_title() -> void:
 	GameState.reset()
 	get_tree().reload_current_scene()
 
+# ------------------------------------------------------------------ save (Esc menu) and load (continue)
+## One save: wherever the player stands, between scenes. Chapter starts save by themselves (GameState);
+## whichever is newer is what CONTINUE opens.
+func can_save() -> bool:
+	return not in_title and not busy and _run_depth == 0 and current_room != "" and not black.visible
+
+func save_game() -> bool:
+	if not can_save():
+		return false
+	var pm := post.material as ShaderMaterial
+	GameState.write_slot({"gs": GameState.snapshot(), "room": current_room, "seen": _seen_enter.keys(),
+		"slots": Array(_slots), "item_hints": _item_hint_shown.keys(), "told": [_told_notebook, _told_people],
+		"tint": _tint_v, "cold": float(pm.get_shader_parameter("cold") if pm.get_shader_parameter("cold") != null else 0.0),
+		"music": music.stream.resource_path.get_file().get_basename() if music.playing and music.stream != null else "",
+		"music_db": music.volume_db})
+	return true
+
+func load_game(d: Dictionary) -> void:
+	GameState.restore(d.get("gs", {}))
+	_seen_enter.clear()
+	for r in d.get("seen", []): _seen_enter[str(r)] = true
+	var sl: Array = d.get("slots", [])
+	for i in _slots.size():
+		_slots[i] = str(sl[i]) if i < sl.size() else ""
+	_item_hint_shown.clear()
+	for it in d.get("item_hints", []): _item_hint_shown[str(it)] = true
+	var told: Array = d.get("told", [true, true])
+	_told_notebook = bool(told[0]); _told_people = bool(told[1])
+	set_tint(float(d.get("tint", 0.0)))
+	(post.material as ShaderMaterial).set_shader_parameter("cold", float(d.get("cold", 0.0)))
+	set_music(str(d.get("music", "lakehouse_midnight")), float(d.get("music_db", MUSIC_ROOM_DB)), 3.0)
+	_refresh_inventory()
+	_refresh_notebook()
+	await change_room(str(d.get("room", "hall")))
+	if GameState.objective != "" and data["objectives"].has(GameState.objective):
+		show_toast(("목표: " if GameState.lang == "ko" else "Objective: ") + Ink.t(data["objectives"][GameState.objective]))
+
 # ------------------------------------------------------------------ pause (Esc)
 const PAUSE := preload("res://scripts/game/pause_menu.gd")
 var _pause: CanvasLayer
@@ -457,7 +498,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_N, KEY_TAB:
 				toggle_notebook()
 			KEY_L:
-				GameState.toggle_lang()
+				if in_title:   # the language is chosen on the title screen, never mid-game
+					GameState.toggle_lang()
 			KEY_F11:
 				GameState.toggle_fullscreen()
 			KEY_ESCAPE:
@@ -611,7 +653,14 @@ func run_action(steps: Array) -> void:
 	room_view.set_input(true)
 
 # ================================================================== runner
+var _run_depth := 0   ## > 0 while any action list is running (a scene, a puzzle): no saving then
+
 func run(steps: Array) -> void:
+	_run_depth += 1
+	await _run_steps(steps)
+	_run_depth -= 1
+
+func _run_steps(steps: Array) -> void:
 	var chain_done := false
 	for st in steps:
 		if not (st is Dictionary):

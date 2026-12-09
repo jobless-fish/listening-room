@@ -8,21 +8,26 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
   Windows에서 "Windows의 PC 보호" 창이 뜨면 '추가 정보' → '실행'을 누르세요.
   (개인이 만든 서명 없는 게임이라 뜨는 경고입니다.)
 
+■ 언어
+  게임은 영어로 시작합니다. 한국어로 하려면 타이틀 화면에서 'LANGUAGE · ENGLISH · 한국어'를
+  누르세요 (L 키도 됩니다). 고른 언어는 기억됩니다. 언어는 타이틀 화면에서만 바꿀 수 있고,
+  게임 도중에는 바꿀 수 없습니다.
+
 ■ 조작
   마우스 클릭 ............ 보기, 이동, 사용
   1 ~ 4 .................. 아이템 들기 / 내려놓기
   오른쪽 클릭 ............ 든 아이템 내려놓기
   N 또는 Tab ............. 수첩 (증거, 인물, 기록, 자료, 힌트)
-  L ...................... 한국어 / 영어 전환
   F11 .................... 전체 화면
-  Esc .................... 메뉴 (설정, 타이틀로, 끝내기)
+  Esc .................... 메뉴 (저장, 설정, 메인 메뉴로, 끝내기)
 
 ■ 저장
-  각 장이 시작될 때 자동으로 저장됩니다. 타이틀 화면의 '이어하기'로 그 장의 처음부터 이어서 할 수 있습니다.
+  Esc → '저장'을 누르면 지금 있는 곳이 저장됩니다 (장면이나 퍼즐이 진행 중일 때는 저장할 수 없습니다).
+  각 장이 시작될 때도 자동으로 저장됩니다. 타이틀 화면의 '이어하기'는 가장 최근 저장에서 시작합니다.
   저장 위치: %APPDATA%\Godot\app_userdata\The Listening Room\
 
 ■ 설정
-  타이틀 또는 Esc 메뉴의 '설정'에서 음량(전체, 음악, 목소리, 효과음), 언어, 전체 화면,
+  타이틀 또는 Esc 메뉴의 '설정'에서 음량(전체, 음악, 목소리, 효과음), 전체 화면,
   화면 번쩍임 줄이기, 자막 자동 넘김을 바꿀 수 있습니다.
   자막을 천천히 읽고 싶다면 '자막 자동 넘김'을 '끔'으로 두세요. 클릭해야 다음 자막으로 넘어갑니다.
 
@@ -47,21 +52,25 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
   If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
   (It appears because this is an unsigned game made by one person.)
 
+■ Language
+  The game starts in English. For Korean, choose LANGUAGE on the title screen (or press L there).
+  Your choice is remembered. The language can only be changed on the title screen, not during play.
+
 ■ Controls
   Mouse click ............ look, move, use
   1 - 4 .................. pick up / put away an item
   Right click ............ put the held item away
   N or Tab ............... notebook (evidence, people, record, material, hints)
-  L ...................... switch Korean / English
   F11 .................... fullscreen
-  Esc .................... menu (settings, back to title, quit)
+  Esc .................... menu (save, settings, main menu, quit)
 
 ■ Saving
-  The game saves automatically when each chapter begins. CONTINUE on the title screen picks up from the start
-  of that chapter. Save folder: %APPDATA%\Godot\app_userdata\The Listening Room\
+  Esc → SAVE keeps the place you're in (not while a scene or puzzle is running). The game also saves by
+  itself when each chapter begins. CONTINUE on the title screen opens the most recent save.
+  Save folder: %APPDATA%\Godot\app_userdata\The Listening Room\
 
 ■ Settings
-  SETTINGS (title screen or Esc menu): volumes (master, music, voices, effects), language, fullscreen,
+  SETTINGS (title screen or Esc menu): volumes (master, music, voices, effects), fullscreen,
   reduced flashing, and auto-advancing subtitles.
   To read at your own pace, turn AUTO-ADVANCE SUBTITLES off: each line then waits for a click.
 

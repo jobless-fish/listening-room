@@ -79,7 +79,11 @@ func setup(g: Node) -> void:
 	row.size = Vector2(420, 34)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	add_child(row)
-	for spec in [["hint", game._on_hint], ["lang", GameState.toggle_lang], ["menu", game.to_title], ["close", game.toggle_notebook]]:
+	# MENU opens the Esc menu (save, settings, main menu); the language is never changed during play
+	var to_menu := func():
+		game.toggle_notebook()
+		game.open_pause()
+	for spec in [["hint", game._on_hint], ["menu", to_menu], ["close", game.toggle_notebook]]:
 		var b := Button.new()
 		b.add_theme_font_override("font", Ink.font("bold"))
 		b.add_theme_font_size_override("font_size", 15)
@@ -299,8 +303,7 @@ func refresh() -> void:
 		sc.add_child(l)
 		_q_box.add_child(sc)
 	_buttons["hint"].text = "힌트" if ko else "HINT"
-	_buttons["lang"].text = "English" if ko else "한국어"
-	_buttons["menu"].text = "메인 화면" if ko else "MAIN MENU"
+	_buttons["menu"].text = "메뉴  [Esc]" if ko else "MENU  [Esc]"
 	_buttons["close"].text = "닫기  [N]" if ko else "CLOSE  [N]"
 	_tip.visible = false
 	_strings.queue_redraw()

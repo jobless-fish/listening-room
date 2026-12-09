@@ -25,6 +25,7 @@ var _title_box: Control
 var _rec: Label
 var _foot: Label
 var _labels := {}                  # key -> Label, for language swaps
+var _armed_new := false            # BEGIN over a save asks once more
 var _t := 0.0
 var _next_event := 9.0
 var _events := 0
@@ -175,14 +176,21 @@ func _items(page: String) -> Array:
 		return out
 	var items := []
 	var last := GameState.last_chapter
-	if last >= 1:
+	if GameState.has_slot():
+		var c: Array = CHAPTERS[clampi(last, 0, 5)]
+		items.append(["continue", ("이어하기  ·  저장한 곳  (" + c[1].get_slice("  ·  ", 0) + ")") if ko \
+			else ("CONTINUE  ·  YOUR SAVE  (" + (c[2].get_slice("  ·  ", 0) if last <= 0 else "CHAPTER " + c[2].get_slice("  ·  ", 0)) + ")")])
+	elif last >= 1:
 		var c: Array = CHAPTERS[mini(last, 5)]
 		items.append(["continue", ("이어하기  ·  " + c[1]) if ko else ("CONTINUE  ·  " + c[2])])
-	items.append(["new", "처음부터" if ko else "BEGIN"])
+	if _armed_new:
+		items.append(["new", "처음부터  —  저장이 지워진다. 한 번 더 누르면 시작" if ko else "BEGIN  —  your save will be lost. Click again"])
+	else:
+		items.append(["new", "처음부터" if ko else "BEGIN"])
 	if GameState.reached >= 1 or OS.is_debug_build():
 		items.append(["chapters", "장 선택" if ko else "CHAPTERS"])
 	items.append(["settings", "설정" if ko else "SETTINGS"])
-	items.append(["lang", "언어  ·  한국어" if ko else "LANGUAGE  ·  ENGLISH"])
+	items.append(["lang", "언어  ·  한국어  ·  English" if ko else "LANGUAGE  ·  ENGLISH  ·  한국어"])   # the other language is named in itself, to be found
 	items.append(["credits", "만든 사람들" if ko else "CREDITS"])
 	items.append(["quit", "끝내기" if ko else "QUIT"])
 	return items
@@ -234,6 +242,7 @@ func _on_item(k: String) -> void:
 	_sfx("deck_button", -4.0)
 	match k:
 		"chapters":
+			_armed_new = false
 			_show_page("chapters")
 		"back":
 			_show_page("main")
@@ -251,6 +260,10 @@ func _on_item(k: String) -> void:
 		"quit":
 			get_tree().quit()
 		"new":
+			if GameState.has_slot() and not _armed_new:
+				_armed_new = true
+				_show_page("main")
+				return
 			_leave("new")
 		"ch1", "ch2", "ch3", "ch4", "ch5", "continue":
 			_leave(k)

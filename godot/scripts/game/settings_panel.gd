@@ -1,5 +1,6 @@
 extends Control
-## Settings: four volumes, language, fullscreen, flashing and subtitle auto-advance. Used by the title screen and the pause menu.
+## Settings: four volumes, fullscreen, flashing and subtitle auto-advance. Used by the title screen and the pause menu.
+## The language is not here: it is chosen on the title screen only, never during play.
 ## Volumes apply while the slider moves and are saved when it is let go.
 
 signal closed
@@ -10,7 +11,6 @@ const ROWS := [["master", "전체 볼륨", "MASTER"], ["music", "음악", "MUSIC
 var game: Node   # for the click sound, if any
 var _title: Label
 var _row_labels := {}
-var _lang: Button
 var _full: Button
 var _calm: Button
 var _subs: Button
@@ -20,7 +20,7 @@ func _ko() -> bool:
 	return GameState.lang == "ko"
 
 func _ready() -> void:
-	size = Vector2(W, 456)
+	size = Vector2(W, 418)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := Panel.new()
 	bg.size = size
@@ -57,20 +57,18 @@ func _ready() -> void:
 		add_child(sl)
 		y += 42.0
 	y += 8.0
-	_lang = _button(Vector2(28, y), func():
-		GameState.toggle_lang())
-	_full = _button(Vector2(28, y + 38), func():
+	_full = _button(Vector2(28, y), func():
 		GameState.toggle_fullscreen()
 		_relabel())
-	_calm = _button(Vector2(28, y + 76), func():
+	_calm = _button(Vector2(28, y + 38), func():
 		GameState.calm = not GameState.calm
 		GameState.save_settings()
 		_relabel())
-	_subs = _button(Vector2(28, y + 114), func():
+	_subs = _button(Vector2(28, y + 76), func():
 		GameState.auto_subs = not GameState.auto_subs
 		GameState.save_settings()
 		_relabel())
-	_back = _button(Vector2(28, y + 166), func():
+	_back = _button(Vector2(28, y + 128), func():
 		GameState.save_settings()
 		closed.emit())
 	GameState.language_changed.connect(_relabel)
@@ -120,7 +118,6 @@ func _relabel() -> void:
 	_title.text = "설정" if ko else "SETTINGS"
 	for r in ROWS:
 		_row_labels[r[0]].text = r[1] if ko else r[2]
-	_lang.text = "언어  ·  한국어" if ko else "LANGUAGE  ·  ENGLISH"
 	var fs := get_window().mode == Window.MODE_FULLSCREEN
 	_full.text = ("전체 화면  ·  " + ("켬" if fs else "끔")) if ko else ("FULLSCREEN  ·  " + ("ON" if fs else "OFF"))
 	_calm.text = ("화면 번쩍임  ·  " + ("줄임" if GameState.calm else "보통")) if ko else ("FLASHING  ·  " + ("REDUCED" if GameState.calm else "NORMAL"))

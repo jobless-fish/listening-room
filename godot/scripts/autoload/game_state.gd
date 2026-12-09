@@ -11,7 +11,7 @@ var evidence: Array[StringName] = []
 var flags: Dictionary = {}
 var items: Array[String] = []
 var claims: Array = []          # [id, en, ko]
-var lang: String = "ko"         # "ko" or "en"
+var lang: String = "en"         # "en" (default) or "ko"; chosen on the title screen only
 var objective: String = ""
 var hint_level: Dictionary = {}  # objective id -> hints shown
 var tape_heard: Dictionary = {}  # desk tape -> PackedByteArray: which seconds were played (leaving the desk keeps them)
@@ -26,7 +26,8 @@ signal settings_changed
 
 # ------------------------------------------------------------------ settings and progress (user://)
 ## Settings survive a restart: language, fullscreen, four volumes (0..1).
-## Progress is a chapter checkpoint: the furthest chapter begun, and the one to continue from.
+## Progress is a chapter checkpoint: the furthest chapter begun, and the one to continue from; plus at most
+## one save made from the Esc menu (the slot), which a later chapter start replaces.
 ## Test runs (--autopilot) neither read nor write either file.
 const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_PATH := "user://save.cfg"
@@ -42,6 +43,7 @@ var auto_subs := true  ## subtitles move on by themselves once read; off = they 
 var reached := -1      ## furthest chapter begun (-1: never played)
 var last_chapter := -1 ## the chapter "continue" starts
 var finished := false  ## an ending has been seen
+var _slot: Dictionary = {}   ## the Esc-menu save (game.gd fills it): GameState snapshot + room and screen state
 var _persist := true
 
 func _ready() -> void:
@@ -49,6 +51,9 @@ func _ready() -> void:
 	if _persist:
 		_load_settings()
 		_load_progress()
+	else:
+		# the test runs check Korean first (pass --lang=en to start in English)
+		lang = "en" if "--lang=en" in OS.get_cmdline_user_args() else "ko"
 	_apply_window()
 
 func _load_settings() -> void:
@@ -57,7 +62,7 @@ func _load_settings() -> void:
 		return
 	lang = str(c.get_value("game", "lang", lang))
 	if not lang in ["ko", "en"]:
-		lang = "ko"
+		lang = "en"
 	fullscreen = bool(c.get_value("game", "fullscreen", fullscreen))
 	calm = bool(c.get_value("game", "calm", calm))
 	auto_subs = bool(c.get_value("game", "auto_subs", auto_subs))
@@ -84,6 +89,8 @@ func _load_progress() -> void:
 	reached = int(c.get_value("progress", "reached", -1))
 	last_chapter = int(c.get_value("progress", "last", -1))
 	finished = bool(c.get_value("progress", "finished", false))
+	var sl = c.get_value("slot", "state", {})
+	_slot = sl if sl is Dictionary else {}
 
 func _save_progress() -> void:
 	if not _persist:
@@ -92,13 +99,56 @@ func _save_progress() -> void:
 	c.set_value("progress", "reached", reached)
 	c.set_value("progress", "last", last_chapter)
 	c.set_value("progress", "finished", finished)
+	if not _slot.is_empty():
+		c.set_value("slot", "state", _slot)
 	c.save(SAVE_PATH)
 
-## A chapter has begun: it becomes the checkpoint.
+## A chapter has begun: it becomes the checkpoint, and is newer than any save made before it.
 func _checkpoint(ch: int) -> void:
 	last_chapter = ch
 	reached = maxi(reached, ch)
+	_slot = {}
 	_save_progress()
+
+## The Esc-menu save. CONTINUE opens it until a later chapter start replaces it.
+func write_slot(d: Dictionary) -> void:
+	_slot = d.duplicate(true)
+	last_chapter = chapter()
+	reached = maxi(reached, last_chapter)
+	_save_progress()
+
+func read_slot() -> Dictionary:
+	return _slot.duplicate(true)
+
+func has_slot() -> bool:
+	return not _slot.is_empty()
+
+## Everything about the case so far, as plain values (a save).
+func snapshot() -> Dictionary:
+	var ev: Array = []
+	for e in evidence: ev.append(str(e))
+	var fl: Array = []
+	for f in flags: fl.append(str(f))
+	return {"evidence": ev, "flags": fl, "items": Array(items), "claims": claims.duplicate(true), "objective": objective,
+		"hint_level": hint_level.duplicate(true), "tape_heard": tape_heard.duplicate(true), "heard": heard.duplicate(true),
+		"material": material.duplicate(true)}
+
+## Puts a snapshot back (flags are set directly, so no chapter checkpoint fires).
+func restore(d: Dictionary) -> void:
+	reset()
+	for e in d.get("evidence", []): evidence.append(StringName(str(e)))
+	for f in d.get("flags", []): flags[StringName(str(f))] = true
+	for it in d.get("items", []): items.append(str(it))
+	claims = (d.get("claims", []) as Array).duplicate(true)
+	objective = str(d.get("objective", ""))
+	hint_level = (d.get("hint_level", {}) as Dictionary).duplicate(true)
+	tape_heard = (d.get("tape_heard", {}) as Dictionary).duplicate(true)
+	for h in d.get("heard", []):
+		heard.append(h)
+		_heard_keys[str(h.get("who", "")) + "|" + str(h.get("en", "")) + "|" + str(h.get("ko", ""))] = true
+	material = (d.get("material", []) as Array).duplicate(true)
+	items_changed.emit()
+	claims_changed.emit()
 
 func mark_finished() -> void:
 	finished = true
