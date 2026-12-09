@@ -1,7 +1,10 @@
 """Store cover, Sin City ink: black night, white only where light lands, one red.
 A listener in profile, headphones on, stands in the lake up to the shoulders. Light through a blind falls in
 hard bands across the wall and bends over the face (flat shapes, but the bend gives the head its volume);
-the head throws its own shadow on the wall. In the water the reflection is not the listener but the house,
+the nose and jaw shadow the face, and the head throws a big shadow on the wall with the headphones in
+silhouette, leaning in a touch further than he does. The headphones (a 90s closed-back studio pair, no brand)
+take the same striped light on the sides that face the window, the blind shows small in the gloss of the cup,
+and a coiled cord runs down into the lake. The rain shows only inside the beams. In the water the reflection is not the listener but the house,
 with its one red window. The headphone cord runs into the lake and turns into tape; two pairs of eyes wait
 under the surface (Rose: wide, at you; Lily: down and away). The title runs big across the bottom.
 Code drawn (PIL + numpy), 2x supersampled. Run from the repository root:  python3 -I art/cover/make_cover.py
@@ -74,6 +77,29 @@ has = head.any(axis=1)
 xf = np.where(has, head.argmax(axis=1), WS)                          # front (face) edge per row
 xb = np.where(has, WS - 1 - head[:, ::-1].argmax(axis=1), -1)        # back edge per row
 
+# ------------------------------------------------------------------ headphone geometry (a 90s closed-back studio pair, no brand)
+# Built as masks so the blind's light can fall on them like on everything else, and so they cast a shadow.
+def M(fn):
+    im = Image.new("L", (WS, HS), 0); fn(ImageDraw.Draw(im)); return np.array(im) > 127
+def ell(d, c, rx, ry, **kw): d.ellipse([s((c[0] - rx, c[1] - ry)), s((c[0] + rx, c[1] + ry))], **kw)
+CUP = place((900, 430)); CR = 60; RY = 1.08
+cxp, cyp = CUP
+YR = CR + 15                                            # the fork that holds the cup
+TOPY = cyp - YR * RY                                    # where the fork meets the slider
+SPINE = spline([(cxp + 1, TOPY + 4), (cxp + 1, TOPY - 44), (cxp - 1, 150), (cxp - 5, 96), (cxp - 11, 62)], 10)
+cush = M(lambda d: ell(d, (cxp + 10, cyp + 1), CR + 8, (CR + 8) * RY, fill=255))
+shell = M(lambda d: ell(d, (cxp, cyp), CR, CR * RY, fill=255))
+shell_r = M(lambda d: ell(d, (cxp + 14, cyp - 3), CR, CR * RY, fill=255))
+plate = M(lambda d: ell(d, (cxp + 4, cyp), CR - 13, (CR - 13) * RY, fill=255))
+yoke = M(lambda d: d.arc([s((cxp - YR, cyp - YR * RY)), s((cxp + YR, cyp + YR * RY))], 180, 360, fill=255, width=int(8 * S)))
+PIV = [(cxp - YR + 4, cyp), (cxp + YR - 4, cyp)]
+pivots = M(lambda d: [ell(d, q, 8, 8, fill=255) for q in PIV])
+slider = M(lambda d: d.line([s((cxp + 1, TOPY + 6)), s((cxp + 1, TOPY - 44))], fill=255, width=int(9 * S)))
+bandm = M(lambda d: (d.line([s(q) for q in SPINE[8:]], fill=255, width=int(21 * S), joint="curve"),
+                     ell(d, SPINE[-1], 10.5, 10.5, fill=255)))
+bandm_r = np.roll(bandm, 6 * S, axis=1)
+hp_sil = cush | shell | yoke | pivots | slider | bandm
+
 # ------------------------------------------------------------------ light through the blind
 # The window is at the far left. Its bands cross the dark air (lit only where rain falls through them),
 # land on the face and bend over it, and print on the wall behind, where the head throws its shadow.
@@ -85,16 +111,23 @@ bands = (v % P_) < WB
 # the wall behind: starts a little behind the face, ragged at its edges
 wall_left = (640 * S + smooth_noise(HS, 26, 8 * S))[:, None] + (yy - 300 * S) * .12
 patch = (xx > wall_left) & (yy > 24 * S) & (yy < HORIZON * S)
-# the head's shadow on the wall: thrown down and right, a little larger than the head
-shadow = np.zeros_like(head)
-dx, dy = 118 * S, 34 * S
-sc = 1.07
+# The listener's shadow on the wall: bigger than he is, thrown right and down, with the headphones in
+# silhouette (the far cup shows past the back of the head, the band rises over the crown). It leans in a
+# hair further than he does, as if the shadow is the one really listening.
+far_cup = M(lambda d: (ell(d, (cxp + 104, cyp - 4), CR + 9, (CR + 9) * RY, fill=255),
+                       d.line([s((cxp + 104, cyp - 78)), s((cxp + 50, TOPY - 30))], fill=255, width=int(13 * S))))
+# in the shadow the band stands higher off the crown, so it reads at a glance
+tall_band = M(lambda d: (d.line([s((cxp - 1, 170)), s((cxp - 6, 90)), s((cxp - 14, 36))], fill=255, width=int(25 * S), joint="curve"),
+                         ell(d, (cxp - 14, 36), 12.5, 12.5, fill=255)))
+sil = head | hp_sil | tall_band | (far_cup & (yy < HORIZON * S))
 ys_, xs_ = np.nonzero(head)
-cy_, cx_ = ys_.mean(), xs_.mean()
-src_y = ((yy - dy - cy_) / sc + cy_).astype(np.int32).clip(0, HS - 1)
-src_x = ((xx - dx - cx_) / sc + cx_).astype(np.int32).clip(0, WS - 1)
-shadow = head[src_y, src_x] & (yy < HORIZON * S)
-wall = patch & ~shadow & bands
+pvx, pvy = xs_.mean(), ys_.max()                         # lean about the base of the neck
+SC = 1.03; LEAN = math.radians(4); DX, DY = 198 * S, 104 * S
+qx = (xx - DX - pvx) / SC; qy = (yy - DY - pvy) / SC
+src_x = (pvx + qx * math.cos(LEAN) - qy * math.sin(LEAN)).astype(np.int32).clip(0, WS - 1)
+src_y = (pvy + qx * math.sin(LEAN) + qy * math.cos(LEAN)).astype(np.int32).clip(0, HS - 1)
+shadow = sil[src_y, src_x] & (yy < HORIZON * S)
+wall = patch & ~shadow & bands & ~head & ~hp_sil
 # on the face the bands bend with depth (distance in from the profile): a smooth parabola, so the stripes
 # curve over the cheek like light on a skull, and thin out towards a clean terminator. Past it, a few hairline
 # slivers carry on into the dark, the way a brush runs dry.
@@ -118,9 +151,15 @@ face |= dry
 eyec = np.array(place((566, 372))) * S
 socket = ((xx - eyec[0] - 18 * S) ** 2 / (26 * S) ** 2 + (yy - eyec[1]) ** 2 / (13 * S) ** 2) < 1
 face &= ~socket
+# the face throws shadows on itself: the nose onto the upper lip and cheek, the jaw onto the neck
+nose_sh = M(lambda d: d.polygon([s(q) for q in [(584, 371), (622, 369), (650, 386), (648, 398), (606, 389)]], fill=255))
+jaw_sh = M(lambda d: d.polygon([s(q) for q in [(684, 510), (740, 503), (812, 486), (826, 526), (770, 546), (700, 556)]], fill=255))
+face &= ~(nose_sh | jaw_sh)
 # a white contour along the whole profile (the light's first touch), so nose, lips and chin always read
 rimf_w = (2.8 * S + smooth_noise(HS, 30, .5 * S)).clip(1.5 * S, None)[:, None]
 face |= head & (d0 < rimf_w) & (yy > 70 * S) & (yy < (HORIZON - 2) * S)
+glint = ((xx - (eyec[0] + 6 * S)) ** 2 + (yy - (eyec[1] - 1 * S)) ** 2) < (2.3 * S) ** 2
+face |= glint
 
 img = np.zeros((HS, WS, 3), np.float32); img[:] = INK
 img[wall] = PAPER
@@ -146,6 +185,62 @@ gaps = smooth_noise(HS, 14, 1.0) > .95
 rim &= ~gaps[:, None]
 img[rim] = PAPER
 
+# ------------------------------------------------------------------ headphones: ink, and the same blind light on them
+# They sit nearer the window than the wall, so the stripes land a little out of step with the ones behind.
+lit = ((v + 13 * S) % P_) < WB * 1.05
+hp_rgba = np.zeros((HS, WS, 4), np.uint8)
+hp_rgba[hp_sil] = INK + (255,)
+crescent = shell & ~shell_r                               # the shell's edge that faces the window
+yoke_l = yoke & (xx < (cxp - 24) * S)
+band_l = bandm & ~bandm_r
+slider_l = slider & (xx < (cxp - 1) * S)
+lit_parts = ((crescent | yoke_l | band_l | slider_l) & lit)
+hp_rgba[lit_parts] = PAPER + (255,)
+hp = Image.fromarray(hp_rgba, "RGBA"); hd = ImageDraw.Draw(hp)
+# a hairline on the edges that face the window, whole, so the shapes read between the stripes
+hd.arc([s((cxp - CR, cyp - CR * RY)), s((cxp + CR, cyp + CR * RY))], 96, 266, fill=PAPER + (245,), width=int(2.2 * S))
+hd.arc([s((cxp - YR, cyp - YR * RY)), s((cxp + YR, cyp + YR * RY))], 184, 250, fill=PAPER + (220,), width=int(1.4 * S))
+hd.line([s((x_ - 10.5, y_)) for x_, y_ in SPINE[8:]], fill=PAPER + (220,), width=int(1.4 * S), joint="curve")
+# the far edges catch only a little rim light
+hd.arc([s((cxp + 10 - CR - 8, cyp + 1 - (CR + 8) * RY)), s((cxp + 10 + CR + 8, cyp + 1 + (CR + 8) * RY))], 285, 75, fill=PAPER + (120,), width=int(1.2 * S))
+hd.line([s((x_ + 10.5, y_)) for x_, y_ in SPINE[8:-2]], fill=PAPER + (90,), width=int(1 * S), joint="curve")
+# the ear cushion's stitching, and the band's padding
+for a_ in range(-72, 84, 7):
+    r_ = CR + 4; q = (cxp + 10 + math.cos(math.radians(a_)) * r_, cyp + 1 + math.sin(math.radians(a_)) * r_ * RY)
+    ell(hd, q, 1.1, 1.1, fill=PAPER + (150,))
+for i in range(9, len(SPINE) - 2, 2):
+    x_, y_ = SPINE[i]; ell(hd, (x_ + 3, y_), 1.0, 1.0, fill=PAPER + (110,))
+# slider notches
+for k in range(7):
+    y_ = TOPY - 6 - k * 6; hd.line([s((cxp - 3.5, y_)), s((cxp + 1, y_))], fill=PAPER + (200,), width=max(1, int(1.1 * S)))
+# the plate: one bold rim
+ell(hd, (cxp + 4, cyp), CR - 13, (CR - 13) * RY, outline=PAPER + (210,), width=int(2.0 * S))
+# the window, reflected small in the gloss of the plate: a few slanted slats, and a hard sliver along its edge
+refl = Image.new("L", hp.size, 0); rf = ImageDraw.Draw(refl)
+rcx, rcy = cxp - 12, cyp - 18
+for k in range(6):
+    o = (k - 2.5) * 7.5
+    x0, y0 = rcx - 24, rcy + o - 24 * math.tan(TH); x1, y1 = rcx + 24, rcy + o + 24 * math.tan(TH)
+    rf.line([s((x0, y0)), s((x1, y1))], fill=255, width=int(3.6 * S))
+clipm = Image.new("L", hp.size, 0); ell(ImageDraw.Draw(clipm), (rcx - 2, rcy), 23, 21, fill=255)
+refl = Image.fromarray((np.minimum(np.array(refl), np.array(clipm)) * (np.array(Image.fromarray(plate.astype(np.uint8) * 255)) > 0)).astype(np.uint8))
+hp.paste(Image.new("RGBA", hp.size, PAPER + (255,)), (0, 0), refl.point(lambda q: int(q * .85)))
+hd = ImageDraw.Draw(hp)
+hd.arc([s((cxp + 4 - (CR - 18), cyp - (CR - 18) * RY)), s((cxp + 4 + (CR - 18), cyp + (CR - 18) * RY))], 196, 236, fill=PAPER + (255,), width=int(3.2 * S))
+# pivot screws: a ring and a point of light each
+for q in PIV:
+    ell(hd, q, 5.2, 5.2, outline=PAPER + (200,), width=int(1.2 * S))
+    ell(hd, (q[0] - 1.6, q[1] - 1.6), 1.3, 1.3, fill=PAPER + (255,))
+# it is recording: the one red, with a little glow and a wet point of light
+LED = (cxp + 30, cyp - 32)
+ell(hd, LED, 11, 11, fill=RED + (50,))
+ell(hd, LED, 5.2, 5.2, fill=RED + (255,))
+ell(hd, (LED[0] - 1.6, LED[1] - 1.8), 1.4, 1.4, fill=PAPER + (230,))
+# the strain relief at the bottom of the cup
+cb = (cxp + 6, cyp + CR * RY - 2)
+hd.polygon([s((cb[0] - 5, cb[1])), s((cb[0] + 5, cb[1])), s((cb[0] + 3.5, cb[1] + 24)), s((cb[0] - 3.5, cb[1] + 24))], fill=INK + (255,))
+hd.line([s((cb[0] - 4.5, cb[1] + 2)), s((cb[0] - 3.2, cb[1] + 22))], fill=PAPER + (200,), width=int(1.2 * S))
+
 pil = Image.fromarray(img.clip(0, 255).astype(np.uint8), "RGB")
 dr = ImageDraw.Draw(pil, "RGBA")
 # hair: white strokes following the skull just inside the back rim, and a few loose strands at the nape
@@ -164,6 +259,8 @@ for k in range(9):
     x0, y0 = place((1012 + random.uniform(-10, 10), 560 + k * 12))
     pts = [(x0, y0), (x0 + random.uniform(10, 26), y0 + random.uniform(8, 20)), (x0 + random.uniform(22, 44), y0 + random.uniform(20, 46))]
     dr.line([s(p) for p in spline(pts, 6)], fill=PAPER + (int(random.uniform(120, 230)),), width=max(1, int(1.3 * S)), joint="curve")
+pil.paste(hp, (0, 0), hp)
+dr = ImageDraw.Draw(pil, "RGBA")
 
 # ------------------------------------------------------------------ water: the reflection is the house, not the listener
 house = Image.open(os.path.join(ROOT, "godot", "assets", "title", "house.png")).convert("RGBA")
@@ -244,26 +341,32 @@ for y in range(ea.shape[0]):
 eyes = Image.fromarray(ea, "RGBA"); pil.paste(eyes, (0, 0), eyes)
 dr = ImageDraw.Draw(pil, "RGBA")
 
-# ------------------------------------------------------------------ headphones
-def P(p): return s(place(p))
-CUP = place((900, 430)); CR = 64
-# band over the crown: black, its lit top edge in white, a sliver of black gap from the hair
-band = [place((800 + math.cos(math.radians(a_)) * 300, 452 + math.sin(math.radians(a_)) * 382)) for a_ in np.linspace(196, 300, 40)]
-band = [p for p in band if p[1] < CUP[1] - CR - 6] + [(CUP[0] + 2, CUP[1] - CR - 20)]
-dr.line([s(p) for p in band], fill=INK, width=int(26 * S), joint="curve")
-dr.line([s((x - 1, y - 10)) for x, y in band[:-6]], fill=PAPER, width=int(3 * S), joint="curve")
-dr.line([s((CUP[0] + 2, CUP[1] - CR - 22)), s((CUP[0] + 2, CUP[1] - CR + 6))], fill=INK, width=int(18 * S))
-dr.line([s((CUP[0] - 7, CUP[1] - CR - 22)), s((CUP[0] - 7, CUP[1] - CR + 2))], fill=PAPER, width=int(2 * S))
-cup = rag([(CUP[0] + math.cos(k / 48 * 6.283) * CR, CUP[1] + math.sin(k / 48 * 6.283) * CR * 1.08) for k in range(48)], .7, 4)
-dr.polygon([s(p) for p in cup], fill=INK)
-dr.arc([s((CUP[0] - CR + 2, CUP[1] - CR * 1.08 + 2)), s((CUP[0] + CR - 2, CUP[1] + CR * 1.08 - 2))], 110, 255, fill=PAPER, width=int(6 * S))
-dr.arc([s((CUP[0] - CR + 2, CUP[1] - CR * 1.08 + 2)), s((CUP[0] + CR - 2, CUP[1] + CR * 1.08 - 2))], 300, 40, fill=PAPER + (170,), width=int(2 * S))
-for r_, al in ((CR - 18, 150), (CR - 30, 95), (CR - 41, 60)):
-    dr.ellipse([s((CUP[0] - r_, CUP[1] - r_ * 1.08)), s((CUP[0] + r_, CUP[1] + r_ * 1.08))], outline=PAPER + (al,), width=int(1.3 * S))
-dr.ellipse([s((CUP[0] + 26, CUP[1] - 40)), s((CUP[0] + 37, CUP[1] - 29))], fill=RED)      # it is recording
-
 # ------------------------------------------------------------------ the cord runs down into the lake and becomes tape
-cord = spline([(CUP[0] + 6, CUP[1] + CR * 1.06), (CUP[0] + 16, CUP[1] + 120), (CUP[0] - 6, HORIZON - 40), (CUP[0] - 40, HORIZON - 4),
+# above the water: a coiled cord, lit on the side that faces the window
+coil_sp = spline([(cb[0], cb[1] + 24), (cb[0] + 6, cb[1] + 80), (cb[0] - 2, cb[1] + 160), (cb[0] - 18, HORIZON - 4)], 40)
+cum = [0.0]
+for i in range(1, len(coil_sp)):
+    cum.append(cum[-1] + math.hypot(coil_sp[i][0] - coil_sp[i - 1][0], coil_sp[i][1] - coil_sp[i - 1][1]))
+LOOP = 7.5; RC = 6.0
+pts = []
+for i in range(len(coil_sp)):
+    j = min(i + 1, len(coil_sp) - 1); i0 = max(j - 1, 0)
+    tx, ty = coil_sp[j][0] - coil_sp[i0][0], coil_sp[j][1] - coil_sp[i0][1]; tl = math.hypot(tx, ty) or 1
+    tx, ty = tx / tl, ty / tl; nx, ny = -ty, tx
+    for sub in range(4):
+        L = cum[i] + sub * ((cum[j] - cum[i]) / 4 if j != i else 0)
+        ph = L / LOOP * 2 * math.pi
+        bx = coil_sp[i][0] + (coil_sp[j][0] - coil_sp[i][0]) * sub / 4
+        by = coil_sp[i][1] + (coil_sp[j][1] - coil_sp[i][1]) * sub / 4
+        pts.append((bx + nx * RC * math.sin(ph) + tx * RC * .55 * math.cos(ph), by + ny * RC * math.sin(ph) + ty * RC * .55 * math.cos(ph), ph))
+dr.line([s(q[:2]) for q in pts], fill=INK, width=int(4.2 * S), joint="curve")
+for i in range(len(pts) - 1):
+    ph = pts[i][2]
+    if math.cos(ph) > .15 and math.sin(ph) < .55:                      # the front of each loop, window side
+        dr.line([s(pts[i][:2]), s(pts[i + 1][:2])], fill=PAPER + (235,), width=max(1, int(1.6 * S)))
+    elif math.cos(ph) > .15:
+        dr.line([s(pts[i][:2]), s(pts[i + 1][:2])], fill=PAPER + (90,), width=max(1, int(1.0 * S)))
+cord = spline([(cb[0] - 18, HORIZON - 4), (cb[0] - 40, HORIZON + 6),
                (CUP[0] - 150, HORIZON + 30), (CUP[0] - 260, HORIZON + 40), (CUP[0] - 330, HORIZON + 84), (CUP[0] - 300, HORIZON + 128),
                (CUP[0] - 380, HORIZON + 150), (CUP[0] - 470, HORIZON + 120), (CUP[0] - 560, HORIZON + 160), (CUP[0] - 600, HORIZON + 196),
                (CUP[0] - 700, HORIZON + 176)], 18)
@@ -289,7 +392,7 @@ for _ in range(3600):
     x = random.uniform(-60, W + 40); y = random.uniform(-60, HORIZON + 20); L = random.uniform(18, 70)
     rd.line([s((x, y)), s((x - L * .18, y + L))], fill=PAPER + (int(random.uniform(90, 230)),), width=max(1, int(random.uniform(.7, 1.6) * S)))
 ra = np.array(rain)
-beam = np.where(bands & ~head & ~(shadow & (xx > xb[:, None])), 1.0, .07)
+beam = np.where(bands & ~head & ~hp_sil & ~(shadow & (xx > xb[:, None])), 1.0, .07)
 ra[..., 3] = (ra[..., 3] * beam).astype(np.uint8)
 rain = Image.fromarray(ra, "RGBA"); pil.paste(rain, (0, 0), rain)
 dr = ImageDraw.Draw(pil, "RGBA")
