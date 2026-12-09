@@ -91,9 +91,15 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 	if ghost_lead > 0.0:
 		# subtitles appear before the voice does
 		reveal_all = minf(reveal_all, ghost_lead + 0.5)
-	var voice_started := false
+	# each page speaks its own stretch of the line's voice, so turning a page sounds like the next words
+	var dur: float = float(vi.get("dur", 0.0))
+	var done_chars := 0
 	for pi in pages.size():
 		var last_page := pi == pages.size() - 1
+		var seg_from := dur * float(done_chars) / float(maxi(1, total))
+		done_chars += _visible_len(pages[pi])
+		var seg_to := dur if last_page else dur * float(done_chars) / float(maxi(1, total))
+		var voice_started := false
 		_text.text = pages[pi]
 		_text.visible_ratio = 0.0
 		_panel.reset_size()
@@ -108,13 +114,14 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 			t += get_process_delta_time()
 			_text.visible_ratio = clampf(t / reveal, 0.0, 1.0)
 			if not voice_started and not vi.is_empty() and (pi > 0 or t >= ghost_lead):
-				_player.stream = load(vi["file"]); _player.play(); voice_started = true
+				_play_voice(vi, seg_from); voice_started = true
+			_cut_voice(seg_to, last_page)
 			var shown := int(_text.visible_ratio * nchar)
 			if is_look and shown - last_tick >= 3:
 				_tick.pitch_scale = randf_range(0.9, 1.15); _tick.play(); last_tick = shown
 		_text.visible_ratio = 1.0
 		if not voice_started and not vi.is_empty():
-			_player.stream = load(vi["file"]); _player.play(); voice_started = true
+			_play_voice(vi, seg_from); voice_started = true
 		_prompt.text = "▸" if pages.size() == 1 else "%d/%d  ▸" % [pi + 1, pages.size()]
 		_prompt.visible = true
 		_skip = false
@@ -123,6 +130,7 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 		var wait_left := (1.4 if last_page else 1.0) + nchar / (60.0 if last_page else 18.0)
 		while _waiting:
 			await get_tree().process_frame
+			_cut_voice(seg_to, last_page)
 			if auto_advance and (not last_page or not _player.playing):
 				wait_left -= get_process_delta_time()
 				if wait_left <= 0.0:
@@ -130,9 +138,21 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 			if _skip:
 				break
 		_waiting = false
+		if not last_page:
+			_player.stop()
 	_player.stop()
 	_panel.visible = false
 	advanced.emit()
+
+func _play_voice(vi: Dictionary, from: float) -> void:
+	if _player.stream == null or _player.stream.resource_path != str(vi["file"]):
+		_player.stream = load(vi["file"])
+	_player.play(from)
+
+## A page that isn't the last stops at the end of its own stretch of the voice.
+func _cut_voice(seg_to: float, last_page: bool) -> void:
+	if not last_page and _player.playing and _player.get_playback_position() >= seg_to:
+		_player.stop()
 
 # ------------------------------------------------------------------ layout
 ## Subtitles are laid out by hand so they read well: a sentence starts a new line rather than being
@@ -277,7 +297,9 @@ static func _visible_len(s: String) -> int:
 func click() -> void:
 	_skip = true
 
-func _unhandled_input(ev: InputEvent) -> void:
+## The click that moves the subtitles on is taken before any screen under them sees it: tape decks, puzzles
+## and the dream all stop the mouse, and a line said over them would otherwise only move on by itself.
+func _input(ev: InputEvent) -> void:
 	if not _panel.visible:
 		return
 	if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or ev.is_action_pressed("ui_accept"):

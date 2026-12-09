@@ -525,6 +525,47 @@ func _hotbar_check() -> void:
 	await get_tree().process_frame
 	ok = game.held_item == "pete_card"
 	_note("%s a new thing takes the free slot 2" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	game.drop_item()
+	# the way back is a labelled tab in the corner, clear of the hotbar and the notebook button
+	await game.change_room("study")
+	await _idle()
+	await get_tree().create_timer(0.6).timeout
+	var tabs: Array = game.room_view.tab_root.get_children()
+	var tab_r: Rect2 = (tabs[0] as Control).get_global_rect() if tabs.size() == 1 else Rect2()
+	ok = tabs.size() == 1 and tab_r.size.x > 0 and not tab_r.intersects(bar.get_global_rect()) and not tab_r.intersects(game.nb_button.get_global_rect())
+	_note("%s the way back is one tab in the corner (%s), clear of the hotbar and notebook" % ["PASS" if ok else "FAIL", tab_r]); fails += int(not ok)
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/exit_tab.png")
+	await _mouse_click((bar.get_child(3) as Control).get_global_rect().get_center())
+	await get_tree().create_timer(0.5).timeout
+	ok = game.current_room == "study"
+	_note("%s a click on an empty hotbar slot does not leave the room" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	await _mouse_click(tab_r.get_center())
+	var waited := 0.0
+	while game.current_room == "study" and waited < 4.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	await _idle()
+	ok = game.current_room == "hall"
+	_note("%s the tab leads back (now in %s)" % ["PASS" if ok else "FAIL", game.current_room]); fails += int(not ok)
+	# a line said over a screen that stops the mouse (a tape deck, a puzzle) still moves on with a click
+	var cover := Control.new()
+	cover.size = game.BASE
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	game.over.add_child(cover)
+	var said := [false]
+	var talk := func():
+		await game.subs.say({"who": "narr", "en": "A test line, long enough that it would take a few seconds to move on by itself.", "ko": "혼자서 넘어가려면 몇 초는 걸릴 만큼 긴 시험용 대사. 클릭하면 바로 넘어가야 한다."})
+		said[0] = true
+	talk.call()
+	await get_tree().create_timer(0.3).timeout
+	await _mouse_click(Vector2(528, 300))   # shows the whole line
+	await get_tree().create_timer(0.2).timeout
+	await _mouse_click(Vector2(528, 300))   # moves on
+	await get_tree().create_timer(0.2).timeout
+	ok = said[0]
+	_note("%s a click moves a line on over a screen that stops the mouse" % ("PASS" if ok else "FAIL")); fails += int(not ok)
+	cover.queue_free()
 	_note("HOTBAR RESULT: %d failure(s)" % fails)
 	get_tree().quit(1 if fails > 0 else 0)
 

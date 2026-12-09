@@ -387,6 +387,8 @@ func _on_lang() -> void:
 	nb_button.text = "수첩  [N]" if GameState.lang == "ko" else "NOTEBOOK  [N]"
 	if current_room != "":
 		room_title.text = Ink.t(data["rooms"][current_room], "title")
+	if room_view:
+		room_view.relabel()
 	_refresh_notebook()
 
 # ================================================================== input

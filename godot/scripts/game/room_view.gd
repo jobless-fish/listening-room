@@ -15,6 +15,9 @@ var room_id := ""
 var room: Dictionary = {}
 var layers: Dictionary = {}       # name -> TextureRect
 var hs_root: Control
+## Exits that lead back the way you came sit in a small labelled tab in the corner, not in an invisible strip
+## along the bottom of the picture (where the hotbar, the notebook button and the subtitles also are).
+var tab_root: Control
 var fx_back: Node2D
 var fx_front: Node2D
 var _t := 0.0
@@ -54,6 +57,10 @@ func build(id: String, data: Dictionary, art: String, hotspots_db: Dictionary) -
 			hs_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx_front = Node2D.new(); add_child(fx_front)
 	add_child(hs_root)
+	tab_root = Control.new()
+	tab_root.size = BASE
+	tab_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tab_root)
 	_make_hotspots(art, hotspots_db)
 	_make_fx(data.get("fx", []))
 	_enter_t = 0.0
@@ -70,6 +77,9 @@ func _make_hotspots(art: String, db: Dictionary) -> void:
 		var r: Array = h.get("rect", over.get(hid, rects.get(hid, [])))
 		if r.is_empty():
 			continue
+		if room.get("exits", []).has(h) and float(r[1]) + float(r[3]) >= BASE.y - 4.0:
+			_make_back_tab(h)
+			continue
 		var rect := Rect2(r[0], r[1], r[2], r[3]).intersection(Rect2(Vector2.ZERO, BASE))
 		var c := Control.new()
 		c.position = rect.position
@@ -81,25 +91,64 @@ func _make_hotspots(art: String, db: Dictionary) -> void:
 		c.gui_input.connect(_on_gui.bind(c))
 		hs_root.add_child(c)
 
+func _make_back_tab(h: Dictionary) -> void:
+	var tab := PanelContainer.new()
+	tab.add_theme_stylebox_override("panel", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.8), Color(Ink.PAPER, 0.45)))
+	tab.mouse_filter = Control.MOUSE_FILTER_STOP
+	tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var l := Ink.label("", 15, "bold", Ink.PAPER)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.add_child(l)
+	tab.set_meta("h", h)
+	tab.set_meta("tab", true)
+	tab.mouse_entered.connect(_on_enter.bind(tab))
+	tab.mouse_exited.connect(_on_exit.bind(tab))
+	tab.gui_input.connect(_on_gui.bind(tab))
+	tab.resized.connect(func(): tab.position = Vector2(BASE.x - tab.size.x - 16.0, BASE.y - tab.size.y - 12.0))
+	tab_root.add_child(tab)
+	_label_tab(tab)
+
+func _label_tab(tab: Control) -> void:
+	var l: Label = tab.get_child(0)
+	l.text = "▾  " + Ink.t(tab.get_meta("h"), "label")
+	tab.reset_size()
+	tab.position = Vector2(BASE.x - tab.size.x - 16.0, BASE.y - tab.size.y - 12.0)
+
+## The language changed: relabel the back tab.
+func relabel() -> void:
+	if tab_root:
+		for t in tab_root.get_children():
+			_label_tab(t)
+
+func _all_hotspots() -> Array:
+	var out: Array = []
+	if hs_root:
+		out.append_array(hs_root.get_children())
+	if tab_root:
+		out.append_array(tab_root.get_children())
+	return out
+
 func refresh_hotspots(art: String, db: Dictionary) -> void:
-	for c in hs_root.get_children():
+	for c in _all_hotspots():
 		c.queue_free()
 	_make_hotspots(art, db)
 
 func hotspot_rect(hid: String) -> Rect2:
-	for c in hs_root.get_children():
-		if c.get_meta("h")["id"] == hid:
+	for c in _all_hotspots():
+		if c.get_meta("h")["id"] == hid and not c.is_queued_for_deletion():
 			return _screen_rect(c)
 	return Rect2()
 
 func hotspot_ids() -> Array:
 	var out := []
-	for c in hs_root.get_children():
+	for c in _all_hotspots():
 		if not c.is_queued_for_deletion():
 			out.append(c.get_meta("h")["id"])
 	return out
 
 func _screen_rect(c: Control) -> Rect2:
+	if c.has_meta("tab"):
+		return c.get_global_rect()
 	var xf := hs_root.get_global_transform()
 	return Rect2(xf * c.position, c.size * hs_root.scale)
 
@@ -125,6 +174,8 @@ func set_input(on: bool) -> void:
 	input_enabled = on
 	if hs_root:
 		hs_root.visible = on
+	if tab_root:
+		tab_root.visible = on
 	if not on and _hover_id != "":
 		_hover_id = ""
 		hotspot_unhovered.emit()
