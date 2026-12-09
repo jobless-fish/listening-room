@@ -2,7 +2,7 @@
 
 준비물 (이 폴더와 `build/`)
 - `build/TheListeningRoom_v1.0_windows.zip`: 올릴 게임 파일 (exe + README.txt + LICENSES.txt)
-- `cover.png`: 커버 이미지 (630×500)
+- `cover_ko.png`, `cover_en.png`: 커버 이미지 (630×500, 한국어 제목판·영어 제목판 중 하나를 고릅니다)
 - `screenshots/`: 스크린샷
 - `page_ko.md`, `page_en.md`: 페이지 문구
 
@@ -35,7 +35,7 @@
 - **Community**: 댓글(Comments)을 켜 두면 버그 제보를 받기 좋습니다.
 
 ## 4. 이미지
-- **Cover image**: `cover.png` (630×500)
+- **Cover image**: `cover_en.png` 또는 `cover_ko.png` (630×500). 해외 사람도 볼 페이지라면 영어판을 권합니다.
 - **Screenshots**: `screenshots/` 안의 이미지 3~5장
 - 페이지 색 (Edit theme, 선택): 배경 `#0E0D0B`, 글자 `#EFE9D8`, 링크 `#CC141F`
 

@@ -103,7 +103,10 @@ func _ring_wait(s: float) -> void:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 
-func _gui_input(ev: InputEvent) -> void:
+## Taken before the two halves of the frame (plain Controls that stop the mouse) can swallow it.
+func _input(ev: InputEvent) -> void:
+	if _skip_ring or _ring == null:
+		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		_skip_ring = true
 
