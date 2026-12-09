@@ -1,0 +1,50 @@
+# itch.io 올리기 안내 (더 리스닝 룸 1.0)
+
+준비물 (이 폴더와 `build/`)
+- `build/TheListeningRoom_v1.0_windows.zip`: 올릴 게임 파일 (exe + README.txt + LICENSES.txt)
+- `cover.png`: 커버 이미지 (630×500)
+- `screenshots/`: 스크린샷
+- `page_ko.md`, `page_en.md`: 페이지 문구
+
+## 1. 프로젝트 만들기
+1. itch.io에 로그인하고 오른쪽 위 메뉴에서 **Dashboard**로 들어가 **Create new project**를 누릅니다.
+2. 다음처럼 채웁니다.
+
+| 항목 | 값 |
+|---|---|
+| Title | THE LISTENING ROOM |
+| Project URL | 예: `the-listening-room` |
+| Short description or tagline | `page_en.md` 또는 `page_ko.md`의 짧은 소개 |
+| Classification | Games |
+| Kind of project | Downloadable |
+| Release status | Released |
+| Pricing | **$0 or donate** (권장 후원액은 기본값 $2 그대로 둬도 됩니다. 받는 사람은 "No thanks, just take me to the downloads"를 눌러 무료로 받을 수 있습니다.) |
+
+## 2. 파일 올리기 (Uploads)
+1. **Upload files**로 `TheListeningRoom_v1.0_windows.zip`을 올립니다.
+2. 올린 파일 옆의 플랫폼에서 **Windows**에 체크합니다.
+
+## 3. 상세 정보 (Details)
+- **Description**: 한국어와 영어를 함께 보여 주려면 `page_ko.md` 본문 아래에 구분선을 넣고 `page_en.md` 본문을 이어 붙이세요.
+- **Genre**: Adventure (또는 Puzzle)
+- **Tags** (최대 10개 예시): noir, mystery, horror, point-and-click, detective, investigation, atmospheric, narrative, story-rich, korean
+- **AI generation disclosure**: **Yes**로 두고 Graphics, Sound(음악), Text and dialogue, Code에 모두 체크합니다.
+  (itch.io는 AI를 쓴 뒤 손으로 고친 경우도 표시하도록 요구합니다.)
+- 메타데이터 (있으면): Languages: Korean, English / Inputs: Mouse, Keyboard / Accessibility: Subtitles /
+  Made with: Godot / Average session: A few hours (직접 플레이한 시간에 맞게 고르세요)
+- **Community**: 댓글(Comments)을 켜 두면 버그 제보를 받기 좋습니다.
+
+## 4. 이미지
+- **Cover image**: `cover.png` (630×500)
+- **Screenshots**: `screenshots/` 안의 이미지 3~5장
+- 페이지 색 (Edit theme, 선택): 배경 `#0E0D0B`, 글자 `#EFE9D8`, 링크 `#CC141F`
+
+## 5. 공개 전 확인
+1. **Visibility & access**를 먼저 **Draft**로 두고 저장합니다.
+2. 페이지 미리보기에서 zip을 직접 받아 다른 폴더에 풀고 실행해 봅니다.
+   (처음 실행하면 Windows SmartScreen 경고가 뜰 수 있습니다: '추가 정보' → '실행')
+3. 문제가 없으면 **Public**으로 바꿔 공개합니다.
+
+## 6. 공개 뒤
+- 버전을 고칠 때는 같은 페이지에서 zip을 새 파일로 바꾸거나, butler(itch.io 업로드 도구)로 올립니다.
+- 후원금을 실제로 받으려면 계정 설정의 **Payment settings**에서 받는 방식(PayPal·Stripe로 바로 받기, 또는 itch.io가 모아 두었다가 지급)을 정해야 합니다. 이때 세금 정보 입력(tax interview)을 요구할 수 있습니다.

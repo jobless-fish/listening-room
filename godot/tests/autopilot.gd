@@ -148,6 +148,9 @@ func _play() -> void:
 	if "--release" in OS.get_cmdline_user_args():
 		await _release_check()
 		return
+	if "--cover" in OS.get_cmdline_user_args():
+		await _cover_shot()
+		return
 	if "--puzzles" in OS.get_cmdline_user_args():
 		await _puzzles_check()
 		return
@@ -680,6 +683,32 @@ func _release_check() -> void:
 	await get_tree().create_timer(0.6).timeout
 	_check(not get_tree().paused and fired[0], "release: Esc again resumes, and the waiting timer fires")
 	_note("release check done, %d failed" % _fails)
+	get_tree().quit()
+
+## --cover: the title art with no menu, for the store page's cover image.
+func _cover_shot() -> void:
+	GameState.set_meta("warned", true)
+	game.show_title()
+	var t: Control = null
+	while t == null:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.TITLE:
+				t = c
+	while not t.get("_ready_for_input"):
+		await get_tree().process_frame
+	t.get("_menu").visible = false
+	t.get("_foot").visible = false
+	game.cursor.visible = false
+	t.set("_next_event", 999.0)
+	await get_tree().create_timer(2.5).timeout
+	for lang in ["ko", "en"]:
+		if GameState.lang != lang:
+			GameState.toggle_lang()
+		await get_tree().create_timer(1.0).timeout
+		for i in 3:
+			get_viewport().get_texture().get_image().save_png("%s/cover_%s_%d.png" % [shot_dir, lang, i])
+			await get_tree().create_timer(0.7).timeout
 	get_tree().quit()
 
 func _title_check() -> void:

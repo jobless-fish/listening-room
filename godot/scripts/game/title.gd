@@ -324,6 +324,7 @@ func _type_in(l: Label) -> void:
 		if l.text[i] != " " and i % 2 == 0:
 			_sfx("type", -10.0)
 		await get_tree().create_timer(0.045 if n > 12 else 0.07, false).timeout
+	l.visible_characters = -1   # all of it, whatever the language turns it into later
 
 func _notice() -> void:
 	var ko := _ko()
