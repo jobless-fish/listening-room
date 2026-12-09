@@ -23,7 +23,12 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
 
 ■ 설정
   타이틀 또는 Esc 메뉴의 '설정'에서 음량(전체, 음악, 목소리, 효과음), 언어, 전체 화면,
-  화면 번쩍임 줄이기를 바꿀 수 있습니다.
+  화면 번쩍임 줄이기, 자막 자동 넘김을 바꿀 수 있습니다.
+  자막을 천천히 읽고 싶다면 '자막 자동 넘김'을 '끔'으로 두세요. 클릭해야 다음 자막으로 넘어갑니다.
+
+■ 막혔을 때
+  수첩(N)에 지금 할 일과 힌트가 있습니다. 힌트는 누를 때마다 조금씩 더 자세해집니다.
+  지나간 대사는 수첩의 '기록'에, 처음 듣는 이름은 '인물'에 있습니다.
 
 ■ 이용 안내 (17세 이상)
   죽음(물에 빠져 죽은 자매), 자살로 꾸며진 사건, 위조된 임신 기록을 둘러싼 이야기, 가족 간의 폭력과 은폐,
@@ -57,7 +62,12 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
 
 ■ Settings
   SETTINGS (title screen or Esc menu): volumes (master, music, voices, effects), language, fullscreen,
-  and reduced flashing.
+  reduced flashing, and auto-advancing subtitles.
+  To read at your own pace, turn AUTO-ADVANCE SUBTITLES off: each line then waits for a click.
+
+■ If you're stuck
+  The notebook (N) shows what to do next and has hints; each press of HINT says a little more.
+  Everything said so far is under RECORD, and everyone named so far is under PEOPLE.
 
 ■ Content notice (17+)
   Death (two sisters drowned), a death framed as suicide, a forged pregnancy record, violence and cover-up

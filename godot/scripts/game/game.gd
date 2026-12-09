@@ -18,6 +18,8 @@ var subs: Subs
 var current_room := ""
 var busy := false
 var _seen_enter: Dictionary = {}
+var _told_notebook := false   # the first objective also says where objectives and hints live
+var _told_people := false     # the first time in the living room: where names and past lines are kept
 
 # layers
 var world: Control
@@ -717,7 +719,11 @@ func _step(st: Dictionary) -> void:
 	elif st.has("objective"):
 		GameState.objective = st["objective"]
 		var o: Dictionary = data["objectives"][st["objective"]]
-		show_toast(("목표: " if GameState.lang == "ko" else "Objective: ") + Ink.t(o))
+		var tail := ""
+		if not _told_notebook:
+			_told_notebook = true
+			tail = " — 할 일과 힌트는 수첩 [N]에서 언제든 다시 볼 수 있다." if GameState.lang == "ko" else " — Your objective and hints are always in the notebook [N]."
+		show_toast(("목표: " if GameState.lang == "ko" else "Objective: ") + Ink.t(o) + tail)
 		_refresh_notebook()
 	elif st.has("sfx"):
 		play_sfx(st["sfx"], float(st.get("db", 0.0)))
@@ -777,6 +783,9 @@ func change_room(id: String, silent := false) -> void:
 	else:
 		await _wipe_to(0.0, 0.9)
 	_show_room_title(Ink.t(r, "title"))
+	if id == "living" and not _told_people:
+		_told_people = true
+		show_toast("처음 듣는 이름은 수첩 [N] → '인물'에, 지나간 대사는 '기록'에 있다." if GameState.lang == "ko" else "New names are in the notebook [N] under PEOPLE; anything said is kept under RECORD.")
 	if not _seen_enter.has(id) and r.has("enter_once"):
 		_seen_enter[id] = true
 		await run(r["enter_once"])
@@ -1042,6 +1051,15 @@ func show_card(name: String) -> void:
 	tr.size = BASE; tr.pivot_offset = BASE / 2
 	tr.scale = Vector2(1.18, 1.18); tr.modulate.a = 0.0
 	over.add_child(tr)
+	# the card's title is painted in English; in Korean, its name goes just under it
+	var ko_name := _card_name_ko(name)
+	if ko_name != "":
+		var kl := Ink.label(ko_name, 22, "ko", Ink.PAPER)
+		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		kl.position = Vector2(0, 94); kl.size = Vector2(BASE.x, 34)
+		kl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+		kl.add_theme_constant_override("shadow_offset_x", 2); kl.add_theme_constant_override("shadow_offset_y", 2)
+		tr.add_child(kl)
 	_set_amb("eerie_wind")
 	play_sfx("card")
 	var pm := post.material as ShaderMaterial
@@ -1067,6 +1085,20 @@ func show_card(name: String) -> void:
 	else:
 		black.visible = true; black.modulate.a = 1.0
 		bg.queue_free()
+
+const ENDING_NAMES_KO := {"ending_full_truth": "결말: 온전한 진실", "ending_tidy_story": "결말: 깔끔한 이야기", "ending_voices": "결말: 목소리들"}
+
+func _card_name_ko(name: String) -> String:
+	if GameState.lang != "ko":
+		return ""
+	if ENDING_NAMES_KO.has(name):
+		return ENDING_NAMES_KO[name]
+	if name.begins_with("card_ch"):
+		var cn: Dictionary = data.get("chapter_names", {})
+		var k := name.trim_prefix("card_ch")
+		if cn.has(k):
+			return str(cn[k][1])
+	return ""
 
 ## A field-notes stamp between parts: day, time and place typed out on black, so a jump in time reads as one.
 func show_stamp(d: Dictionary) -> void:
@@ -1436,12 +1468,30 @@ func show_end(d: Dictionary) -> void:
 	to_title()
 
 # ================================================================== hud bits
+## Toasts wait their turn instead of covering each other. An objective stays up longer; anything else
+## is cut a little shorter while more are waiting.
+var _toasts: Array[String] = []
+var _toast_busy := false
+
 func show_toast(t: String) -> void:
-	toast.text = t
-	var tw := create_tween()
-	tw.tween_property(toast, "modulate:a", 1.0, 0.3)
-	tw.tween_interval(3.2)
-	tw.tween_property(toast, "modulate:a", 0.0, 0.8)
+	if t in _toasts or (_toast_busy and toast.text == t):
+		return
+	_toasts.append(t)
+	if not _toast_busy:
+		_run_toasts()
+
+func _run_toasts() -> void:
+	_toast_busy = true
+	while not _toasts.is_empty():
+		var t: String = _toasts.pop_front()
+		toast.text = t
+		var hold := 5.0 if (t.begins_with("목표") or t.begins_with("Objective")) else (2.4 if not _toasts.is_empty() else 3.2)
+		var tw := create_tween()
+		tw.tween_property(toast, "modulate:a", 1.0, 0.25)
+		tw.tween_interval(hold)
+		tw.tween_property(toast, "modulate:a", 0.0, 0.5)
+		await tw.finished
+	_toast_busy = false
 
 ## The game never has more than two things in hand at once (brass key + pole; Pete's copy + Jace's key),
 ## so four slots, keys 1-4, are plenty. Like a hotbar, a thing keeps its slot until it is used up.

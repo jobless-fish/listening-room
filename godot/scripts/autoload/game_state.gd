@@ -38,6 +38,7 @@ const CHAPTER_FLAGS := {&"prologue": 0, &"prologue_done": 1, &"ch2_begun": 2, &"
 var volume := {"master": 1.0, "music": 1.0, "voice": 1.0, "sfx": 1.0}
 var fullscreen := false
 var calm := false      ## reduce flashing: soft lightning, gentler glitches, no exposure flicker
+var auto_subs := true  ## subtitles move on by themselves once read; off = they wait for a click
 var reached := -1      ## furthest chapter begun (-1: never played)
 var last_chapter := -1 ## the chapter "continue" starts
 var finished := false  ## an ending has been seen
@@ -59,6 +60,7 @@ func _load_settings() -> void:
 		lang = "ko"
 	fullscreen = bool(c.get_value("game", "fullscreen", fullscreen))
 	calm = bool(c.get_value("game", "calm", calm))
+	auto_subs = bool(c.get_value("game", "auto_subs", auto_subs))
 	for k in volume:
 		volume[k] = clampf(float(c.get_value("volume", k, volume[k])), 0.0, 1.0)
 
@@ -70,6 +72,7 @@ func save_settings() -> void:
 	c.set_value("game", "lang", lang)
 	c.set_value("game", "fullscreen", fullscreen)
 	c.set_value("game", "calm", calm)
+	c.set_value("game", "auto_subs", auto_subs)
 	for k in volume:
 		c.set_value("volume", k, volume[k])
 	c.save(SETTINGS_PATH)

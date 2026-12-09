@@ -127,3 +127,13 @@ Target: **ESRB M (Mature 17+) / PEGI 18**, never AO / R18. The reader is someone
 - Masked: fuck and its forms, shit, bitch, slut, and in Korean 씨발, 좆, 개새끼, 새끼, 썅년, 미친년, 걸레(년). Not masked (strong but not swears): hell, God, Jesus Christ, screwing, knocked up, 붙어먹다, 맙소사.
 - Documents, the bible and design notes are never masked; only text that is spoken or subtitled.
 - Korean swears are real and match the speaker (Pete drunk, Rose scared, Jace panicking); Helen's few lines cut hardest.
+
+## Settled in release pass 4 (story read-through)
+
+- **The coroner's ruling:** signed on Sunday Oct 27, 1991: drowning, presumed suicide. No autopsy. The only attachment is the photocopied clinic record. That is what the forgery was for.
+- **Rose and the bus:** at 19:10 Rose hears "she'll be gone by morning" as a threat. Helen tells her about the Dayton bus just before leaving for church; Rose puts her coat on without a word and later gets into Jace's car believing he is taking her to the depot.
+- **"she did not know"** (the typewriter, end of ch3) is Rose: when she recorded that sentence, she didn't know it meant a bus ticket. Said aloud at P10.
+- **Dana recorded the house at night**, every night she stayed; her note on the box says so. The night tapes rest on it.
+- **The epilogue** is Monday morning, before the clearance crew's truck: the producer's last minutes in the house. Beth closes the shutters from outside and never comes in (she hasn't been inside since 1991).
+- **The night tape and Dana's tape:** the same second, three years apart (Oct 1996 / Nov 1999).
+- The producer's gender stays unstated; no character assumes it.

@@ -127,12 +127,13 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 		_prompt.visible = true
 		_skip = false
 		_waiting = true
-		# a page that isn't the last waits for reading time; the last one also waits for the voice to end
-		var wait_left := (1.4 if last_page else 1.0) + nchar / (60.0 if last_page else 18.0)
+		# a page that isn't the last waits for reading time; the last one also waits for the voice to end.
+		# A line with no voice (what the producer sees) waits for reading time too, at a slow reader's pace.
+		var wait_left := (1.4 if last_page else 1.0) + nchar / ((60.0 if not vi.is_empty() else 12.0) if last_page else 18.0)
 		while _waiting:
 			await get_tree().process_frame
 			_cut_voice(seg_to, last_page)
-			if auto_advance and (not last_page or not _player.playing):
+			if auto_advance and GameState.auto_subs and (not last_page or not _player.playing):
 				wait_left -= get_process_delta_time()
 				if wait_left <= 0.0:
 					break

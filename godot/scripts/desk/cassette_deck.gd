@@ -58,7 +58,8 @@ func _ready() -> void:
 
 	var mark := Button.new()
 	mark_button = mark
-	mark.text = "● MARK"
+	mark.text = "● 표시 MARK" if GameState.lang == "ko" else "● MARK"
+	mark.add_theme_font_override("font", Ink.font("bold"))
 	mark.custom_minimum_size = Vector2(0, 40)
 	mark.add_theme_color_override("font_color", Ink.RED)
 	mark.add_theme_color_override("font_hover_color", Ink.PAPER)

@@ -23,9 +23,9 @@
 "file": "res://audio/voice/v_51caf4be.wav",
 "dur": 8.371
 },
-"narr|Beth wanted these messages kept. I'm curious, but there are other things to check first.": {
-"file": "res://audio/voice/v_424fb2ea.wav",
-"dur": 3.921
+"narr|Beth wanted these kept. It's an eight-year-old cassette; plug it in carelessly and it could chew the tape. When I have a reason to hear it, I'll do it carefully.": {
+"file": "res://audio/voice/v_53b93164.wav",
+"dur": 7.407
 },
 "narr|Jace. The same boy at the edge of every picture: Helen's son from before, it has to be. Nobody told me this family had a son. In my experience, the one a family leaves out of the story is usually the one it's about.": {
 "file": "res://audio/voice/v_a87ce1fb.wav",
@@ -47,17 +47,21 @@
 "file": "res://audio/voice/v_4d69ce19.wav",
 "dur": 4.435
 },
-"narr|Dana got as far as the hit-and-run report on County Road 9. She had the road, but not the car. I have the car: the white one on the repair bill in the drawer.": {
-"file": "res://audio/voice/v_28f6d57c.wav",
-"dur": 7.95
+"narr|Dana got as far as the hit-and-run report on County Road 9. Probably because of one line in that night's log: 22:05, noise complaint, County Road 9. She had the road, but not the car. I have the car: the white one on the repair bill in the drawer.": {
+"file": "res://audio/voice/v_82fc2d74.wav",
+"dur": 10.667
 },
 "narr|Dana's box. She stopped here. I haven't.": {
 "file": "res://audio/voice/v_d478328c.wav",
 "dur": 2.456
 },
-"narr|Dana Ortiz. She started on this in ninety-six. I've heard her work; she was good. Then she quit. Whether that was smart or scared, I can't tell from here.": {
-"file": "res://audio/voice/v_15f91b64.wav",
-"dur": 6.815
+"narr|Dana Ortiz. I'd heard her work; she was good. The station file has one word, SHELVED, and a letter. Whether she backed off because she was smart or because she was scared, I can't tell yet.": {
+"file": "res://audio/voice/v_238f06d0.wav",
+"dur": 9.108
+},
+"narr|Tape one first. Open the box again.": {
+"file": "res://audio/voice/v_61d4aaec.wav",
+"dur": 2.035
 },
 "narr|The kitchen. Later. It's been shut for eight years; one more night won't change anything.": {
 "file": "res://audio/voice/v_dfcb646f.wav",
@@ -131,9 +135,9 @@
 "file": "res://audio/voice/v_985ef88b.wav",
 "dur": 5.129
 },
-"narr|If Dana had the sheriff's report on Walter Kemp, it's in her box, under the tray I didn't lift.": {
-"file": "res://audio/voice/v_ec9cd262.wav",
-"dur": 4.145
+"narr|Dana's copy of the sheriff's log had a line about County Road 9. If she followed it, the Walter Kemp report is in her box, under the tray I didn't lift.": {
+"file": "res://audio/voice/v_ee0b5a2a.wav",
+"dur": 6.583
 },
 "narr|Nobody turned it to November. Since that October, the house has been left exactly as it was.": {
 "file": "res://audio/voice/v_ccec2434.wav",
@@ -143,9 +147,9 @@
 "file": "res://audio/voice/v_01d0c22d.wav",
 "dur": 2.882
 },
-"narr|Thursday, October twenty-fourth: the day the paper was copied. Two days later came the fight with Richard, and that same night, the lake.": {
-"file": "res://audio/voice/v_60de322e.wav",
-"dur": 5.625
+"narr|Thursday, October twenty-fourth. The day the paper was copied. Two days later Richard saw it and walked out, and that same night, the lake.": {
+"file": "res://audio/voice/v_ac0a5f3a.wav",
+"dur": 6.159
 },
 "narr|One glass. I need it.": {
 "file": "res://audio/voice/v_5577870e.wav",
@@ -263,9 +267,9 @@
 "file": "res://audio/voice/v_1fa9b7f1.wav",
 "dur": 7.75
 },
-"narr|Not yet. The house isn't done with me, and I'm not done with it.": {
-"file": "res://audio/voice/v_2e792df1.wav",
-"dur": 3.32
+"narr|Not yet. The house isn't done with me, and I'm not done with it. When I'm ready, I'll come back to the study door.": {
+"file": "res://audio/voice/v_0add1b4c.wav",
+"dur": 5.555
 },
 "narr|I woke on the sofa at seven, stiff and cold. The recorder ran to the end of the tape: ninety minutes of an empty house. I'll listen to it later. The study first, while it's light.": {
 "file": "res://audio/voice/v_4cc8de65.wav",
@@ -279,25 +283,25 @@
 "file": "res://audio/voice/v_27c0a526.wav",
 "dur": 4.786
 },
-"narr|Dana stopped in ninety-six. Now I know what stopped her. I want to look at that machine one more time.": {
-"file": "res://audio/voice/v_9f6f6750.wav",
-"dur": 5.248
+"narr|I'd seen the letter in the station file. What I didn't have was the client: Helen Hale. I want to look at that machine one more time.": {
+"file": "res://audio/voice/v_a803d1fc.wav",
+"dur": 6.444
 },
-"narr|I was alone in the room, and the typewriter typed. I don't know who did it. Let's say it wasn't a person. I need a drink. Richard's bourbon is still in the kitchen; he's been in a nursing home since his stroke in ninety-seven, so he won't miss it.": {
-"file": "res://audio/voice/v_8ca52308.wav",
-"dur": 10.591
+"narr|I was alone in the room, and the typewriter typed a line: she did not know. Who didn't, and what, it doesn't say. Let's say it wasn't a person. I need a drink. Richard's bourbon is still in the kitchen; he's been in a nursing home since his stroke in ninety-seven, so he won't miss it.": {
+"file": "res://audio/voice/v_d562e6bd.wav",
+"dur": 13.198
 },
 "narr|And I need to hear last night's tape. If something in this house types, maybe it talks too.": {
 "file": "res://audio/voice/v_2e22cbb1.wav",
 "dur": 4.36
 },
-"narr|Saturday afternoon. Two things on the tape I made last night. Rose, backwards, at forty-nine seconds: look in the boathouse. And at three in the morning, three knocks on the door at the end of the landing.": {
-"file": "res://audio/voice/v_49a84893.wav",
-"dur": 9.079
+"narr|Saturday afternoon. Two things on the tape I made last night. Rose, backwards, at forty-nine seconds: look in the boathouse. And close to three in the morning, three knocks upstairs.": {
+"file": "res://audio/voice/v_6aec1827.wav",
+"dur": 8.324
 },
-"narr|The door that says LILY: KNOCK. The boathouse can wait for better light. I'll knock back.": {
-"file": "res://audio/voice/v_bd4aa561.wav",
-"dur": 4.232
+"narr|The door that says LILY: KNOCK. The boathouse can wait. I'll knock back first.": {
+"file": "res://audio/voice/v_cb7d4491.wav",
+"dur": 3.889
 },
 "narr|A key, a ticket, a tape and an almanac with the moonrise. All of it down here at the boathouse, where nobody thought to look.": {
 "file": "res://audio/voice/v_409cccc1.wav",
@@ -347,9 +351,9 @@
 "file": "res://audio/voice/v_2aa4b87e.wav",
 "dur": 2.915
 },
-"narr|A man on a bicycle, thrown into the ditch and left there. A white car with a broken headlight. Three days later, a woman paid four hundred and twelve dollars in cash to fix it. And a girl with a tape recorder on the boathouse dock, who knew.": {
-"file": "res://audio/voice/v_5ac5e0c7.wav",
-"dur": 11.14
+"narr|A man on a bicycle, thrown into the ditch and left there. A white car with a broken headlight. Three days later, a woman paid four hundred and twelve dollars in cash to fix it. And a young woman with a tape recorder on the boathouse dock, who knew.": {
+"file": "res://audio/voice/v_ba4ff74a.wav",
+"dur": 11.317
 },
 "narr|That's the motive. Not shame; shame was the cover story. It was the hit-and-run on Nine.": {
 "file": "res://audio/voice/v_d5310a66.wav",
@@ -387,9 +391,9 @@
 "file": "res://audio/voice/v_153a14b2.wav",
 "dur": 5.576
 },
-"narr|On the night I sat at Richard Marlow's desk, I wrote the ending before I read the file.": {
-"file": "res://audio/voice/v_5aa260a4.wav",
-"dur": 3.866
+"narr|On my first night in that house, I wrote the ending before I read the file.": {
+"file": "res://audio/voice/v_cb8116e2.wav",
+"dur": 3.672
 },
 "narr|That would make a good line, but it isn't true. I wrote the ending after I'd read everything. I wrote it three times, and kept the one I could stand behind.": {
 "file": "res://audio/voice/v_05c10d36.wav",
@@ -499,29 +503,29 @@
 "file": "res://audio/voice/v_9334edef.wav",
 "dur": 7.242
 },
-"beth|There's a box in the living room. Tapes and papers. A woman who worked for your station left it there in ninety-six. Dana Ortiz. She never came back for it.": {
-"file": "res://audio/voice/v_8ec29f21.wav",
-"dur": 8.205
+"beth|There's a box in the living room. Tapes and papers. Dana Ortiz, who worked for your station. She left it in ninety-six, came back once the next spring, and never came for it after that.": {
+"file": "res://audio/voice/v_e004ff47.wav",
+"dur": 9.54
 },
 "narr|Why call now?": {
 "file": "res://audio/voice/v_0e89075e.wav",
 "dur": 0.903
 },
-"beth|Because on Monday it's gone. My uncle's in a home; he doesn't know what day it is. There's only me, and I won't go in that house. I'll leave the key under the mat. You've got the weekend.": {
-"file": "res://audio/voice/v_c41628f9.wav",
-"dur": 10.141
+"beth|Because on Monday it's gone. My uncle's in a home; he doesn't know what day it is. There's only me, and I haven't been inside that house since ninety-one. The power's off, I think. Mr. Voss, who does the lawn, keeps an eye on it. I'll leave the key under the mat. You've got the weekend.": {
+"file": "res://audio/voice/v_4354e901.wav",
+"dur": 16.553
 },
-"narr|Two sisters drowned in 1991. The paper called it grief and shame, and everybody agreed. Five years later Dana started asking again, and a law firm wrote to make her stop.": {
-"file": "res://audio/voice/v_61ed0e93.wav",
-"dur": 7.512
+"narr|Two sisters drowned in 1991. The paper called it grief and shame. Five years later Dana started asking again, and a law firm wrote to make her stop.": {
+"file": "res://audio/voice/v_2db3f3b0.wav",
+"dur": 6.455
 },
 "narr|Nobody pays lawyers to protect a suicide. Somebody wanted it to stay one.": {
 "file": "res://audio/voice/v_5fa7314a.wav",
 "dur": 3.306
 },
-"narr|Pete Lund wrote it up first. Dana was the second. I'll be the third. My job is putting voices on the air that nobody else recorded. If there's one left in that house, on Monday it goes to the dump.": {
-"file": "res://audio/voice/v_9f102878.wav",
-"dur": 9.323
+"narr|Pete Lund wrote it up first. Dana was the second. I'll be the third. My job is finding the voices nobody listened to and putting them on the air. If there's one left in that house, on Monday it goes to the dump.": {
+"file": "res://audio/voice/v_2683b549.wav",
+"dur": 10.234
 },
 "narr|I leave Friday night.": {
 "file": "res://audio/voice/v_63bbf0ae.wav",
@@ -563,9 +567,9 @@
 "file": "res://audio/voice/v_fb6ebb18.wav",
 "dur": 2.157
 },
-"narr|A wife on the phone to a husband who's checked into room fourteen with a bottle. On a phone bill, that's all it is; half the marriages in this county have had that call. What a bill can't show is the voice. This tape has it.": {
-"file": "res://audio/voice/v_b41acef9.wav",
-"dur": 9.72
+"narr|A wife on the phone to a husband who's somewhere with a bottle. Half the marriages in this county have had that call. If it's on paper anywhere, it's a time and a number of minutes. Paper doesn't keep the voice. This tape has it.": {
+"file": "res://audio/voice/v_dcb7f88c.wav",
+"dur": 10.333
 },
 "rose_ghost|Is this on? ...It's on. Okay.": {
 "file": "res://audio/voice/v_b78090a1.wav",
@@ -703,9 +707,9 @@
 "file": "res://audio/voice/v_e629cf73.wav",
 "dur": 4.217
 },
-"dana|Two more things, for the record. The coroner's notes, which I'm not supposed to have: Rose's wristwatch stopped at four minutes past nine. Water does that, sooner or later. And no autopsy on either girl. The coroner signed it accidental drowning on the Sunday.": {
-"file": "res://audio/voice/v_dd0a4013.wav",
-"dur": 10.96
+"dana|Two more things, for the record. The coroner's notes, which I'm not supposed to have: Rose's wristwatch stopped at four minutes past nine. Water does that, sooner or later. And no autopsy on either girl. The coroner signed on the Sunday: drowning, presumed suicide. Attached: one photocopied clinic record.": {
+"file": "res://audio/voice/v_bddf47b0.wav",
+"dur": 13.018
 },
 "dana|And the depot. The nine-fifteen to Dayton left on time, with one paid seat empty.": {
 "file": "res://audio/voice/v_818521ac.wav",
@@ -735,9 +739,9 @@
 "file": "res://audio/voice/v_b4e84985.wav",
 "dur": 4.986
 },
-"narr|Forty-nine seconds. Dana's tape had a click and water at forty-nine seconds too. The same second, seven years apart.": {
-"file": "res://audio/voice/v_ec0a8961.wav",
-"dur": 5.642
+"narr|Forty-nine seconds. Dana's tape had a click and water at forty-nine seconds too. The same second, three years apart.": {
+"file": "res://audio/voice/v_8493577d.wav",
+"dur": 5.047
 },
 "narr|On Dana's tape I only heard it forward. This time I'll run it back.": {
 "file": "res://audio/voice/v_18fdb9ff.wav",
@@ -763,9 +767,9 @@
 "file": "res://audio/voice/v_5a642d9a.wav",
 "dur": 5.73
 },
-"narr|Eighty-eight minutes in: about three in the morning. Three knocks, upstairs, on the door at the end of the landing. That's Lily's door.": {
-"file": "res://audio/voice/v_b15dc7e9.wav",
-"dur": 5.965
+"narr|Eighty-eight minutes in: close to three in the morning. Three knocks, upstairs. Only one door in this house asks you to knock.": {
+"file": "res://audio/voice/v_80c32dc1.wav",
+"dur": 5.727
 },
 "narr|Seven-ten, six minutes, to the Lakeview Motor Inn. The husband was in a motel room off the highway with a bottle, and the wife was on the phone telling him to stay put. Rose heard the right call.": {
 "file": "res://audio/voice/v_9c2a3b07.wav",
@@ -775,9 +779,9 @@
 "file": "res://audio/voice/v_7e3fc99a.wav",
 "dur": 4.156
 },
-"narr|That doesn't tell me anything about Helen and that night.": {
-"file": "res://audio/voice/v_15b36f5e.wav",
-"dur": 2.171
+"narr|This line can't confirm that claim. Think back to the date and time Rose gave.": {
+"file": "res://audio/voice/v_ee0ddfec.wav",
+"dur": 3.648
 },
 "pete|Lund.": {
 "file": "res://audio/voice/v_d0afb837.wav",
@@ -855,9 +859,9 @@
 "file": "res://audio/voice/v_8e7141e2.wav",
 "dur": 9.874
 },
-"narr|'I'll take care of it tonight. She'll be gone by morning.' Helen was telling Richard she was putting Rose on a bus. Rose heard a threat. It was a bus ticket.": {
-"file": "res://audio/voice/v_5848e267.wav",
-"dur": 6.937
+"narr|'I'll take care of it tonight. She'll be gone by morning.' Helen was telling Richard she was putting Rose on a bus. Rose heard a threat. It was a bus ticket. Behind that door, Rose hadn't heard about the ticket yet. I think of the line on the typewriter. She did not know. Rose didn't.": {
+"file": "res://audio/voice/v_0d3aec5d.wav",
+"dur": 13.415
 },
 "narr|It doesn't make Helen innocent. It makes Rose wrong about one sentence, and that's all it makes her.": {
 "file": "res://audio/voice/v_d8b55c4b.wav",
@@ -883,9 +887,9 @@
 "file": "res://audio/voice/v_f9b0a225.wav",
 "dur": 5.773
 },
-"narr|The obituary ran on the twenty-second. The receipt is dated the twenty-first. She paid cash, and then she read about him over coffee.": {
-"file": "res://audio/voice/v_f6b796cc.wav",
-"dur": 6.075
+"narr|The obituary ran on the twenty-second. The receipt is dated the twenty-first. She paid cash before his name was ever in the paper. She already knew what the car had hit.": {
+"file": "res://audio/voice/v_703a977f.wav",
+"dur": 7.622
 },
 "narr|Those two don't connect.": {
 "file": "res://audio/voice/v_0b8c7a93.wav",
@@ -947,6 +951,10 @@
 "file": "res://audio/voice/v_8aa07cad.wav",
 "dur": 0.877
 },
+"narr|Her eyes go to my pocket. Nobody tells the real story to a recorder they can't see.": {
+"file": "res://audio/voice/v_63dfb89b.wav",
+"dur": 3.892
+},
 "helen|You could have hidden it.": {
 "file": "res://audio/voice/v_db13dc3e.wav",
 "dur": 1.503
@@ -983,9 +991,9 @@
 "file": "res://audio/voice/v_5bee9148.wav",
 "dur": 6.565
 },
-"helen|It was meant to be Dayton. Carol's. Rose would have been angry for a year and then she'd have gone back to school. That's all I wanted.": {
-"file": "res://audio/voice/v_73ef0728.wav",
-"dur": 6.969
+"helen|It was meant to be Dayton. Carol's. I told Rose just before I left for church. She put her coat on without a word. She'd have been angry for a year and then she'd have gone back to school. That's all I wanted.": {
+"file": "res://audio/voice/v_533904ce.wav",
+"dur": 11.305
 },
 "helen|I wanted her out of the room where she could ruin my son. Out of the house, out of the county, out of earshot.": {
 "file": "res://audio/voice/v_37893167.wav",
@@ -1099,9 +1107,9 @@
 "file": "res://audio/voice/v_dec5e55d.wav",
 "dur": 6.38
 },
-"producer|Rose was going to the sheriff on Monday.": {
-"file": "res://audio/voice/v_c8d58572.wav",
-"dur": 2.067
+"producer|Rose's corkboard said 'Bring the tape. Monday.' That wasn't about a class. She was taking it to the sheriff.": {
+"file": "res://audio/voice/v_cd0850a1.wav",
+"dur": 4.444
 },
 "helen|Yes. She told me on the Wednesday. She gave me till Monday to go to the sheriff myself.": {
 "file": "res://audio/voice/v_211b817d.wav",
@@ -1179,9 +1187,9 @@
 "file": "res://audio/voice/v_3849a2a9.wav",
 "dur": 0.906
 },
-"helen|You've had enough of me for one night. Most men do.": {
-"file": "res://audio/voice/v_df72bd23.wav",
-"dur": 2.775
+"helen|You've had enough of me for one night. Most people do.": {
+"file": "res://audio/voice/v_2054f644.wav",
+"dur": 2.856
 },
 "helen|I don't suppose they'll let me hear it before it airs.": {
 "file": "res://audio/voice/v_e2b8b9a7.wav",
@@ -1207,17 +1215,17 @@
 "file": "res://audio/voice/v_7efbe7c9.wav",
 "dur": 5.863
 },
-"narr|The station's lawyer flagged the boathouse tape. Rose recorded people who didn't know, and this fall a federal appeals court said that passing on an illegally taped conversation can get you sued. If it goes on the reel, I say on air how it was made.": {
-"file": "res://audio/voice/v_ae07ce62.wav",
-"dur": 10.356
+"narr|The station lawyer flagged the boathouse tape. Rose secretly recorded people who didn't know. After this fall's court ruling, just airing a secretly recorded conversation can get you sued. If it goes on the reel, I say on air how it was recorded.": {
+"file": "res://audio/voice/v_d2fca598.wav",
+"dur": 9.88
 },
 "narr|Name the driver on air?": {
 "file": "res://audio/voice/v_5d5a4b83.wav",
 "dur": 1.535
 },
-"narr|Before I decide, I call the last number Beth had for Jace. A woman says he doesn't live there anymore. I leave my name.": {
-"file": "res://audio/voice/v_0a0e92f4.wav",
-"dur": 5.857
+"narr|Before I decide, I call the last number Dana had for Jace. A woman says he doesn't live there anymore. I leave my name.": {
+"file": "res://audio/voice/v_47f94886.wav",
+"dur": 6.217
 },
 "narr|A clinic that had been closed for fifteen months. A signature lifted from a letter in this very cabinet. Somebody pasted a real letterhead onto a page and typed the rest. Cheap work. It only had to fool one man for one afternoon.": {
 "file": "res://audio/voice/v_6350903d.wav",

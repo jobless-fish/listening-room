@@ -72,6 +72,10 @@ func play() -> void:
 		for t in pz["talk"]:
 			if talked.has(t["id"]) or openness < int(t.get("need_open", 0)): continue
 			opts.append({"en": "“" + t["en"] + "”", "ko": "“" + t["ko"] + "”"}); keys.append("t:" + t["id"])
+		# kept the recorder in a pocket at the start? It can still go on the desk (no tick for it this late)
+		if not visible_recorder and pz.has("recorder_late"):
+			var rl: Dictionary = pz["recorder_late"]
+			opts.append({"en": "◉ " + str(rl["en"]), "ko": "◉ " + str(rl["ko"])}); keys.append("rec")
 		for e in pz["evidence"]:
 			if shown.has(e["id"]) or not GameState.check(e["have"]): continue
 			opts.append({"en": "▣ " + e["en"], "ko": "▣ " + e["ko"]}); keys.append("e:" + e["id"])
@@ -82,6 +86,11 @@ func play() -> void:
 		var pick: String = keys[await _choose(opts, _auto_pick(keys))]
 		if pick == "final":
 			break
+		if pick == "rec":
+			visible_recorder = true
+			await _say(pz["recorder_late"].get("lines", []))
+			_update_meter()
+			continue
 		if pick.begins_with("t:"):
 			var id := pick.substr(2); talked[id] = true
 			for t in pz["talk"]:

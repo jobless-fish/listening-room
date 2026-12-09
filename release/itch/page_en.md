@@ -24,7 +24,8 @@ What's written down. What isn't.
 - **Find what doesn't match.** Catch the places where the tapes and the papers disagree and pin them to the board.
 - **Ink noir.** Black-and-white ink with a single accent colour.
 - **An old tale, retold.** The Korean classic "Janghwa Hongryeon jeon" (Rose and Lily), moved to 1990s America.
-- Korean and English, autosave at each chapter, volume settings, a reduced-flashing option.
+- Korean and English, autosave at each chapter, volume settings, a reduced-flashing option, subtitles that wait for a click if you like.
+- Stuck? The notebook (N) has hints that say a little more each time.
 
 **Controls:** mouse. Keys 1-4 (items), N/Tab (notebook), L (language), F11 (fullscreen), Esc (menu).
 **Best with headphones.**

@@ -16,7 +16,9 @@ var _cards := {}
 var _air: Button
 var _sum: Label
 var _done := false
+var _armed := false   # AIR IT was pressed once; the second press sends it
 var _hint_i := 0
+var _notes := {}      # id -> the note label shown inside a card (hidden while the card is on the reel)
 
 func _ko() -> bool: return GameState.lang == "ko"
 func _say(lines: Array) -> void: await game.call("run", lines)
@@ -44,8 +46,16 @@ func play() -> void:
 		var ok := GameState.check(s.get("need", ""))
 		var b := Button.new()
 		var mark := ("✓ " if s["verified"] else "? ") if ok else "— "
-		b.text = "%s%s · %s  (%d%s)" % [mark, s["id"], Ink.t(s), int(s["min"]), "분" if _ko() else " min"]
+		b.text = ""
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_contents = true
+		# the title on the first line, the note under it in small print
+		var ft := Ink.label("%s%s · %s  (%d%s)" % [mark, s["id"], Ink.t(s), int(s["min"]), "분" if _ko() else " min"], 15, "ko" if _ko() else "type", Ink.INK if ok else Color(Ink.PAPER, 0.35))
+		ft.position = Vector2(12, 6); b.add_child(ft)
+		var fn := Ink.label(Ink.t(s, "note"), 12, "ko" if _ko() else "body", Color(Ink.INK, 0.72) if ok else Color(Ink.PAPER, 0.3))
+		fn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; fn.position = Vector2(14, 28); fn.size = Vector2(514, 34)
+		fn.add_theme_constant_override("line_spacing", -2)
+		b.add_child(fn); _notes[s["id"]] = fn
 		b.custom_minimum_size = Vector2(540, 64); b.size = Vector2(540, 64)
 		b.position = Vector2(30, 80 + i * 74)
 		b.add_theme_font_override("font", Ink.font("ko" if _ko() else "type")); b.add_theme_font_size_override("font_size", 15)
@@ -67,7 +77,7 @@ func play() -> void:
 	_air.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.55, 0.05, 0.08, 1), Ink.PAPER))
 	_air.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.75, 0.08, 0.1, 1), Ink.PAPER))
 	_air.add_theme_color_override("font_color", Ink.PAPER)
-	_air.position = Vector2(820, 700); _air.pressed.connect(func(): _done = true); add_child(_air)
+	_air.position = Vector2(820, 700); _air.pressed.connect(_on_air); add_child(_air)
 	var hint := Button.new(); hint.text = "힌트" if _ko() else "HINT"
 	hint.add_theme_font_override("font", Ink.font("bold")); hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.95)))
@@ -118,7 +128,19 @@ func play() -> void:
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 1.0)
 	await o.finished
 
+## Airing can't be taken back, so the first press only says so.
+func _on_air() -> void:
+	if _armed:
+		_done = true
+		return
+	_armed = true
+	_air.text = "●  한 번 더: 방송" if _ko() else "●  AGAIN TO AIR"
+	game.call("show_toast", "이대로 내보내면 되돌릴 수 없다. 한 번 더 누르면 방송이 나간다." if _ko() else "Once it airs, there's no taking it back. Press again to air it.")
+
 func _toggle(id: String) -> void:
+	_armed = false
+	if _air:
+		_air.text = "●  방송한다" if _ko() else "●  AIR IT"
 	if id in reel:
 		reel.erase(id); game.call("play_sfx", "cloth", -10.0)
 	else:
@@ -142,6 +164,8 @@ func _refresh() -> void:
 			to = Vector2(600, 80 + reel.find(id) * 74); w = 420.0
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(b, "position", to, 0.25); tw.tween_property(b, "size", Vector2(w, 64), 0.25)
+		if _notes.has(id):
+			_notes[id].visible = not id in reel
 		k += 1
 	_sum.text = ("%d / %d분 · %d / %d개" if _ko() else "%d / %d min · %d / %d segments") % [_minutes(), int(pz["max_min"]), reel.size(), int(pz["max_n"])]
 	_air.disabled = reel.is_empty()

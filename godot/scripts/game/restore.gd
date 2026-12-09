@@ -5,6 +5,8 @@ extends Control
 ## Tuned against a simulated human (0.25-0.6 s reaction, notch-by-notch wheel): the wow drifts slowly,
 ## the green band is wide, holding the needle in it steadies the tape (GRIP), and slipping out only
 ## drains the progress slowly. Run with --human to have the autopilot play it that way.
+## For players who never find the HISS slider: after 30 s with the clarity never over the line, the hint
+## line says so by itself; after 3 minutes on one section a small button lets them make do and move on.
 
 var game: Node
 var tape: Dictionary
@@ -15,10 +17,12 @@ const DECAY := 0.8        # progress lost per second outside the band
 const DRIFT := 1.2        # wow speed
 const ASSIST_AFTER := 60.0   # seconds stuck on one section before the green band starts to widen
 const ASSIST_MAX := 0.75     # ...up to this much wider, a minute later
+const NUDGE_AFTER := 30.0    # seconds with the clarity never over the line before the hint line says to use HISS
+const GIVE_UP_AFTER := 180.0 # seconds on one section before "make do with what I can hear" appears
 const BASE := Vector2(1056, 792)
 
 var wheel := 0.0          # player's speed correction
-var hiss := 0.15          # 0 = no reduction, 1 = full
+var hiss := 0.35          # 0 = no reduction, 1 = full (starts a short push from the line)
 var _t := 0.0
 var _hold := 0.0
 var _section := 0
@@ -44,6 +48,8 @@ var _seen: Array[float] = []
 var _next_notch := 0.0
 var _rng := RandomNumberGenerator.new()
 var _sec_t := 0.0
+var _clear_once := false  # has the clarity ever been over the line?
+var _give_up: Button
 
 func _ready() -> void:
 	size = BASE
@@ -71,8 +77,9 @@ func _ready() -> void:
 	_sub.install_effect(CensorEffect.new())
 	add_child(_sub)
 	_sec_label = Ink.label("", 16, "bold", Ink.DIM); _sec_label.position = Vector2(40, 30); add_child(_sec_label)
-	_info = Ink.label("", 15, "body", Ink.DIM); _info.position = Vector2(40, 740); _info.size = Vector2(980, 30); add_child(_info)
-	_info.text = ("휠/드래그: 속도 · 슬라이더: 히스 · 선명도는 빨간 선 위로, 바늘은 초록 구간에 · 아래 막대가 차면 복원" if GameState.lang == "ko" else "Wheel/drag: SPEED · slider: HISS · CLARITY above the red line, needle in the green, until the bar fills")
+	_info = Ink.label("", 15, "body", Ink.DIM); _info.position = Vector2(40, 716); _info.size = Vector2(980, 56); add_child(_info)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.text = Ink.keep_words("① 잡음 줄이기 막대를 끌어 선명도를 빨간 선 위로 · ② 마우스 휠(또는 속도 바퀴를 위아래로 끌기)로 바늘을 초록 칸에 · 아래 막대가 다 차면 복원") if GameState.lang == "ko" else "① Drag the HISS slider until CLARITY is above the red line · ② mouse wheel (or drag the SPEED wheel up and down) to keep the needle in the green · the section is restored when the bar fills"
 	_hint_label = Ink.label("", 16, "body", Color(0.85, 0.55, 0.5)); _hint_label.position = Vector2(40, 58); _hint_label.size = Vector2(820, 50)
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(_hint_label)
 	var hb := Button.new(); hb.text = "힌트" if GameState.lang == "ko" else "HINT"
@@ -82,6 +89,16 @@ func _ready() -> void:
 	hb.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
 	hb.add_theme_color_override("font_color", Ink.PAPER)
 	hb.pressed.connect(_on_hint); add_child(hb)
+	_give_up = Button.new(); _give_up.text = "대충 알아듣고 넘어간다" if GameState.lang == "ko" else "Make do with what I can hear"
+	_give_up.focus_mode = Control.FOCUS_NONE; _give_up.position = Vector2(760, 652); _give_up.visible = false
+	_give_up.add_theme_font_override("font", Ink.font("ko" if GameState.lang == "ko" else "body")); _give_up.add_theme_font_size_override("font_size", 14)
+	_give_up.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.85)))
+	_give_up.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
+	_give_up.add_theme_color_override("font_color", Color(Ink.PAPER, 0.75))
+	_give_up.pressed.connect(func():
+		_give_up.visible = false
+		_done_section = true)
+	add_child(_give_up)
 	_rng.seed = 7
 	modulate.a = 0.0
 
@@ -174,6 +191,11 @@ func _process(delta: float) -> void:
 		hiss = lerpf(hiss, 0.62, clampf(delta * 1.5, 0.0, 1.0))
 	_needle = clampf(_wow(_tt) - wheel, -1.2, 1.2)
 	_clarity = clampf(100.0 * (1.0 - absf(hiss - 0.62) / 0.6), 0.0, 100.0)
+	if _clarity > 70.0:
+		_clear_once = true
+	elif not _clear_once and _t > NUDGE_AFTER and _hint_label.text == "":
+		_hint_label.text = "▸ " + ("먼저 '잡음 줄이기' 막대를 오른쪽으로 끌어 보자. 선명도가 빨간 선을 넘을 때까지." if GameState.lang == "ko" else "First drag the HISS slider to the right, until CLARITY is over the red line.")
+	_give_up.visible = _sec_t > GIVE_UP_AFTER and not _done_section
 	var tol := _tol()
 	var ok := absf(_needle) < tol and _clarity > 70.0
 	_tt += delta * (GRIP if absf(_needle) < tol else 1.0)
@@ -241,7 +263,7 @@ func _draw() -> void:
 	var na := PI * 1.5 + _needle * 0.6
 	draw_line(c, c + Vector2.from_angle(na) * (rad + 14), R if absf(_needle) >= tol else P, 3.0)
 	draw_circle(c, 9, P)
-	draw_string(f, c + Vector2(-60, 40), "WOW", HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(P, 0.7))
+	draw_string(f, c + Vector2(-90, 40), "흔들림 WOW" if ko else "WOW", HORIZONTAL_ALIGNMENT_CENTER, 180, 16, Color(P, 0.7))
 	# speed wheel (knurled)
 	var w := _wheel_rect
 	draw_rect(w, Color(0.12, 0.11, 0.1))
@@ -255,7 +277,7 @@ func _draw() -> void:
 	draw_line(Vector2(h.position.x, h.get_center().y), Vector2(h.end.x, h.get_center().y), Color(P, 0.6), 3.0)
 	var hx := h.position.x + hiss * h.size.x
 	draw_rect(Rect2(hx - 10, h.position.y, 20, h.size.y), P)
-	draw_string(f, Vector2(h.position.x, h.position.y - 12), "히스 HISS" if ko else "HISS", HORIZONTAL_ALIGNMENT_LEFT, 200, 16, P)
+	draw_string(f, Vector2(h.position.x, h.position.y - 12), "잡음 줄이기 HISS" if ko else "HISS", HORIZONTAL_ALIGNMENT_LEFT, 260, 16, P)
 	# clarity meter
 	var m := Rect2(820, 300, 40, 260)
 	draw_rect(m, Color(P, 0.15))

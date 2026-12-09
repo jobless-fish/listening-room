@@ -18,6 +18,7 @@ func _init() -> void:
 	check(a.last_chapter == -1 and a.reached == -1 and not a.finished, "a fresh install has no progress")
 	a.lang = "en"
 	a.volume["music"] = 0.4
+	a.auto_subs = false
 	a.save_settings()
 	a.set_flag(&"prologue")
 	a.set_flag(&"prologue_done")
@@ -31,7 +32,7 @@ func _init() -> void:
 	var b: Node = GS.new()
 	b._load_settings()
 	b._load_progress()
-	check(b.lang == "en" and absf(float(b.volume["music"]) - 0.4) < 0.001, "settings are read back (lang %s, music %.2f)" % [b.lang, b.volume["music"]])
+	check(b.lang == "en" and absf(float(b.volume["music"]) - 0.4) < 0.001 and not b.auto_subs, "settings are read back (lang %s, music %.2f, auto-advance %s)" % [b.lang, b.volume["music"], b.auto_subs])
 	check(b.last_chapter == 1 and b.reached == 3 and not b.finished, "progress is read back (last %d, reached %d)" % [b.last_chapter, b.reached])
 	b._persist = true
 	b.mark_finished()

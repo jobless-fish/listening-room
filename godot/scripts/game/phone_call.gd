@@ -3,6 +3,7 @@ extends Control
 ## his side (a bottle, a glass, one lamp; never his face) on the right. Between them, the line:
 ## a red hairline that shivers with whoever is talking.
 ## Questions can be asked in any order, once each; after `min` answers the player can close the call.
+## The dial and the ringing can be clicked through.
 
 var game: Node
 var conv: Dictionary
@@ -20,6 +21,9 @@ var _t := 0.0
 var _talk := 0.0
 var _voice_bus := -1
 var autopilot := false
+var _ring: AudioStreamPlayer   # dial and ringback on their own player, so a click can cut them
+var _skip_ring := false
+var _ring_note: Label
 
 func _ko() -> bool:
 	return GameState.lang == "ko"
@@ -35,13 +39,18 @@ func play() -> void:
 	modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(self, "modulate:a", 1.0, 0.8)
 	await tw.finished
-	# lift, dial, ring
+	# lift, dial, ring (a click skips to the pickup)
+	_ring = AudioStreamPlayer.new(); _ring.bus = &"Sfx"; add_child(_ring)
+	_ring_note = Ink.label("클릭하면 건너뛴다" if _ko() else "click to skip", 13, "ko" if _ko() else "body", Color(Ink.PAPER, 0.45))
+	_ring_note.position = Vector2(MID - 200, 752); _ring_note.size = Vector2(400, 24); _ring_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_ring_note)
 	_sfx("phone_lift", -4.0)
-	await _wait(1.6)
-	_sfx("dial")
-	await _wait(5.4)
-	_sfx("ringback", -6.0)
-	await _wait(5.2)
+	await _ring_wait(1.2)
+	_ring_play("dial", 0.0)
+	await _ring_wait(3.8)
+	_ring_play("ringback", -6.0)
+	await _ring_wait(3.4)
+	_ring.stop(); _ring_note.queue_free()
 	_sfx("pickup_line")
 	var on := create_tween().set_parallel(true)
 	on.tween_property(_right, "modulate:a", 1.0, 1.6)
@@ -82,6 +91,21 @@ func play() -> void:
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
+
+func _ring_play(n: String, db: float) -> void:
+	if _skip_ring:
+		return
+	_ring.stream = load("res://audio/sfx/%s.wav" % n); _ring.volume_db = db; _ring.play()
+
+func _ring_wait(s: float) -> void:
+	var t := 0.0
+	while t < s and not _skip_ring:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
+func _gui_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		_skip_ring = true
 
 func _open_options() -> Array:
 	var out: Array = []
