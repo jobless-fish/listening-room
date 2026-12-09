@@ -49,7 +49,7 @@ def place(buf, x, at):
 
 # ------------------------------------------------------------------ voices
 VOICE_MAP = {"narr": "producer", "producer": "producer", "dana": "dana", "rose": "rose", "rose_ghost": "rose", "helen_muffled": "helen", "helen": "helen", "pete": "pete",
-             "lily_ghost": "lily", "lily": "lily", "jace": "producer", "okafor": "okafor", "depot": "okafor", "richard": "pete", "machine": "dana", "june": "dana"}
+             "lily_ghost": "lily", "lily": "lily", "jace": "producer", "okafor": "okafor", "depot": "okafor", "richard": "pete", "machine": "dana", "june": "dana", "beth": "okafor"}
 def render_voice(who, text):
     base = VOICE_MAP[who]
     s = babble.line(base, text)
@@ -60,7 +60,7 @@ def render_voice(who, text):
         s = s * (0.75 + 0.25 * np.sin(2 * math.pi * 0.7 * tt))
         s = reverb(s, 1.2, 0.5, seed=11)
         s = s + hpf(noise(len(s) / SR + 0.01, 5), 3000)[:len(s)] * 0.025
-    if who in ("pete", "richard", "depot", "june", "machine"):                    # long-distance line: telephone band, a slow wow, a little line noise
+    if who in ("pete", "richard", "depot", "june", "machine", "beth"):                    # long-distance line: telephone band, a slow wow, a little line noise
         tt = np.arange(len(s)) / SR
         s = hpf(lpf(s, 3200), 320) * 1.8
         s = s * (0.85 + 0.15 * np.sin(2 * math.pi * 0.45 * tt))

@@ -16,8 +16,8 @@ var _waiting := false
 var _skip := false
 var auto_advance := true
 
-const WHO := {"narr": "", "look": "", "dana": "DANA", "rose": "ROSE", "rose_ghost": "ROSE", "helen": "HELEN", "helen_muffled": "HELEN (through the door)", "pete": "PETE LUND", "lily_ghost": "LILY", "lily": "LILY", "jace": "JACE", "okafor": "MRS. OKAFOR", "depot": "BUS DEPOT", "richard": "RICHARD", "machine": "", "june": "JUNE KEMP"}
-const WHO_KO := {"dana": "다나", "rose": "로즈", "rose_ghost": "로즈", "helen": "헬렌", "helen_muffled": "헬렌 (문 너머)", "pete": "피트 룬드", "lily_ghost": "릴리", "lily": "릴리", "jace": "제이스", "okafor": "오카포 부인", "depot": "버스 회사", "richard": "리처드", "june": "준 켐프"}
+const WHO := {"narr": "", "look": "", "dana": "DANA", "rose": "ROSE", "rose_ghost": "ROSE", "helen": "HELEN", "helen_muffled": "HELEN (through the door)", "pete": "PETE LUND", "lily_ghost": "LILY", "lily": "LILY", "jace": "JACE", "okafor": "MRS. OKAFOR", "depot": "BUS DEPOT", "richard": "RICHARD", "machine": "", "june": "JUNE KEMP", "beth": "BETH (on the phone)"}
+const WHO_KO := {"dana": "다나", "rose": "로즈", "rose_ghost": "로즈", "helen": "헬렌", "helen_muffled": "헬렌 (문 너머)", "pete": "피트 룬드", "lily_ghost": "릴리", "lily": "릴리", "jace": "제이스", "okafor": "오카포 부인", "depot": "버스 회사", "richard": "리처드", "june": "준 켐프", "beth": "베스 (전화)"}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -72,6 +72,7 @@ func say(line: Dictionary, ghost_lead := 0.0, top := false) -> void:
 	_who.text = name
 	_who.visible = name != ""
 	var txt := Ink.t(line)
+	GameState.add_heard(line)
 	var is_look := who == "look"
 	var font := Ink.font("type" if is_look else "body")
 	_text.add_theme_font_override("normal_font", font)
@@ -298,7 +299,7 @@ func click() -> void:
 	_skip = true
 
 ## The click that moves the subtitles on is taken before any screen under them sees it: tape decks, puzzles
-## and the dream all stop the mouse, and a line said over them would otherwise only move on by itself.
+## and the night tape all stop the mouse, and a line said over them would otherwise only move on by itself.
 func _input(ev: InputEvent) -> void:
 	if not _panel.visible:
 		return

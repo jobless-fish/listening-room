@@ -15,6 +15,40 @@ var lang: String = "ko"         # "ko" or "en"
 var objective: String = ""
 var hint_level: Dictionary = {}  # objective id -> hints shown
 var tape_heard: Dictionary = {}  # desk tape -> PackedByteArray: which seconds were played (leaving the desk keeps them)
+## The notebook's record: every line heard once, in order: {ch, who, en, ko}
+var heard: Array = []
+var _heard_keys: Dictionary = {}
+## Papers, documents and tapes seen, for the notebook's "material" page: {kind, id, en, ko}
+var material: Array = []
+
+signal heard_added
+
+## The chapter a line belongs to (0 = the prologue).
+func chapter() -> int:
+	for pair in [[&"ch5_started", 5], [&"ch4_started", 4], [&"ch3_started", 3], [&"ch2_begun", 2]]:
+		if has_flag(pair[0]):
+			return pair[1]
+	if has_flag(&"prologue") and not has_flag(&"prologue_done"):
+		return 0
+	return 1
+
+func add_heard(line: Dictionary) -> void:
+	var en := str(line.get("en", ""))
+	var ko := str(line.get("ko", en))
+	if en == "" and ko == "":
+		return
+	var key := str(line.get("who", "")) + "|" + en + "|" + ko
+	if _heard_keys.has(key):
+		return
+	_heard_keys[key] = true
+	heard.append({"ch": chapter(), "who": str(line.get("who", "")), "en": en, "ko": ko})
+	heard_added.emit()
+
+func add_material(kind: String, id: String, en: String, ko: String, extra: Dictionary = {}) -> void:
+	for m in material:
+		if m["kind"] == kind and m["id"] == id:
+			return
+	material.append({"kind": kind, "id": id, "en": en, "ko": ko, "data": extra})
 
 func add_evidence(id: StringName) -> void:
 	if id == &"" or id in evidence:
@@ -88,4 +122,7 @@ func reset() -> void:
 	claims.clear()
 	hint_level.clear()
 	tape_heard.clear()
+	heard.clear()
+	_heard_keys.clear()
+	material.clear()
 	objective = ""

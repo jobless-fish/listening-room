@@ -15,6 +15,11 @@ var _tip: PanelContainer
 var _tip_text: Label
 var _q_box: Control
 var _buttons := {}
+## the notebook's other pages (people, record, material) and the tabs that switch to them
+const PAGES := preload("res://scripts/game/notebook_pages.gd")
+var pages: Control
+var _tabs := {}
+var tab := "board"
 var _pin_tex: Texture2D
 
 func setup(g: Node) -> void:
@@ -87,6 +92,31 @@ func setup(g: Node) -> void:
 		b.pressed.connect(spec[1])
 		row.add_child(b)
 		_buttons[spec[0]] = b
+	# the other pages, and their tabs bottom-left
+	pages = PAGES.new()
+	pages.visible = false
+	add_child(pages)
+	pages.setup(game)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	tabs.position = Vector2(24, 748)
+	add_child(tabs)
+	for k in ["board", "people", "record", "material"]:
+		var t := Button.new()
+		t.toggle_mode = true
+		t.add_theme_font_override("font", Ink.font("bold"))
+		t.add_theme_font_size_override("font_size", 15)
+		t.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.85)))
+		t.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.95), Ink.PAPER))
+		t.add_theme_stylebox_override("pressed", Ink.panel_style(Color(0.55, 0.06, 0.09, 0.95), Ink.PAPER))
+		for st in ["normal", "hover", "pressed"]:
+			(t.get_theme_stylebox(st) as StyleBoxFlat).set_content_margin_all(8)
+		t.add_theme_color_override("font_color", Ink.PAPER)
+		t.add_theme_color_override("font_pressed_color", Ink.PAPER)
+		t.pressed.connect(show_tab.bind(k))
+		tabs.add_child(t)
+		_tabs[k] = t
+	row.move_to_front()   # hint / language / menu / close stay on top of every page
 	# hover tooltip
 	_tip = PanelContainer.new()
 	_tip.add_theme_stylebox_override("panel", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.94), Ink.RED))
@@ -200,8 +230,21 @@ func _draw_strings() -> void:
 	for p in pins:
 		_strings.draw_texture_rect(_pin_tex, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false)
 
+func show_tab(k: String) -> void:
+	tab = k
+	for t in _tabs:
+		_tabs[t].set_pressed_no_signal(t == k)
+	pages.show_page(k)
+	game.play_sfx("paper", -12.0)
+
 func refresh() -> void:
 	var ko := GameState.lang == "ko"
+	var names := {"board": ["보드", "BOARD"], "people": ["인물", "PEOPLE"], "record": ["기록", "RECORD"], "material": ["자료", "MATERIAL"]}
+	for t in _tabs:
+		_tabs[t].text = names[t][0 if ko else 1]
+		_tabs[t].set_pressed_no_signal(t == tab)
+	if pages and pages.visible:
+		pages.refresh()
 	# objective + hints
 	var s := "[b]%s[/b]\n" % ("취재 수첩 · 목표" if ko else "FIELD NOTES · NOW")
 	var o: String = GameState.objective

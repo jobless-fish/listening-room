@@ -94,7 +94,7 @@ func play() -> void:
 		_hold = 0.0
 		_sec_t = 0.0
 		_done_section = false
-		_sec_label.text = ("테이프 R3 · 구간 %d / %d" if GameState.lang == "ko" else "TAPE R3 · SECTION %d / %d") % [i + 1, sections.size()]
+		_sec_label.text = ("테이프 R3 · 구간 %d / %d" if GameState.lang == "ko" else "TAPE R3 · SECTION %d / %d") % [i + 1, sections.size()] + "   " + str(game.call("goal_text", "restore"))
 		var lines: Array = sections[i]
 		var li := 0
 		while not _done_section:

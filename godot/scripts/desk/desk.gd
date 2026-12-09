@@ -14,6 +14,7 @@ const SLICE_PATH := "res://data/slice01.json"
 signal finished
 
 var embedded := false
+var game: Node = null   # the game, when embedded (files the papers in its notebook)
 
 var _slice: Dictionary = {}
 var _audio: AudioEvidence
@@ -57,6 +58,10 @@ func _ready() -> void:
 	_apply_theme()
 	_build_ui()
 	_say(str(_slice["intro"]))
+	_raw = JSON.parse_string(FileAccess.get_file_as_string(SLICE_PATH))
+	if not (_raw is Dictionary):
+		_raw = {}
+	_record("narr", "intro")
 	_refresh_guide()
 	GameState.language_changed.connect(_on_language_changed)
 	GameState.flag_set.connect(func(_f): _refresh_guide())
@@ -314,10 +319,14 @@ func _on_gate() -> void:
 		return
 	_open_box(true)
 	_say(str(_slice["gate_message"]))
+	_record("narr", "gate_message")
 
 func _open_box(animated: bool) -> void:
 	_box_unlocked = true
 	GameState.set_flag(BOX_FLAG)
+	if _raw is Dictionary and game:
+		for d in _raw.get("docs", []):
+			game.add_material("paper", str(d["id"]))
 	_board.locked = false
 	_board.visible = true
 	_viewer.unlock(animated)
@@ -394,7 +403,35 @@ func _on_position(t: float) -> void:
 		_mark_heard(t)
 	_render_transcript()
 
+# ------------------------------------------------------------------ the notebook's record
+## The slice file in both languages, for the notebook's record (the desk itself only loads one language).
+var _raw = {}
+
+func _record(who: String, key: String) -> void:
+	if _raw is Dictionary and _raw.has(key):
+		GameState.add_heard({"who": who, "en": str(_raw[key]), "ko": str(_raw.get(key + "_ko", _raw[key]))})
+
+## The transcript lines the tape has played past go into the notebook's record.
+func _record_transcript(t: float) -> void:
+	if not (_raw is Dictionary):
+		return
+	for line in _raw.get("transcript", []):
+		var p := str(line.get("time", "99:99")).split(":")
+		if p.size() == 2 and int(p[0]) * 60 + int(p[1]) <= t + 0.5:
+			GameState.add_heard({"who": "machine", "en": str(line["text"]), "ko": str(line.get("text_ko", line["text"]))})
+
+func _record_raw(list_key: String, match_key: String, match_val, text_key: String, who: String) -> void:
+	if not (_raw is Dictionary):
+		return
+	var src = _raw.get(list_key, [])
+	if list_key == "hidden_sounds":
+		src = _raw.get("audio", {}).get("hidden_sounds", [])
+	for it in src:
+		if str(it.get(match_key, "")) == str(match_val):
+			GameState.add_heard({"who": who, "en": str(it[text_key]), "ko": str(it.get(text_key + "_ko", it[text_key]))})
+
 func _mark_heard(t: float) -> void:
+	_record_transcript(t)
 	if _heard_secs.is_empty():
 		_heard_secs.resize(maxi(int(ceil(_audio.gate_time)), 1))
 		_heard_secs.fill(0)
@@ -407,6 +444,7 @@ func _on_mark(t: float) -> void:
 	for hs in _audio.hidden_sounds:
 		if absf(t - hs.time) <= hs.window:
 			_say(hs.found_text)
+			_record_raw("hidden_sounds", "time", hs.time, "found_text", "look")
 			if not hs.known:
 				GameState.add_evidence(hs.evidence_id)
 				_viewer.pin_tape(str(hs.evidence_id), hs.time)
@@ -416,6 +454,7 @@ func _on_mark(t: float) -> void:
 func _on_contradiction(c: Contradiction) -> void:
 	_viewer.pin_pair(c.field_a, c.field_b)
 	_say(c.resolution_text)
+	_record_raw("contradictions", "id", c.id, "resolution_text", "narr")
 	_refresh_guide()
 	_refresh_hints()
 	# the tape was held at the gate; once the gate opens it picks up by itself, no second PLAY needed

@@ -3,7 +3,10 @@ extends Control
 ## the evidence the player holds on the right as index cards. Click a card to pin it to the open question;
 ## when the pins are full the set is checked. Right: a red string and the question is answered.
 ## Wrong: the cards drop off and the producer says why not. Click a pinned card to take it back.
-## pz: {title_en/ko, intro:[say], slots:[{prompt_en/ko, need:[ev], optional, solved:[say]}], pool:[ev], wrong:{say}, hint:[say,say,say]}
+## pz: {title_en/ko, intro:[say], slots:[{prompt_en/ko, need:[ev | [ev, ev...]], optional, solved:[say]}], pool:[ev], wrong:{say}, hint:[say,say,say]}
+## A need entry that is a list is met by any one of its cards (two cards can carry the same words).
+## The screen says its goal (game.goal_text(pz.goal)), each question shows its empty pins, and the open
+## question, the one the next card goes to, has a red edge.
 
 var game: Node
 var pz: Dictionary
@@ -31,8 +34,10 @@ func play() -> void:
 		cork.texture = load("res://assets/board/board_bg.png"); cork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; cork.size = BASE
 		cork.modulate = Color(1, 1, 1, 0.55); cork.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(cork)
 	_ink = Control.new(); _ink.size = BASE; _ink.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ink.draw.connect(_draw_ink); add_child(_ink)
-	var head := Ink.label(_t(pz, "title"), 18, "bold", Ink.RED); head.position = Vector2(28, 18); add_child(head)
-	var y := 64.0
+	var head := Ink.label(_t(pz, "title"), 18, "bold", Ink.RED); head.position = Vector2(28, 14); add_child(head)
+	var goal := Ink.label(str(game.call("goal_text", str(pz.get("goal", "")))), 14, "ko" if _ko() else "body", Ink.PAPER)
+	goal.position = Vector2(28, 40); goal.size = Vector2(1000, 20); add_child(goal)
+	var y := 72.0
 	for sd in pz["slots"]:
 		var box := Panel.new(); box.position = Vector2(26, y); box.size = Vector2(470, 120)
 		box.add_theme_stylebox_override("panel", Ink.panel_style(Color(0.94, 0.91, 0.84, 1), Ink.INK))
@@ -41,6 +46,13 @@ func play() -> void:
 		var pl := Ink.label((("(선택) " if _ko() else "(bonus) ") if sd.get("optional", false) else "") + _t(sd, "prompt"), 16, "type", Ink.INK)
 		pl.position = Vector2(12, 8); pl.size = Vector2(446, 50); pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(pl)
+		for k in sd["need"].size():   # an empty pin for each card the question takes
+			var ph := Panel.new(); ph.position = Vector2(10 + k * 156, 52); ph.size = Vector2(150, 60)
+			var phs := Ink.panel_style(Color(Ink.INK, 0.06), Color(Ink.INK, 0.35)); ph.add_theme_stylebox_override("panel", phs)
+			ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var pn := Ink.label(("카드 %d" if _ko() else "card %d") % (k + 1), 13, "ko" if _ko() else "body", Color(Ink.INK, 0.35))
+			pn.position = Vector2(10, 20); ph.add_child(pn)
+			box.add_child(ph)
 		_slots.append({"box": box, "pins": [], "solved": false, "data": sd, "y": y})
 		y += 134.0
 	# the cards: every pooled evidence the player holds
@@ -78,6 +90,7 @@ func play() -> void:
 		var hb := _button(spec[1] if _ko() else spec[0]); hb.pressed.connect(spec[2]); row.add_child(hb)
 	_finish_btn = _button("다 됐다" if _ko() else "THAT'S ENOUGH"); _finish_btn.visible = false
 	_finish_btn.pressed.connect(func(): _done = true); row.add_child(_finish_btn)
+	_mark_open()
 	modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(self, "modulate:a", 1.0, 0.5)
 	await tw.finished
@@ -91,7 +104,7 @@ func play() -> void:
 	await o.finished
 
 func _home(i: int) -> Vector2:
-	return Vector2(540 + (i % 2) * 262, 64 + (i / 2) * 96)
+	return Vector2(540 + (i % 2) * 262, 72 + (i / 2) * 96)
 
 func _button(t: String) -> Button:
 	var b := Button.new(); b.text = t
@@ -127,9 +140,7 @@ func _on_card(e: String) -> void:
 	if s["pins"].size() >= need.size():
 		_busy = true
 		await get_tree().create_timer(0.5).timeout
-		var ok := true
-		for n in need:
-			if not (n in s["pins"]): ok = false
+		var ok := _matches(need, s["pins"])
 		if ok:
 			s["solved"] = true
 			game.call("play_sfx", "typewriter_ding", -8.0)
@@ -160,6 +171,30 @@ func _layout(s: Dictionary) -> void:
 		if not pinned:
 			create_tween().tween_property(_cards[e], "position", _cards[e].get_meta("home"), 0.25)
 	_ink.queue_redraw()
+	_mark_open()
+
+## The question the next card goes to gets a red edge.
+func _mark_open() -> void:
+	var o := _open_slot()
+	for s in _slots:
+		var on: bool = not o.is_empty() and s["box"] == o["box"]
+		s["box"].add_theme_stylebox_override("panel", Ink.panel_style(Color(0.94, 0.91, 0.84, 1), Ink.RED if on else Ink.INK))
+		var st: StyleBoxFlat = s["box"].get_theme_stylebox("panel")
+		st.set_border_width_all(3 if on else 1)
+
+## True when every need entry is met by a different pinned card (a list entry by any one of its cards).
+func _matches(need: Array, pins: Array) -> bool:
+	var left := pins.duplicate()
+	for n in need:
+		var opts: Array = n if n is Array else [n]
+		var hit := ""
+		for o in opts:
+			if o in left:
+				hit = o; break
+		if hit == "":
+			return false
+		left.erase(hit)
+	return true
 
 func _check_done() -> void:
 	var req_left := 0; var opt_left := 0
@@ -194,8 +229,12 @@ func _auto() -> void:
 	for s in _slots:
 		if s["data"].get("optional", false) and not s["data"].get("auto", false):
 			continue
-		for n in s["data"]["need"]:
-			if _cards.has(n):
+		for nn in s["data"]["need"]:
+			var n := ""
+			for o in (nn if nn is Array else [nn]):
+				if _cards.has(o) and n == "":
+					n = o
+			if n != "":
 				while _busy: await get_tree().process_frame
 				_on_card(n)
 				await get_tree().create_timer(0.6).timeout

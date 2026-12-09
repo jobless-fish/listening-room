@@ -35,6 +35,8 @@ func play() -> void:
 	size = BASE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_meter = Ink.label("", 14, "bold", Ink.PAPER); _meter.position = Vector2(820, 24); add_child(_meter)
+	var goal := Ink.label(str(game.call("goal_text", "p12")), 14, "ko" if _ko() else "body", Color(Ink.PAPER, 0.8))
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.position = Vector2(28, 20); goal.size = Vector2(760, 44); add_child(goal)
 	_menu = VBoxContainer.new(); _menu.position = Vector2(560, 150); _menu.custom_minimum_size = Vector2(470, 0)
 	_menu.add_theme_constant_override("separation", 6); add_child(_menu)
 	if not pz.get("hints", []).is_empty():

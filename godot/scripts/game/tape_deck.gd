@@ -3,7 +3,10 @@ extends Control
 ## An ink-drawn machine fills the upper half (two reels or a micro-cassette window, a counter, the label);
 ## the lines play through the subtitle panel with the counter jumping to each stamp. Lines with "cue_en" are
 ## sounds on the tape, shown as a bracketed description in the typewriter face, and may fire an sfx.
-## tape: {label_en, label_ko, kind: micro|cassette|machine|walkman, lines: [{t, who, en, ko, cue_en, cue_ko, sfx, db, g}]}
+## tape: {label_en, label_ko, kind: micro|cassette|machine|walkman, lines: [{t, who, en, ko, cue_en, cue_ko, sfx, db, g} | {reverse}]}
+## A {reverse: {at, start, goal, phrase_en/ko, ui:{en,ko}, hints:[say], solved:[say]}} line stops the tape and hands
+## the deck to the player: five transport buttons and the counter. Played backwards at normal speed (REWIND)
+## close to `at`, the tape gives up the words; anywhere else they come out as noise.
 
 var game: Node
 var tape: Dictionary
@@ -54,6 +57,9 @@ func play() -> void:
 	_running = true
 	var pm: ShaderMaterial = game.post.material
 	for line in tape["lines"]:
+		if line.has("reverse"):
+			await _reverse(line["reverse"])
+			continue
 		_ctr.text = str(line.get("t", _ctr.text))
 		if line.has("sfx"):
 			# a sound described on the tape was recorded with it: it goes through the tape's own bus, degraded like
@@ -76,9 +82,119 @@ func play() -> void:
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 0.5)
 	await o.finished
 
+# ------------------------------------------------------------------ the reverse section
+var _rv: Dictionary = {}
+var _rv_speed := 0
+var _rv_counter := 0.0
+var _rv_held := 0.0
+var _rv_done := false
+var _rv_btns: Array = []
+var _rv_txt: Label
+var _rv_nodes: Array = []
+var _rv_hint := 0
+
+func _reverse(rv: Dictionary) -> void:
+	_rv = rv
+	_rv_counter = float(rv.get("start", 60.0))
+	_rv_done = false
+	_running = false
+	var goal := Ink.label(str(game.call("goal_text", str(rv.get("goal", "")))), 15, "ko" if _ko() else "body", Ink.PAPER)
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.position = Vector2(28, 22); goal.size = Vector2(1000, 44)
+	add_child(goal); _rv_nodes.append(goal)
+	_rv_txt = Ink.label("", 30, "ko" if _ko() else "type", Ink.PAPER)
+	_rv_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rv_txt.position = Vector2(60, _ctr.position.y + 70); _rv_txt.size = Vector2(936, 50)
+	add_child(_rv_txt); _rv_nodes.append(_rv_txt)
+	var names: Array = rv["ui"]["ko" if _ko() else "en"]
+	var y := _rv_txt.position.y + 70
+	for i in 5:
+		var b := Button.new(); b.text = names[i]; b.toggle_mode = true
+		b.position = Vector2(170 + i * 146, y); b.custom_minimum_size = Vector2(134, 46)
+		b.add_theme_font_override("font", Ink.font("bold")); b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.08, 0.07, 0.06, 1), Color(Ink.PAPER, 0.4)))
+		b.add_theme_stylebox_override("pressed", Ink.panel_style(Color(0.8, 0.08, 0.12, 1), Ink.PAPER))
+		b.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 1), Ink.PAPER))
+		b.add_theme_color_override("font_color", Ink.PAPER); b.add_theme_color_override("font_pressed_color", Ink.PAPER)
+		b.pressed.connect(_rv_set.bind(i - 2))
+		add_child(b); _rv_btns.append(b); _rv_nodes.append(b)
+	var hb := Button.new(); hb.text = "힌트" if _ko() else "HINT"
+	hb.add_theme_font_override("font", Ink.font("bold")); hb.add_theme_font_size_override("font_size", 14)
+	hb.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.05, 0.045, 0.04, 0.95)))
+	hb.add_theme_stylebox_override("hover", Ink.panel_style(Color(0.14, 0.12, 0.1, 0.96), Ink.RED))
+	hb.add_theme_color_override("font_color", Ink.PAPER)
+	hb.position = Vector2(950, 740); hb.pressed.connect(_rv_on_hint); add_child(hb); _rv_nodes.append(hb)
+	_rv_set(0)
+	if autopilot:
+		_rv_auto()
+	while not _rv_done:
+		await get_tree().process_frame
+	_rv_set(0)
+	await get_tree().create_timer(0.4).timeout
+	for n in _rv_nodes:
+		n.queue_free()
+	_rv_nodes.clear(); _rv_btns.clear(); _rv = {}
+	await game.call("run", rv.get("solved", []))
+	_running = true
+
+func _rv_set(s: int) -> void:
+	_rv_speed = s
+	for i in _rv_btns.size():
+		_rv_btns[i].set_pressed_no_signal(i - 2 == s)
+	_running = s != 0
+	game.call("play_sfx", "deck_button", -6.0)
+
+func _rv_on_hint() -> void:
+	var h: Array = _rv.get("hints", [])
+	if h.is_empty() or game.subs.is_open():
+		return
+	await game.call("run", [h[mini(_rv_hint, h.size() - 1)]])
+	_rv_hint += 1
+
+func _rv_auto() -> void:
+	await get_tree().create_timer(1.0).timeout
+	_rv_set(-2)
+	while _rv_counter > float(_rv["at"]) + 8.0:
+		await get_tree().process_frame
+	_rv_set(-1)
+
+func _rv_tick(delta: float) -> void:
+	_rv_counter = clampf(_rv_counter + delta * [-6.0, -1.0, 0.0, 1.0, 6.0][_rv_speed + 2], 0.0, 300.0)
+	_ctr.text = "%02d:%02d" % [int(_rv_counter) / 60, int(_rv_counter) % 60]
+	var phrase: String = str(_rv["phrase_ko"] if _ko() else _rv["phrase_en"])
+	var dist := absf(_rv_counter - float(_rv["at"]))
+	var s := ""
+	if _rv_speed == 0:
+		s = "—   —   —"
+	elif _rv_speed == -1:
+		# readable only near the mark; further off, the letters drift into noise
+		var k := clampf((dist - 2.0) / 14.0, 0.0, 1.0)
+		for i in phrase.length():
+			var ch := phrase[i]
+			s += ch if (ch == " " or randf() > k) else _noise_char()
+	elif _rv_speed == 1:
+		s = phrase.reverse() if dist < 16.0 else ""
+	else:
+		for i in phrase.length():
+			s += (phrase.reverse() if _rv_speed > 0 else phrase)[i] if i % 2 == 0 else " "
+	_rv_txt.text = s
+	if _rv_speed == -1 and dist <= 2.0:
+		_rv_held += delta
+		if _rv_held > 1.4:
+			_rv_done = true
+	else:
+		_rv_held = 0.0
+
+func _noise_char() -> String:
+	if _ko():
+		return String.chr(0xAC00 + randi() % 11172)
+	return String.chr(65 + randi() % 26)
+
 func _process(delta: float) -> void:
+	if not _rv.is_empty() and not _rv_done:
+		_rv_tick(delta)
+		_spin += delta * 2.4 * float(_rv_speed)
 	_t += delta
-	if _running:
+	if _running and _rv.is_empty():
 		_spin += delta * 2.4
 	_light = maxf(0.0, _light - delta * 0.8)
 	queue_redraw()

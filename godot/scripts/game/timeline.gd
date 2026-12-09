@@ -20,6 +20,7 @@ var _busy := false
 var _hint_i := 0
 var _done := false
 var _qbox: VBoxContainer
+var _sub: Label           # the goal, or the source of the card under the mouse
 
 func _ko() -> bool: return GameState.lang == "ko"
 func _say(lines: Array) -> void: await game.call("run", lines)
@@ -37,8 +38,10 @@ func play() -> void:
 		cork.modulate = Color(1, 1, 1, 0.5); cork.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(cork)
 	_ink = Control.new(); _ink.size = BASE; _ink.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ink.draw.connect(_draw_ink); add_child(_ink)
 	var head := Ink.label(Ink.t(pz, "title"), 18, "bold", Ink.RED); head.position = Vector2(28, 18); add_child(head)
-	var sub := Ink.label("카드를 고른 뒤 테이프 위 시각을 클릭" if _ko() else "Pick a card, then click its time on the tape", 14, "body", Ink.PAPER)
-	sub.position = Vector2(28, 48); add_child(sub)
+	_sub = Ink.label("", 14, "ko" if _ko() else "body", Ink.PAPER)
+	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _sub.position = Vector2(28, 46); _sub.size = Vector2(1000, 44)
+	add_child(_sub)
+	_show_goal()
 	var i := 0
 	var order: Array = pz["cards"].duplicate(); order.shuffle()
 	for cd in order:
@@ -53,6 +56,8 @@ func play() -> void:
 		b.add_theme_color_override("font_color", Ink.INK); b.add_theme_color_override("font_hover_color", Ink.INK)
 		b.set_meta("home", b.position)
 		b.pressed.connect(_pick.bind(cd["id"]))
+		b.mouse_entered.connect(_show_src.bind(cd))
+		b.mouse_exited.connect(_show_goal)
 		add_child(b)
 		_cards[cd["id"]] = {"btn": b, "data": cd, "placed": false, "at": 0.0}
 		i += 1
@@ -76,6 +81,17 @@ func play() -> void:
 	await _say(pz.get("solved", []))
 	var o := create_tween(); o.tween_property(self, "modulate:a", 0.0, 0.5)
 	await o.finished
+
+func _show_goal() -> void:
+	_sub.text = str(game.call("goal_text", "p8"))
+	_sub.add_theme_color_override("font_color", Ink.PAPER)
+
+func _show_src(cd: Dictionary) -> void:
+	var s := Ink.t(cd, "src")
+	if s == "":
+		return
+	_sub.text = s
+	_sub.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
 
 func _all_placed() -> bool:
 	for k in _cards:

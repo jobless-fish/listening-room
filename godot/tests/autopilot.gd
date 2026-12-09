@@ -72,7 +72,7 @@ func _play() -> void:
 		await _title_check()
 		return
 	var t0 := Time.get_ticks_msec()
-	GameState.set_flag(&"_autopilot")   # lets the dream play itself
+	GameState.set_flag(&"_autopilot")
 	if "--hotbar" in OS.get_cmdline_user_args():
 		await _hotbar_check()
 		return
@@ -100,6 +100,8 @@ func _play() -> void:
 		if shot_dir != "":
 			get_viewport().get_texture().get_image().save_png(shot_dir + "/desk_en.png")
 		_note("caption (EN): " + v._caption.text)
+		_check(GameState.heard.size() >= 5, "desk: the tape's lines and what was found are in the notebook's record (%d)" % GameState.heard.size())
+		_check(GameState.material.any(func(m): return m["id"] == "d_blotter" and str(m["ko"]) != ""), "desk: Dana's papers are filed on the material page")
 		_note("desk check done, %d failed" % _fails)
 		get_tree().quit()
 		return
@@ -140,11 +142,14 @@ func _play() -> void:
 		_note("held after wrong use: " + game.held_item)
 		get_tree().quit()
 		return
-	if "--from=dream" in OS.get_cmdline_user_args():
-		GameState.set_flag(&"_autopilot")
-		await game.start_dream()
-		_note("dream done")
-		get_tree().quit()
+	if "--story" in OS.get_cmdline_user_args():
+		await _story_check()
+		return
+	if "--puzzles" in OS.get_cmdline_user_args():
+		await _puzzles_check()
+		return
+	if "--notebook" in OS.get_cmdline_user_args():
+		await _notebook_check()
 		return
 	if "--from=ch3" in OS.get_cmdline_user_args():
 		await game.start_ch3()
@@ -252,7 +257,7 @@ func _ch2(t0: int) -> void:
 	_note("rose spoke")
 	await _ch2_end()
 	await _ch3()
-	_note("dream done")
+	_note("night tape done")
 	await _ch4()
 	await _ch5()
 	_note("done in %d s" % ((Time.get_ticks_msec() - t0) / 1000))
@@ -438,6 +443,157 @@ func _ch5() -> void:
 
 ## Title screen: wait out the notice, then force two lamp events (the second brings the ghost and the sting)
 ## and shoot the glitch as it tracks the sound.
+## --notebook: the notebook's pages. Starts chapter 5 with everything found, lets its first lines play,
+## then opens each tab (people, record, material) in Korean and English, points at a card, and reopens a paper.
+func _notebook_check() -> void:
+	for f in ["prologue", "prologue_done"]:
+		GameState.set_flag(StringName(f))
+	await game.start_ch5()
+	await _idle()
+	while game.subs.is_open() or game.busy:
+		await get_tree().process_frame
+	_check(GameState.heard.size() > 0, "notebook: lines heard in chapter 5 are recorded (%d)" % GameState.heard.size())
+	_check(GameState.heard.size() > 0 and int(GameState.heard[-1]["ch"]) == 5, "notebook: they are filed under chapter 5")
+	_check(GameState.material.size() >= 10, "notebook: chapter select files the earlier papers and tapes (%d)" % GameState.material.size())
+	# lines from earlier chapters, as if they had been played, so the record has something to show
+	var before: Array = []
+	for pair in [["after_desk", 1], ["ch2_end", 2], ["ch3_end", 3], ["ch4_end", 4]]:
+		for st in game.data["sequences"].get(pair[0], []):
+			if st is Dictionary and st.has("say"):
+				before.append({"ch": pair[1], "who": str(st["say"].get("who", "")), "en": str(st["say"].get("en", "")), "ko": str(st["say"].get("ko", ""))})
+	GameState.heard = before + GameState.heard
+	game.toggle_notebook()
+	await get_tree().create_timer(0.8).timeout
+	var nb: Control = game.notebook
+	for lang in ["ko", "en"]:
+		if GameState.lang != lang:
+			GameState.toggle_lang()
+			await get_tree().create_timer(0.5).timeout
+		for k in ["people", "record", "material"]:
+			nb.show_tab(k)
+			await get_tree().create_timer(0.7).timeout
+			_check(nb.pages.visible and nb.pages.page == k, "notebook: %s tab shows (%s)" % [k, lang])
+			if k == "people":
+				_check(nb.pages._cards.has("helen") and nb.pages._cards.has("me") and nb.pages._cards.has("voss"), "notebook: family, the case's people and the others on the tree (%s)" % lang)
+				_check(not nb.pages._cards.has("walter"), "notebook: Walter Kemp stays off until his obituary is found (%s)" % lang)
+				var c: Control = nb.pages._cards["helen"]
+				nb.pages._show_notes(c, game.data["people"][1])
+				await get_tree().create_timer(0.4).timeout
+				_check(nb.pages._tip != null, "notebook: pointing at Helen shows what is known (%s)" % lang)
+			if shot_dir != "":
+				get_viewport().get_texture().get_image().save_png("%s/nb_%s_%s.png" % [shot_dir, k, lang])
+			if k == "people":
+				nb.pages._hide_notes()
+	# a paper opens from the material page and the notebook comes back after
+	nb.show_tab("material")
+	await get_tree().create_timer(0.5).timeout
+	var m: Dictionary = GameState.material.filter(func(x): return x["id"] == "d_blotter")[0]
+	_check(str(m["ko"]).begins_with("보안관 일지"), "notebook: a desk paper is filed under its title (" + str(m["ko"]) + ")")
+	game.review_material(m)
+	await get_tree().create_timer(1.2).timeout
+	_check(not nb.visible and game.busy, "notebook: the paper opens over it")
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/nb_reopen.png")
+	while game.busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.4).timeout
+	_check(nb.visible and nb.pages.page == "material", "notebook: back on the material page after the paper closes")
+	nb.show_tab("board")
+	await get_tree().create_timer(0.4).timeout
+	_check(not nb.pages.visible, "notebook: the board tab hides the pages")
+	_note("notebook check done, %d failed" % _fails)
+	get_tree().quit()
+
+## --puzzles: the screens of P8, P10, P11 and P13 with their goals, P8's sources on hover, and P11 taking
+## either card with Jace's words on it. Every overlay solves itself (autopilot) after its screenshot.
+func _puzzles_check() -> void:
+	await game.start_ch5()
+	await _idle()
+	for e in game.data["evidence"]:
+		GameState.add_evidence(StringName(e))
+	GameState.evidence.erase(&"ev_r2_nine")   # P11 has to work with the other card that carries Jace's words
+	for spec in [["p8", game.TIMELINE, game.data["timelines"]["p8"]], ["p10", game.LINK, game.data["links"]["p10"]],
+			["p11", game.LINK, game.data["links"]["p11"]], ["p13", game.BROADCAST, game.data["broadcast"]]]:
+		game.busy = true
+		var done := [false]
+		var run_it := func():
+			await game.open_overlay(spec[1], "pz", spec[2])
+			done[0] = true
+		run_it.call()
+		await get_tree().create_timer(1.0).timeout
+		var ov: Control = game.over.get_child(game.over.get_child_count() - 1)
+		while game.subs.is_open():
+			await get_tree().process_frame
+		await get_tree().create_timer(0.3).timeout
+		_check(str(game.goal_text(spec[0])) != "", "puzzles: %s has a goal line" % spec[0])
+		if spec[0] == "p8":
+			var cd: Dictionary = ov._cards["arrive"]["data"]
+			ov._show_src(cd)
+			_check(ov._sub.text.contains("12"), "puzzles: P8's arrival card says where its time comes from")
+		if spec[0] == "p11":
+			var road: Dictionary = ov._slots[1]["data"]
+			_check(ov._matches(road["need"], ["ev_county_road", "ev_r2_content"]), "puzzles: P11 takes ev_r2_content for Jace's words")
+			_check(not ov._matches(road["need"], ["ev_r2_content", "ev_lily_sketch"]), "puzzles: P11 still wants the county report's road")
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png("%s/pz_%s.png" % [shot_dir, spec[0]])
+		while not done[0]:
+			await get_tree().process_frame
+		game.busy = false
+		_note("%s solved" % spec[0])
+	_note("puzzles check done, %d failed" % _fails)
+	get_tree().quit()
+
+## --story: the prologue (1991 by sound, the paper, Beth's call, the station file) into chapter 1; then the end of
+## chapter 3 into the night tape, its reverse section and chapter 4.
+func _story_check() -> void:
+	var t0 := Time.get_ticks_msec()
+	var shot_doc := [false]
+	game.call("start")
+	# the opening's own narration has to have played: the room is "ext" for a frame before its first line
+	var ch1_lines := func() -> int: return GameState.heard.filter(func(h): return int(h["ch"]) == 1).size()
+	while (game.current_room != "ext" or game.subs.is_open() or game.black.visible or ch1_lines.call() < 3) and Time.get_ticks_msec() - t0 < 300000:
+		await get_tree().process_frame
+		if not shot_doc[0] and GameState.has_flag(&"prologue") and game.subs.is_open() and (game.subs._who.text.begins_with("베스") or game.subs._who.text.begins_with("BETH")):
+			shot_doc[0] = true
+			await get_tree().create_timer(1.2).timeout  # let the subtitle fade in
+			if shot_dir != "":
+				get_viewport().get_texture().get_image().save_png(shot_dir + "/prologue_beth.png")
+	_check(GameState.has_flag(&"prologue_done"), "story: the prologue ran into chapter 1 (%d s)" % ((Time.get_ticks_msec() - t0) / 1000))
+	_check(GameState.heard.any(func(h): return int(h["ch"]) == 0 and h["who"] == "beth"), "story: Beth's call is filed under the prologue")
+	_check(ch1_lines.call() >= 3 and not GameState.heard.any(func(h): return int(h["ch"]) == 0 and str(h["en"]).begins_with("Field notes")), "story: the opening is filed under chapter 1")
+	_check(not GameState.material.any(func(m): return m["id"] == "prologue_story"), "story: the prologue's newspaper isn't filed twice")
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/opening.png")
+	# chapter 3's end: the typewriter, then last night's tape
+	await game.start_ch3()
+	await _idle()
+	GameState.set_flag(&"lawyer_read")
+	var done := [false]
+	var go := func():
+		await game.run([{"seq": "ch3_end"}])
+		done[0] = true
+	go.call()
+	var deck: Control = null
+	while deck == null and not done[0]:
+		await get_tree().process_frame
+		for c in game.over.get_children():
+			if c.get_script() == game.TAPE_DECK and not (c.get("_rv") as Dictionary).is_empty():
+				deck = c
+	_check(deck != null, "story: the night tape stops for its reverse section")
+	if deck:
+		await get_tree().create_timer(2.2).timeout
+		if shot_dir != "":
+			get_viewport().get_texture().get_image().save_png(shot_dir + "/night_reverse.png")
+	while not done[0]:
+		await get_tree().process_frame
+	_check(GameState.has_flag(&"ch4_started") and game.current_room == "landing", "story: the night tape leads into chapter 4 on the landing")
+	_check(GameState.heard.any(func(h): return h["who"] == "rose_ghost" and str(h["en"]).contains("boathouse")), "story: Rose's reversed words are in the record")
+	_check(GameState.material.any(func(m): return m["id"] == "night1"), "story: the night tape can be heard again from the notebook")
+	if shot_dir != "":
+		get_viewport().get_texture().get_image().save_png(shot_dir + "/ch4_start.png")
+	_note("story check done, %d failed" % _fails)
+	get_tree().quit()
+
 func _title_check() -> void:
 	GameState.set_meta("warned", true)
 	game.show_title()

@@ -60,6 +60,8 @@ func play() -> void:
 		b.pressed.connect(_toggle.bind(s["id"]))
 		add_child(b); _cards[s["id"]] = b; i += 1
 	_sum = Ink.label("", 20, "bold", Ink.PAPER); _sum.position = Vector2(600, 660); add_child(_sum)
+	var goal := Ink.label(str(game.call("goal_text", "p13")), 14, "ko" if _ko() else "body", Color(Ink.PAPER, 0.75))
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.position = Vector2(600, 570); goal.size = Vector2(430, 80); add_child(goal)
 	_air = Button.new(); _air.text = "●  방송한다" if _ko() else "●  AIR IT"
 	_air.add_theme_font_override("font", Ink.font("bold")); _air.add_theme_font_size_override("font_size", 20)
 	_air.add_theme_stylebox_override("normal", Ink.panel_style(Color(0.55, 0.05, 0.08, 1), Ink.PAPER))

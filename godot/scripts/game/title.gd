@@ -165,10 +165,10 @@ func _items(page: String) -> Array:
 	var ko := _ko()
 	var fs := get_window().mode == Window.MODE_FULLSCREEN
 	if page == "chapters":
-		return [["ch1", "1장  ·  테이프 제로" if ko else "1  ·  TAPE ZERO"],
+		return [["new", "프롤로그  ·  1991 / 1999" if ko else "PROLOGUE  ·  1991 / 1999"],
+				["ch1", "1장  ·  테이프 제로" if ko else "1  ·  TAPE ZERO"],
 				["ch2", "2장  ·  로즈" if ko else "2  ·  ROSE"],
 				["ch3", "3장  ·  누명" if ko else "3  ·  THE FRAME"],
-				["dream", "꿈  ·  물 아래의 테이프" if ko else "DREAM  ·  THE TAPE UNDER THE WATER"],
 				["ch4", "4장  ·  릴리와 물" if ko else "4  ·  LILY AND THE WATER"],
 				["ch5", "5장  ·  청문" if ko else "5  ·  THE HEARING"],
 				["back", "←  뒤로" if ko else "←  BACK"]]
@@ -226,9 +226,9 @@ func _on_item(k: String) -> void:
 			_show_page(_page)
 		"quit":
 			get_tree().quit()
-		"new", "ch1":
+		"new":
 			_leave("new")
-		"ch2", "ch3", "dream", "ch4", "ch5":
+		"ch1", "ch2", "ch3", "ch4", "ch5":
 			_leave(k)
 
 func _leave(what: String) -> void:

@@ -1,5 +1,5 @@
 {
- "start": "opening",
+ "start": "prologue",
  "rooms": {
   "ext": {
    "art": "s01_exterior_dusk",
@@ -375,10 +375,20 @@
       },
       {
        "say": {
-        "who": "narr",
-        "en": "The same boy at the edge of every picture. Nobody told me this family had a son. In my experience, the one a family leaves out of the story is usually the one it's about.",
-        "ko": "사진마다 가장자리에 같은 소년이 서 있다. 이 집에 아들이 있었다는 얘기는 아무도 하지 않았다. 내 경험상, 집안 얘기에서 다들 빼놓는 사람이 대개 사건의 중심에 있다."
+        "who": "look",
+        "en": "On the back, in pencil, in a careful man's hand: 'First summer at the lake, '83. Rose 13, Lily 10, Jace 11.'",
+        "ko": "뒷면에 연필로, 꼼꼼한 남자 글씨: '호숫가의 첫 여름, 83년. 로즈 13살, 릴리 10살, 제이스 11살.'"
        }
+      },
+      {
+       "say": {
+        "who": "narr",
+        "en": "Jace. The same boy at the edge of every picture: Helen's son from before, it has to be. Nobody told me this family had a son. In my experience, the one a family leaves out of the story is usually the one it's about.",
+        "ko": "제이스. 사진마다 가장자리에 같은 소년이 서 있다. 헬렌이 데려온 아들일 거다. 이 집에 아들이 있었다는 얘기는 아무도 하지 않았다. 내 경험상, 집안 얘기에서 다들 빼놓는 사람이 대개 사건의 중심에 있다."
+       }
+      },
+      {
+       "flag": "photo_named"
       }
      ]
     },
@@ -454,16 +464,7 @@
        "if": "study_ajar&!ch3_started",
        "then": [
         {
-         "sfx": "door_open_slow"
-        },
-        {
-         "cold": 0.0
-        },
-        {
          "seq": "ch2_close"
-        },
-        {
-         "seq": "ch3_start"
         }
        ]
       },
@@ -2806,8 +2807,8 @@
    {
     "say": {
      "who": "narr",
-     "en": "Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, wrote that she'd left a key under the mat. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.",
-     "ko": "취재 노트. 1999년 11월 12일 금요일. 레이크 로드의 말로 가(家). 리처드 말로의 조카 베스가 매트 밑에 열쇠를 두었다고 편지를 보냈다. 집은 1991년 가을부터 닫혀 있었다고 했다. 이렇게 좆[censor]같[/censor]이 추울 거란 말은 없었다. 열쇠를 남겨 두는 사람들은 늘 그 말을 빼먹는다."
+     "en": "Field notes. Friday, November twelfth, nineteen ninety-nine, ten p.m. The Marlow house, Lake Road. Closed since the fall of ninety-one, Beth said. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.",
+     "ko": "취재 노트. 1999년 11월 12일 금요일, 밤 10시. 레이크 로드의 말로 가(家). 베스 말로는 1991년 가을부터 닫혀 있던 집이다. 이렇게 좆[censor]같[/censor]이 추울 거란 말은 없었다. 열쇠를 남겨 두는 사람들은 늘 그 말을 빼먹는다."
     }
    },
    {
@@ -2820,8 +2821,8 @@
    {
     "say": {
      "who": "narr",
-     "en": "I'm the third person to take on this story. Pete Lund wrote it up. Dana Ortiz started digging and got a lawyer's letter for her trouble. My method is the same as always: check what's written down, then find what isn't.",
-     "ko": "이 사건을 다루는 건 내가 세 번째다. 피트 룬드는 기사를 썼고, 다나 오르티스는 파고들다가 변호사 편지를 받고 손을 뗐다. 내 방식은 늘 같다. 기록에 적힌 것을 확인하고, 적히지 않은 것을 찾는다."
+     "en": "On Monday morning the crew comes. Before then: find Dana's box and listen to her tapes. My method is the same as always: check what's written down, then find what isn't.",
+     "ko": "월요일 아침이면 업체가 온다. 그 전에 다나의 상자를 찾고, 그녀의 테이프를 듣는다. 내 방식은 늘 같다. 기록에 적힌 것을 확인하고, 적히지 않은 것을 찾는다."
     }
    },
    {
@@ -2877,8 +2878,8 @@
    {
     "say": {
      "who": "narr",
-     "en": "Upstairs.",
-     "ko": "위층."
+     "en": "Upstairs. In a house where nobody lives.",
+     "ko": "위층이다. 아무도 살지 않는 집인데."
     }
    },
    {
@@ -3009,10 +3010,40 @@
   ],
   "ch2_close": [
    {
-    "black": true
+    "say": {
+     "who": "narr",
+     "en": "The study door is open an inch, and it's past one in the morning. The motel is forty minutes away on roads that are icing over, and on Monday this house belongs to somebody else.",
+     "ko": "서재 문이 한 뼘 열려 있다. 시계는 새벽 1시를 넘겼다. 모텔까지는 얼어붙는 길로 40분이고, 월요일이면 이 집은 남의 것이 된다."
+    }
    },
    {
-    "wait": 0.8
+    "choice": {
+     "auto": 0,
+     "options": [
+      {
+       "en": "Stay the night. Leave a recorder running in the living room, the way Dana did, and sleep on the sofa.",
+       "ko": "여기서 밤을 보낸다. 다나가 그랬듯 거실에 녹음기를 켜 두고, 소파에서 잔다.",
+       "do": [
+        {
+         "seq": "night_1"
+        }
+       ]
+      },
+      {
+       "en": "Not yet.",
+       "ko": "아직은 아니다.",
+       "do": [
+        {
+         "say": {
+          "who": "narr",
+          "en": "Not yet. The house isn't done with me, and I'm not done with it.",
+          "ko": "아직은 아니다. 이 집도 나도, 아직 볼일이 남았다."
+         }
+        }
+       ]
+      }
+     ]
+    }
    }
   ],
   "ch3_start": [
@@ -3033,6 +3064,13 @@
    },
    {
     "go": "study"
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "I woke on the sofa at seven, stiff and cold. The recorder ran to the end of the tape: ninety minutes of an empty house. I'll listen to it later. The study first, while it's light.",
+     "ko": "7시에 소파에서 깼다. 몸이 굳고 춥다. 녹음기는 테이프 끝까지 돌았다. 빈 집의 90분. 듣는 건 나중에 하고, 날이 밝았으니 서재부터 본다."
+    }
    }
   ],
   "ch3_check": [
@@ -3171,21 +3209,20 @@
     "cold": 0.0
    },
    {
+    "say": {
+     "who": "narr",
+     "en": "And I need to hear last night's tape. If something in this house types, maybe it talks too.",
+     "ko": "그리고 어젯밤 테이프를 들어야겠다. 이 집의 무언가가 타자를 친다면, 말도 할지 모른다."
+    }
+   },
+   {
     "flag": "ch3_done"
    },
    {
-    "seq": "dream_1"
-   }
-  ],
-  "dream_1": [
-   {
-    "black": true
+    "go": "living"
    },
    {
-    "dream": "d1"
-   },
-   {
-    "black": true
+    "tape": "night1"
    },
    {
     "seq": "ch4_start"
@@ -3213,15 +3250,15 @@
    {
     "say": {
      "who": "narr",
-     "en": "Saturday afternoon. Gray light, the kind that doesn't come from anywhere. I slept two hours at Richard's desk with my coat on.",
-     "ko": "토요일 오후. 어디서 오는지 모를 잿빛. 리처드의 책상에 엎드려 코트를 입은 채 2시간 잤다."
+     "en": "Saturday afternoon. Two things on the tape I made last night. Rose, backwards, at forty-nine seconds: look in the boathouse. And at three in the morning, three knocks on the door at the end of the landing.",
+     "ko": "토요일 오후. 어젯밤 녹음한 테이프에 두 가지가 남아 있었다. 49초에 거꾸로 숨은 로즈의 목소리: 보트하우스 안을 봐. 그리고 새벽 3시, 층계참 끝 방문을 두드리는 소리 세 번."
     }
    },
    {
     "say": {
      "who": "narr",
-     "en": "While I slept, I dreamed I knocked on Lily's door at the bottom of a lake. Now there's a real one to knock on.",
-     "ko": "잠든 사이, 꿈에서 호수 밑에 있는 릴리의 방문을 두드렸다. 이번엔 진짜 릴리의 방문이다."
+     "en": "The door that says LILY: KNOCK. The boathouse can wait for better light. I'll knock back.",
+     "ko": "'릴리: 노크할 것'이라고 적힌 그 문이다. 보트하우스는 해가 좀 더 나면 가 보자. 먼저 그 노크에 답한다."
     }
    },
    {
@@ -3404,8 +3441,8 @@
    {
     "say": {
      "who": "narr",
-     "en": "I close my eyes for a minute.",
-     "ko": "잠깐 눈을 감는다."
+     "en": "Second night. A fresh tape, record button down, the way Dana did it. Then the sofa and the coat. I don't remember falling asleep.",
+     "ko": "둘째 날 밤. 새 테이프를 넣고 녹음 버튼을 누른다. 다나가 그랬듯이. 그리고 소파, 그리고 코트. 언제 잠들었는지 기억이 없다."
     }
    },
    {
@@ -4298,8 +4335,15 @@
    {
     "say": {
      "who": "narr",
-     "en": "Sunday morning. Gray light. The brass key from Jace's jacket is in my pocket, and the study has one lock I haven't opened.",
-     "ko": "일요일 아침. 잿빛 햇살. 제이스의 재킷에서 나온 황동 열쇠가 주머니에 있고, 서재에는 아직 열지 않은 자물쇠가 하나 있다."
+     "en": "Sunday morning. The second tape ran to the end: ninety minutes of the lake and the furnace, and nothing else. Whatever I saw last night, it isn't on the tape.",
+     "ko": "일요일 아침. 두 번째 테이프는 끝까지 돌았다. 호수 소리와 보일러 소리 90분, 그 밖엔 아무것도 없다. 어젯밤 내가 본 게 무엇이었든, 테이프엔 남지 않았다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Gray light. The brass key from Jace's jacket is in my pocket, and the study has one lock I haven't opened.",
+     "ko": "잿빛 햇살. 제이스의 재킷에서 나온 황동 열쇠가 주머니에 있고, 서재에는 아직 열지 않은 자물쇠가 하나 있다."
     }
    },
    {
@@ -4327,6 +4371,253 @@
    },
    {
     "go": "landing"
+   }
+  ],
+  "prologue": [
+   {
+    "flag": "prologue"
+   },
+   {
+    "black": true
+   },
+   {
+    "amb": "wind"
+   },
+   {
+    "stamp": {
+     "en": "Saturday, October 26, 1991 · night · Lake Road",
+     "ko": "1991년 10월 26일 토요일 · 밤 · 레이크 로드"
+    }
+   },
+   {
+    "sfx": "wind",
+    "db": -8.0
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "(Wind off the lake. Water knocking at the dock posts.)",
+     "ko": "(호수에서 부는 바람. 선착장 기둥을 치는 물.)"
+    }
+   },
+   {
+    "sfx": "car_door",
+    "db": -14.0
+   },
+   {
+    "wait": 0.6
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "(A car door, far off. Two voices by the water, too far away to make out. One of them is a girl's.)",
+     "ko": "(멀리서 차 문 닫히는 소리. 물가에서 두 사람의 목소리. 너무 멀어 알아들을 수 없다. 하나는 여자아이 목소리다.)"
+    }
+   },
+   {
+    "sfx": "click_water",
+    "db": -6.0
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "(Then the water. Then nothing, for a long time.)",
+     "ko": "(그리고 물소리. 그 뒤로 오랫동안, 아무 소리도 없다.)"
+    }
+   },
+   {
+    "sfx": "gravel",
+    "db": -12.0
+   },
+   {
+    "wait": 0.8
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "(An engine, going away fast.)",
+     "ko": "(엔진 소리가 빠르게 멀어진다.)"
+    }
+   },
+   {
+    "wait": 1.4
+   },
+   {
+    "sfx": "dial",
+    "db": -8.0
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "(Much later, in a kitchen, someone dials a telephone.)",
+     "ko": "(한참 뒤, 어느 부엌에서 누군가 전화 다이얼을 돌린다.)"
+    }
+   },
+   {
+    "wait": 0.6
+   },
+   {
+    "paper": "prologue_story"
+   },
+   {
+    "say": {
+     "who": "look",
+     "en": "The County Courier, Thursday, October 31, 1991. A FAMILY'S GRIEF. Two sisters, the lake, a clinic paper. After that, nobody asked.",
+     "ko": "카운티 쿠리어, 1991년 10월 31일 목요일. 「한 가족의 슬픔」. 두 자매, 호수, 클리닉 서류 한 장. 그 뒤로는 아무도 묻지 않았다."
+    }
+   },
+   {
+    "black": true
+   },
+   {
+    "amb": "fluorescent"
+   },
+   {
+    "stamp": {
+     "en": "Wednesday, November 10, 1999 · afternoon · the radio station",
+     "ko": "1999년 11월 10일 수요일 · 오후 · 라디오 방송국"
+    }
+   },
+   {
+    "sfx": "phone_ring",
+    "db": -8.0
+   },
+   {
+    "wait": 0.5
+   },
+   {
+    "sfx": "phone_lift"
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Production.",
+     "ko": "제작부입니다."
+    }
+   },
+   {
+    "say": {
+     "who": "beth",
+     "en": "Hi. This is Beth, Richard Marlow's niece. The Marlow house, out on Lake Road? They said you're the one who does the documentaries now.",
+     "ko": "안녕하세요. 리처드 말로의 조카 베스예요. 레이크 로드의 말로 가요. 요즘 다큐멘터리는 그쪽이 만든다고 들어서요."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "That's me. What can I do for you?",
+     "ko": "맞습니다. 무슨 일이시죠?"
+    }
+   },
+   {
+    "say": {
+     "who": "beth",
+     "en": "The house is sold. The buyers take it on Monday, and they want it empty. A crew comes Monday morning, and whatever's left inside goes to the dump.",
+     "ko": "그 집이 팔렸어요. 월요일에 넘어가는데, 매수인이 빈 집으로 달래요. 월요일 아침에 업체가 와서 안에 남은 건 전부 쓰레기장으로 가요."
+    }
+   },
+   {
+    "say": {
+     "who": "beth",
+     "en": "There's a box in the living room. Tapes and papers. A woman who worked for your station left it there in ninety-six. Dana Ortiz. She never came back for it.",
+     "ko": "거실에 상자가 하나 있어요. 테이프랑 서류요. 96년에 그쪽 방송국 일을 하던 다나 오르티스라는 분이 두고 갔는데, 끝내 가지러 오지 않았어요."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Why call now?",
+     "ko": "왜 지금 연락을 주셨어요?"
+    }
+   },
+   {
+    "say": {
+     "who": "beth",
+     "en": "Because on Monday it's gone. My uncle's in a home; he doesn't know what day it is. There's only me, and I won't go in that house. I'll leave the key under the mat. You've got the weekend.",
+     "ko": "월요일이면 없어지니까요. 삼촌은 요양원에 계시고, 오늘이 무슨 요일인지도 모르세요. 정리할 사람은 저밖에 없는데, 전 그 집엔 안 들어가요. 열쇠는 매트 밑에 둘게요. 주말 동안은 마음대로 쓰세요."
+    }
+   },
+   {
+    "sfx": "hangup"
+   },
+   {
+    "wait": 0.6
+   },
+   {
+    "doc": {
+     "title_en": "Station files · freelance commission, 1996",
+     "title_ko": "방송국 서류철 · 외부 제작 의뢰, 1996",
+     "en": "PROJECT: The Marlow Sisters (working title)\nPRODUCER: Dana Ortiz (freelance)\nSTATUS: SHELVED, Oct. 25, 1996\nREASON: Letter from Whitcomb & Pryor, attorneys. Legal says do not air.\n\nPencilled in the margin, in Dana's hand: They didn't say what was wrong with it. Only that I'd be sorry.",
+     "ko": "기획: 말로 자매 (가제)\n제작: 다나 오르티스 (외부 프로듀서)\n상태: 보류, 1996년 10월 25일\n사유: 휘트컴 앤드 프라이어 법률 사무소 서한. 법무팀 의견: 방송 불가.\n\n여백에 연필로, 다나의 글씨: 뭐가 틀렸는지는 말하지 않았다. 후회하게 될 거라고만 했다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Two sisters drowned in 1991. The paper called it grief and shame, and everybody agreed. Five years later Dana started asking again, and a law firm wrote to make her stop.",
+     "ko": "1991년에 자매가 호수에서 죽었다. 신문은 슬픔과 수치심이라 했고, 다들 그 말에 동의했다. 5년 뒤 다나가 다시 묻기 시작하자, 법률 사무소가 편지를 보내 그녀를 멈춰 세웠다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Nobody pays lawyers to protect a suicide. Somebody wanted it to stay one.",
+     "ko": "자살을 지키려고 변호사를 사는 사람은 없다. 누군가는 그게 계속 자살로 남기를 바랐다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Pete Lund wrote it up first. Dana was the second. I'll be the third. My job is putting voices on the air that nobody else recorded. If there's one left in that house, on Monday it goes to the dump.",
+     "ko": "처음 쓴 건 피트 룬드였고, 다나가 두 번째였다. 나는 세 번째다. 아무도 녹음하지 않은 목소리를 방송에 내보내는 게 내 일이다. 그 집에 그런 목소리가 하나라도 남아 있다면, 월요일엔 쓰레기장으로 간다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "I leave Friday night.",
+     "ko": "금요일 밤에 출발한다."
+    }
+   },
+   {
+    "flag": "prologue_done"
+   },
+   {
+    "seq": "opening"
+   }
+  ],
+  "night_1": [
+   {
+    "sfx": "deck_button"
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "Dana's box has blank tapes. Ninety minutes on the coffee table, record button down. Whatever this house says tonight, I'll have it.",
+     "ko": "다나의 상자엔 빈 테이프가 있다. 90분짜리를 커피 테이블에 올리고 녹음 버튼을 누른다. 오늘 밤 이 집이 무슨 소리를 내든, 테이프에 남을 것이다."
+    }
+   },
+   {
+    "say": {
+     "who": "narr",
+     "en": "I lie down on the sofa with my coat on.",
+     "ko": "코트를 입은 채 소파에 눕는다."
+    }
+   },
+   {
+    "black": true
+   },
+   {
+    "cold": 0.0
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "seq": "ch3_start"
    }
   ]
  },
@@ -4806,6 +5097,140 @@
      "g": 0.35,
      "flash": "",
      "counter": 300
+    }
+   ]
+  },
+  "night1": {
+   "art": "cassette_black",
+   "kind": "cassette",
+   "label_en": "NIGHT 1 · FRI 11/12 · LIVING ROOM",
+   "label_ko": "첫날 밤 · 11월 12일 금 · 거실",
+   "lines": [
+    {
+     "t": "00:00",
+     "who": "narr",
+     "en": "Friday night, one-fifteen. The Marlow house, the living room. Nobody here but me, and I'm going to sleep.",
+     "ko": "금요일 밤, 1시 15분. 말로 가의 거실. 나 말고는 아무도 없고, 나는 이제 잔다."
+    },
+    {
+     "t": "00:12",
+     "cue_en": "the furnace ticks; the house settles",
+     "cue_ko": "보일러가 똑딱거린다. 집이 내려앉는 소리",
+     "sfx": "creak",
+     "db": -14.0
+    },
+    {
+     "t": "00:30",
+     "cue_en": "my breathing, slow. Asleep.",
+     "cue_ko": "내 숨소리, 느리다. 잠들었다."
+    },
+    {
+     "t": "00:49",
+     "cue_en": "a click. Then water, as if poured on a floor.",
+     "cue_ko": "딸깍. 그리고 바닥에 쏟아지는 듯한 물소리.",
+     "sfx": "click_water",
+     "db": -6.0,
+     "g": 0.4
+    },
+    {
+     "t": "00:52",
+     "who": "narr",
+     "en": "Forty-nine seconds. Dana's tape had a click and water at forty-nine seconds too. The same second, seven years apart.",
+     "ko": "49초. 다나의 테이프에도 49초에 딸깍 소리와 물소리가 있었다. 7년을 사이에 두고, 같은 초에."
+    },
+    {
+     "t": "00:58",
+     "who": "narr",
+     "en": "On Dana's tape I only heard it forward. This time I'll run it back.",
+     "ko": "다나의 테이프는 앞으로만 들었다. 이번엔 거꾸로 돌려 보자."
+    },
+    {
+     "reverse": {
+      "at": 49.0,
+      "start": 58.0,
+      "goal": "night",
+      "phrase_en": "LOOK IN THE BOATHOUSE",
+      "phrase_ko": "보트하우스 안을 봐",
+      "ui": {
+       "en": [
+        "REWIND ×2",
+        "REWIND",
+        "STOP",
+        "PLAY",
+        "FAST ×2"
+       ],
+       "ko": [
+        "되감기 ×2",
+        "되감기",
+        "정지",
+        "재생",
+        "빨리 ×2"
+       ]
+      },
+      "hints": [
+       {
+        "say": {
+         "who": "narr",
+         "en": "Rewind to forty-nine seconds, where the click and the water are. Then play that part backwards at normal speed. Not fast. Exactly.",
+         "ko": "딸깍 소리와 물소리가 있는 49초까지 되감는다. 그리고 그 부분을 거꾸로, 원래 속도 그대로 재생한다. 빨리 말고, 딱 원래 속도로."
+        }
+       },
+       {
+        "say": {
+         "who": "narr",
+         "en": "Fast rewind only scrambles it. The words come clear at plain REWIND, and only close to 00:49.",
+         "ko": "빨리 되감으면 글자가 뭉개질 뿐이다. 그냥 '되감기'에서만, 그것도 49초 가까이에서만 글자가 또렷해진다."
+        }
+       },
+       {
+        "say": {
+         "who": "narr",
+         "en": "REWIND ×2 until the counter reads about 00:57. Then plain REWIND, and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.",
+         "ko": "카운터가 57초쯤 될 때까지 '되감기 ×2'. 그다음 그냥 '되감기'로 바꿔서 49초를 거꾸로 지나가게 둔다. 지나쳤으면 '재생'으로 몇 초 앞으로 갔다가 다시 해 본다."
+        }
+       }
+      ],
+      "solved": [
+       {
+        "say": {
+         "who": "rose_ghost",
+         "en": "Look in the boathouse.",
+         "ko": "보트하우스 안을 봐."
+        }
+       },
+       {
+        "say": {
+         "who": "narr",
+         "en": "Rose's voice. Backwards, at the exact second of the click and the water. On my tape, not Dana's. In the boathouse.",
+         "ko": "로즈의 목소리다. 딸깍 소리와 물소리가 난 바로 그 49초에, 거꾸로 숨어 있었다. 다나의 테이프가 아니라 내 테이프에. 보트하우스 안을 보라고."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "t": "01:10",
+     "cue_en": "the lake, for a long time. Nothing else.",
+     "cue_ko": "호수 소리, 오랫동안. 그 밖엔 아무것도 없다."
+    },
+    {
+     "t": "88:40",
+     "cue_en": "three knocks, upstairs",
+     "cue_ko": "노크 세 번, 위층",
+     "sfx": "knock",
+     "db": -10.0,
+     "g": 0.3
+    },
+    {
+     "t": "88:52",
+     "who": "narr",
+     "en": "Eighty-eight minutes in: about three in the morning. Three knocks, upstairs, on the door at the end of the landing. That's Lily's door.",
+     "ko": "88분 지점. 새벽 3시쯤이다. 위층 층계참 끝 방문에서 노크 세 번. 릴리의 방문이다."
+    },
+    {
+     "t": "90:00",
+     "cue_en": "the tape runs out",
+     "cue_ko": "테이프가 끝난다"
     }
    ]
   }
@@ -5299,8 +5724,8 @@
    "데일 자동차 정비소, 91년 10월 21일: H. 헤일, 흰색 89년식 에스코트, 우측 헤드라이트 어셈블리, 앞 펜더."
   ],
   "ev_receipt_cash": [
-   "The same receipt: $412.00, PAID IN FULL: CASH.",
-   "같은 영수증: $412.00, 전액 지불 완료: 현금."
+   "Dale's receipt, Oct 21: $412.00, paid in full in CASH.",
+   "데일 정비소 영수증, 10월 21일: $412.00, 전액 현금 지불."
   ],
   "ev_obit": [
    "County Courier, Oct 22 '91: Walter Kemp, 54, killed on his bicycle on County Road 9. Survived by a daughter, June.",
@@ -5418,7 +5843,7 @@
    "ui": {
     "en": {
      "claims": "CLAIMS TO CHECK",
-     "pick_claim": "Pick a claim.",
+     "pick_claim": "Check Rose's claims against the bill. Pick a claim.",
      "pick_row": "Pick the line on the bill that bears on it.",
      "check": "CHECK",
      "close": "PUT IT BACK",
@@ -5427,7 +5852,7 @@
     },
     "ko": {
      "claims": "확인할 주장",
-     "pick_claim": "주장을 하나 고르세요.",
+     "pick_claim": "로즈의 주장이 사실인지 청구서로 확인한다. 주장을 하나 고르세요.",
      "pick_row": "그 주장과 관련된 청구서의 줄을 고르세요.",
      "check": "대조하기",
      "close": "서랍에 넣기",
@@ -5846,7 +6271,7 @@
    ],
    "ui": {
     "en": {
-     "title": "P6 · THE PAPER",
+     "title": "P6 · THE PAPER · GOAL: show the clinic record is forged",
      "sub": "Pick two things that can't both be true and LINK them. Pick one odd thing and INSPECT it.",
      "slot_a": "first: pick a line",
      "slot_b": "second: pick another",
@@ -5862,7 +6287,7 @@
      "done": "Enough. It's a forgery."
     },
     "ko": {
-     "title": "P6 · 그 서류",
+     "title": "P6 · 그 서류 · 목표: 이 클리닉 기록이 위조라는 걸 보인다",
      "sub": "둘 다 참일 수 없는 두 줄을 골라 연결하고, 수상한 곳 하나를 골라 조사한다.",
      "slot_a": "첫째: 한 줄을 고른다",
      "slot_b": "둘째: 다른 줄을 고른다",
@@ -5943,7 +6368,7 @@
    "need": 3,
    "ui": {
     "en": {
-     "title": "P7 · THE MACHINE",
+     "title": "P7 · THE MACHINE · GOAL: was the record typed on this Royal?",
      "pick": "Type a test line on the Royal:",
      "sub": "Click a letter on your test sheet, then the same letter on the record. Find what's wrong with this machine, three times.",
      "test": "TEST SHEET (just now)",
@@ -5957,7 +6382,7 @@
      "again": "Already in the notebook."
     },
     "ko": {
-     "title": "P7 · 그 기계",
+     "title": "P7 · 그 기계 · 목표: 기록이 이 로열로 쳐졌는지 확인한다",
      "pick": "로열로 시험 문장을 친다:",
      "sub": "시험 종이에서 글자 하나를 누르고, 기록에서 같은 글자를 누른다. 이 기계의 이상한 점 세 가지를 찾아라.",
      "test": "시험 종이 (방금)",
@@ -6050,6 +6475,28 @@
    "title_en": "Incident report, Dana's box",
    "title_ko": "사건 보고서, 다나의 상자",
    "ko": "카운티 보안관서 사건 보고서 #91-1042\n\n자전거 치사 충돌 사고.\n레이크 로드 인근 카운티 로드 9번.\n1991년 10월 18일 금요일 약 23:15.\n\n피해자: 월터 켐프, 54세.\n수거된 증거: 우측 헤드라이트 렌즈 파편, 흰색 페인트 전이 흔적, 타이어 자국.\n\n차량 신원 미확인.\n상태: 미해결."
+  },
+  "d_series_1976": {
+   "title_en": "1976 series · Dana's box",
+   "title_ko": "1976년 연재 · 다나의 상자",
+   "ko": "카운티 쿠리어 (COUNTY COURIER), 1976년 3월 4일\n과부 헤일 (THE WIDOW HALE), 2부: 피트 룬드 기자\n\n이웃들은 과부 헬렌 헤일이 사고 이후 혼자 지냈다고 말한다.\n\"그녀는 울지 않았어요. 단 한 번도요.\" 한 가까운 가족 친구가 말했다.\n카운티는 사건 재조사를 거부했다."
+  },
+  "d_story_1991": {
+   "title_en": "1991 story · Dana's box",
+   "title_ko": "1991년 기사 · 다나의 상자",
+   "ko": "카운티 쿠리어 (COUNTY COURIER), 1991년 10월 31일\n한 가족의 슬픔 (A Family's Grief): 피트 룬드 기자\n\n로즈와 릴리 말로는 가족 저택 뒤편의 호수에서 발견되었다.\n\"새벽에 아이들을 발견했습니다.\" 계모 헬렌 헤일이 말했다.\n한 가까운 가족 친구는 그 가정을 \"애도에 잠긴 집\"이라고 표현했다.\n보안관 관계자들은 이번 사망 사건을 비극이라고 했다."
+  },
+  "d_blotter": {
+   "title_en": "Sheriff's log · Dana's box",
+   "title_ko": "보안관 일지 · 다나의 상자",
+   "ko": "보안관 일지 (SHERIFF'S LOG), 사본, 14쪽\n1991년 10월 26일 토요일\n\n22:05: 소음 신고, 카운티 로드 9번. 사실무근.\n23:40: 호숫가 주택 말로 가에서 신고 접수. 신고자: H. 헤일.\n23:41: 3호차·구급차 출동.\n23:58: 현장 도착."
+  },
+  "prologue_story": {
+   "img": "d_story_1991",
+   "file": false,
+   "title_en": "The County Courier · October 31, 1991",
+   "title_ko": "카운티 쿠리어 · 1991년 10월 31일",
+   "ko": "카운티 쿠리어 (COUNTY COURIER), 1991년 10월 31일\n한 가족의 슬픔 (A Family's Grief): 피트 룬드 기자\n\n로즈와 릴리 말로는 가족 저택 뒤편의 호수에서 발견되었다.\n\"새벽에 아이들을 발견했습니다.\" 계모 헬렌 헤일이 말했다.\n한 가까운 가족 친구는 그 가정을 \"애도에 잠긴 집\"이라고 표현했다.\n보안관 관계자들은 이번 사망 사건을 비극이라고 했다."
   }
  },
  "board": {
@@ -6263,504 +6710,23 @@
   ],
   "questions_y": 648
  },
- "dream": {
-  "title": {
-   "en": "DREAM · THE TAPE UNDER THE WATER",
-   "ko": "꿈 · 물 아래의 테이프"
-  },
-  "intro": [
-   {
-    "say": {
-     "who": "narr",
-     "en": "I don't remember falling asleep at Richard's desk. I remember the tape. It kept spooling off the reel, and I kept letting it.",
-     "ko": "리처드의 책상에서 잠든 기억은 없다. 기억나는 건 테이프뿐이다. 릴에서 자꾸 풀려 나왔는데, 나는 감지 않고 그냥 두었다."
-    }
-   },
-   {
-    "say": {
-     "who": "narr",
-     "en": "There are five places along the loose tape. Something waits at each one, the way a sound waits on a tape for somebody to play it.",
-     "ko": "풀려 나온 테이프를 따라 다섯 군데에 뭔가가 있다. 테이프에 녹음된 소리처럼, 누군가 틀어 주기를 기다리고 있다."
-    }
-   }
-  ],
-  "back": {
-   "en": "BACK TO THE WATER",
-   "ko": "물 위로"
-  },
-  "hint": {
-   "en": "HINT · LISTEN AGAIN",
-   "ko": "힌트 · 다시 듣기"
-  },
-  "stations": {
-   "reverse": {
-    "open": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "The water falls up off the dock. Everything here plays backwards. The counter says two minutes ten.",
-       "ko": "선착장에서 물이 위로 떨어진다. 여기선 모든 게 거꾸로 재생된다. 카운터는 2분 10초."
-      }
-     }
-    ],
-    "phrase": "LOOK IN THE BOATHOUSE",
-    "solved": [
-     {
-      "say": {
-       "who": "rose_ghost",
-       "en": "Look in the boathouse.",
-       "ko": "보트하우스 안을 봐."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "Her voice, backwards, at the exact second of the click and the water. In the boathouse.",
-       "ko": "로즈의 목소리다. 딸깍 소리와 물소리가 녹음된 바로 그 49초에, 거꾸로 숨어 있었다. 보트하우스 안을 보라고."
-      }
-     }
-    ],
-    "ui": {
-     "en": [
-      "REWIND ×2",
-      "REWIND",
-      "STOP",
-      "PLAY",
-      "FAST ×2"
-     ],
-     "ko": [
-      "되감기 ×2",
-      "되감기",
-      "정지",
-      "재생",
-      "빨리 ×2"
-     ]
-    },
-    "hints": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Rewind to forty-nine seconds, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.",
-       "ko": "테이프에 들어가선 안 될 소리가 녹음된 49초까지 되감는다. 그리고 그 부분을 거꾸로 재생한다. 빨리 감기 말고, 원래 속도 그대로."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 00:49.",
-       "ko": "빨리 되감으면 글자가 뭉개질 뿐이다. 그냥 '되감기'에서만, 그것도 49초 가까이에서만 글자가 또렷해진다."
-      }
-     },
-     [
-      {
-       "say": {
-        "who": "narr",
-        "en": "REWIND ×2 until the counter reads about 00:57. Then switch to plain REWIND and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.",
-        "ko": "카운터가 57초쯤 될 때까지 '되감기 ×2'. 그다음 그냥 '되감기'로 바꿔서 49초를 거꾸로 지나가게 둔다. 지나쳤으면 '재생'으로 몇 초 앞으로 갔다가 다시 해 본다."
-       }
-      }
-     ]
-    ]
-   },
-   "splice": {
-    "open": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Strips of tape float like cut ribbon, one of Helen's words on each. In the reel there is a gap exactly one sentence long.",
-       "ko": "잘린 리본처럼 테이프 조각들이 떠 있다. 조각마다 헬렌의 말이 한 토막씩 담겨 있다. 릴에는 딱 한 문장 길이의 빈칸이 있다."
-      }
-     }
-    ],
-    "words": [
-     [
-      "I'LL",
-      14
-     ],
-     [
-      "TAKE",
-      16
-     ],
-     [
-      "CARE",
-      16
-     ],
-     [
-      "OF",
-      8
-     ],
-     [
-      "IT",
-      8
-     ],
-     [
-      "TONIGHT",
-      24
-     ],
-     [
-      "HER",
-      15
-     ],
-     [
-      "SHE",
-      13
-     ]
-    ],
-    "target": [
-     "I'LL",
-     "TAKE",
-     "CARE",
-     "OF",
-     "IT",
-     "TONIGHT"
-    ],
-    "too_long": {
-     "say": {
-      "who": "narr",
-      "en": "Too long. It won't go in. I wanted it to.",
-      "ko": "너무 길다. 빈칸에 들어가지 않는다. 들어가길 바랐는데."
-     }
-    },
-    "her": {
-     "say": {
-      "who": "narr",
-      "en": "HER doesn't fit. It's a breath longer than anything she said.",
-      "ko": "'그 애'는 맞지 않는다. 헬렌이 실제로 한 어떤 말보다 숨 한 번만큼 길다."
-     }
-    },
-    "wrong_order": {
-     "say": {
-      "who": "narr",
-      "en": "The gap's full, but the words are out of order. That's not how she said it.",
-      "ko": "빈칸은 채웠지만 순서가 틀렸다. 헬렌이 말한 순서가 아니다."
-     }
-    },
-    "solved": [
-     {
-      "say": {
-       "who": "helen_muffled",
-       "en": "I'll take care of it tonight.",
-       "ko": "그 일은 오늘 밤에 내가 알아서 할게요."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "It. Not her. The tape doesn't care what I want it to say.",
-       "ko": "'그 애'가 아니라 '그 일'이었다. 테이프는 내가 듣고 싶은 말을 해 주지 않는다."
-      }
-     }
-    ],
-    "words_ko": [
-     [
-      "그 일은",
-      15
-     ],
-     [
-      "오늘 밤에",
-      20
-     ],
-     [
-      "내가",
-      12
-     ],
-     [
-      "알아서",
-      16
-     ],
-     [
-      "할게요",
-      18
-     ],
-     [
-      "그 애는",
-      21
-     ],
-     [
-      "그 애를",
-      19
-     ]
-    ],
-    "target_ko": [
-     "그 일은",
-     "오늘 밤에",
-     "내가",
-     "알아서",
-     "할게요"
-    ],
-    "order": [
-     6,
-     2,
-     0,
-     5,
-     7,
-     3,
-     1,
-     4
-    ],
-    "order_ko": [
-     5,
-     3,
-     0,
-     6,
-     4,
-     1,
-     2
-    ],
-    "decoys": [
-     "HER"
-    ],
-    "decoys_ko": [
-     "그 애는",
-     "그 애를"
-    ],
-    "hints": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Fill the gap exactly, in the order she said it. The dream keeps handing me HER. Measure it before I believe it.",
-       "ko": "헬렌이 말한 순서대로 조각을 이어 빈칸을 정확히 채워야 한다. 꿈은 자꾸 '그 애'라는 조각을 내민다. 믿기 전에 길이부터 재 보자."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "Every strip has its own length, and the gap is exactly one sentence long. If the sentence won't fit, one of the strips isn't hers.",
-       "ko": "조각마다 길이가 다르고, 빈칸은 딱 한 문장 길이다. 문장이 들어가지 않는다면 그중 한 조각은 헬렌의 말이 아니다."
-      }
-     },
-     [
-      {
-       "say": {
-        "who": "narr",
-        "en": "Leave HER and SHE in the water. I'LL, TAKE, CARE, OF, IT, TONIGHT, in that order.",
-        "ko": "'그 애는'과 '그 애를'은 물에 그대로 둔다. '그 일은', '오늘 밤에', '내가', '알아서', '할게요' 순서로."
-       }
-      }
-     ]
-    ]
-   },
-   "breath": {
-    "open": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "A clock under the water, stopped at ten past seven: the call to the motel. It only runs while I hold my breath.",
-       "ko": "물속에 시계가 있다. 바늘은 7시 10분, 헬렌이 모텔에 전화를 건 시각에 멈춰 있다. 내가 숨을 참는 동안에만 바늘이 돈다."
-      }
-     }
-    ],
-    "target": 1420,
-    "start": 1150,
-    "over": {
-     "say": {
-      "who": "narr",
-      "en": "Too far. The hands go back to ten past seven.",
-      "ko": "너무 갔다. 바늘이 7시 10분으로 되돌아간다."
-     }
-    },
-    "air": {
-     "say": {
-      "who": "narr",
-      "en": "I have to breathe.",
-      "ko": "숨을 쉬어야 한다."
-     }
-    },
-    "solved": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Twenty to midnight. The sheriff's log, not dawn. Four and a half hours between the motel call and the phone call to the sheriff.",
-       "ko": "자정 20분 전. '새벽'이 아니라 보안관 일지에 적힌 시각이다. 모텔 통화와 보안관 신고 사이에 4시간 반이 비어 있다."
-      }
-     }
-    ],
-    "hints": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Hold to go under, let go to breathe. Stop the hands at twenty to midnight. Go past it and the clock goes back to ten past seven.",
-       "ko": "누르고 있으면 물속으로 가라앉고, 떼면 숨을 쉰다. 바늘을 자정 20분 전에 맞춰야 한다. 지나치면 바늘이 7시 10분으로 되돌아간다."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "The hands crawl in the last hour, so I can let go in time. Short breaths. Watch the red mark at the edge of the dial.",
-       "ko": "마지막 한 시간은 바늘이 느려져서 제때 손을 뗄 수 있다. 숨은 짧게 끊어서. 시계 가장자리의 빨간 표시를 본다."
-      }
-     },
-     [
-      {
-       "say": {
-        "who": "narr",
-        "en": "Hold in short bursts and let go to breathe. Past 22:40 the hands slow down. Let go when the clock reads between 23:30 and 23:50.",
-        "ko": "짧게 눌렀다 떼며 숨을 쉰다. 22:40을 넘기면 바늘이 느려진다. 시계가 23:30에서 23:50 사이일 때 손을 뗀다."
-       }
-      }
-     ]
-    ]
-   },
-   "threads": {
-    "open": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Pins on a raft, thread knotted between them: the sewing tin from the attic, grown huge. Untangle it so no thread crosses another.",
-       "ko": "뗏목 위에 핀들이 꽂혀 있고, 그 사이로 실이 엉켜 있다. 다락방의 반짇고리가 커다랗게 자라 있다. 실이 서로 겹치지 않게 풀어야 한다."
-      }
-     }
-    ],
-    "solved": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Untangled, it's a house. Five walls and one window, and the window is lit.",
-       "ko": "풀고 나니 집이다. 벽 5개와 창 하나. 그리고 그 창엔 불이 켜져 있다."
-      }
-     }
-    ],
-    "hints": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Drag the pins. Start with the one that holds the most thread, and give it room.",
-       "ko": "핀을 끌어서 옮긴다. 실이 가장 많이 걸린 핀부터, 넓은 곳으로."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "Untangled, it should look like something. A house: a peak on top, walls, a floor.",
-       "ko": "다 풀면 무언가의 모양이 된다. 집이다. 꼭대기에 지붕, 그 아래 벽과 바닥."
-      }
-     },
-     [
-      {
-       "say": {
-        "who": "narr",
-        "en": "The pin with only two threads is the roof peak: put it at the top. The two pins it's tied to go under it, left and right.",
-        "ko": "실이 두 가닥뿐인 핀이 지붕 꼭대기다. 맨 위에 둔다. 그 핀과 이어진 두 핀은 그 아래 왼쪽과 오른쪽에."
-       }
-      },
-      {
-       "say": {
-        "who": "narr",
-        "en": "The two pins with three threads go at the bottom, each under the pin it's tied to. The last pin goes in the middle.",
-        "ko": "실이 세 가닥인 두 핀은 맨 아래에, 각각 자기와 이어진 핀 밑에. 남은 핀 하나는 한가운데에."
-       }
-      }
-     ]
-    ]
-   },
-   "windows": {
-    "open": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "The house on the far shore, upside down in the lake. Only Lily's window should be lit. Touch a window in the water and its neighbors change with it.",
-       "ko": "건너편 기슭의 집이 호수에 거꾸로 비친다. 불이 켜져 있어야 할 창은 릴리의 창 하나뿐. 물속의 창을 건드리면 그 창과 이웃한 창들이 함께 바뀐다."
-      }
-     }
-    ],
-    "target": [
-     0,
-     2
-    ],
-    "solved": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "One window. Red, like a recording light.",
-       "ko": "창 하나. 녹음 중 표시등처럼 빨갛다."
-      }
-     }
-    ],
-    "hints": [
-     {
-      "say": {
-       "who": "narr",
-       "en": "Only one window should be lit: Lily's. From the shore it's top right. But the water turns everything upside down.",
-       "ko": "불이 켜져 있어야 할 창은 하나, 릴리의 창이다. 기슭에서 보면 오른쪽 위. 하지만 물에 비친 모습은 위아래가 뒤집혀 있다."
-      }
-     },
-     {
-      "say": {
-       "who": "narr",
-       "en": "In the water, Lily's window is the bottom right one. Each touch flips that window and the ones directly above, below and beside it.",
-       "ko": "물속에서 릴리의 창은 오른쪽 아래다. 창을 건드리면 그 창과 바로 위·아래·옆 창이 함께 켜지고 꺼진다."
-      }
-     },
-     [
-      {
-       "say": {
-        "who": "narr",
-        "en": "In the water: the middle window, the bottom-left window, and the middle window of the row nearest the shore. Once each, from the start.",
-        "ko": "물속에서 가운데 창, 왼쪽 아래 창, 기슭에 가장 가까운 줄의 가운데 창을 처음부터 한 번씩 건드린다."
-       }
-      },
-      {
-       "say": {
-        "who": "narr",
-        "en": "Going back to the water puts the windows back the way they were.",
-        "ko": "물 위로 돌아갔다 오면 창들이 처음 상태로 돌아간다."
-       }
-      }
-     ]
-    ]
-   }
-  },
-  "finale": [
-   {
-    "say": {
-     "who": "narr",
-     "en": "Five flowers on black water. The lake opens like a mouth.",
-     "ko": "검은 물 위에 꽃 다섯 송이. 호수가 입처럼 벌어진다."
-    }
-   }
-  ],
-  "door": {
-   "en": "LILY: KNOCK",
-   "ko": "릴리: 노크할 것"
-  },
-  "knock": [
-   {
-    "say": {
-     "who": "narr",
-     "en": "I knock.",
-     "ko": "노크한다."
-    }
-   },
-   {
-    "say": {
-     "who": "narr",
-     "en": "Nobody answers. The water is very cold, and it is coming in under the door.",
-     "ko": "대답은 없다. 물은 아주 차갑고, 문 밑으로 스며들고 있다."
-    }
-   }
-  ],
-  "let_go": {
-   "en": "LET IT GO",
-   "ko": "흘려보내기"
-  }
- },
  "links": {
   "p10": {
-   "title_en": "P10 · C2: \"Helen sent Rose to the lake.\" What did \"take care of it\" mean?",
-   "title_ko": "P10 · C2: \"헬렌이 로즈를 호수로 보냈다.\" '그 일'은 무엇이었나?",
+   "title_en": "P10 · 'I'll take care of it tonight' · what did Helen mean?",
+   "title_ko": "P10 · '그 일은 오늘 밤에 내가 알아서 할게요' · 헬렌은 무슨 뜻으로 말했나?",
    "intro": [
     {
      "say": {
       "who": "narr",
-      "en": "Rose heard 'I'll take care of it tonight' through a door and took it as a threat. Three things in this house show what it really meant. Pin them to the question.",
-      "ko": "로즈는 문 너머로 '그 일은 오늘 밤에 내가 알아서 할게요'라는 말을 듣고 협박이라고 생각했다. 이 집에서 찾은 세 가지가 그 말의 진짜 뜻을 알려 준다. 질문 옆에 증거를 꽂아 보자."
+      "en": "Through a door, Rose heard Helen say 'I'll take care of it tonight. She'll be gone by morning,' and took it as a threat. But what Helen did that afternoon is on record: on a phone bill, on the answering machine, and in somebody's pocket.",
+      "ko": "로즈는 문 너머로 헬렌이 '그 일은 오늘 밤에 내가 알아서 할게요. 그 애는 아침이면 사라져 있을 거예요'라고 하는 걸 듣고 협박이라고 생각했다. 그런데 그날 오후 헬렌이 한 일은 기록에 남아 있다. 전화 요금 청구서에, 자동응답기에, 그리고 누군가의 주머니 속에."
      }
     }
    ],
    "slots": [
     {
-     "prompt_en": "C2 · 'I'll take care of it tonight. She'll be gone by morning.' Three sources.",
-     "prompt_ko": "C2 · '그 일은 오늘 밤에 내가 알아서 할게요. 그 애는 아침이면 사라져 있을 거예요.' 출처 셋.",
+     "prompt_en": "What Helen actually did that afternoon to 'take care of it'. Three cards.",
+     "prompt_ko": "'그 일'을 위해 그날 오후 헬렌이 실제로 한 일. 카드 3장.",
      "need": [
       "ev_bill_bus",
       "ev_machine_bus",
@@ -6832,7 +6798,8 @@
       "ko": "로즈의 승차권은 있어서는 안 될 곳에 있다."
      }
     }
-   ]
+   ],
+   "goal": "p10"
   },
   "p11": {
    "title_en": "P11 · C7: \"There was a car on the road.\" Which road, which car?",
@@ -6869,7 +6836,10 @@
      "prompt_ko": "도로 · 보고서의 사고 장소, 그리고 제이스가 뭔가를 쳤다고 한 곳.",
      "need": [
       "ev_county_road",
-      "ev_r2_nine"
+      [
+       "ev_r2_nine",
+       "ev_r2_content"
+      ]
      ],
      "solved": [
       {
@@ -6960,7 +6930,8 @@
       "ko": "로즈의 테이프에서 '9번 도로에서'라고 해. 보고서에 언급된 도로는 어디지?"
      }
     }
-   ]
+   ],
+   "goal": "p11"
   }
  },
  "timelines": {
@@ -6981,8 +6952,8 @@
    "cards": [
     {
      "id": "watch",
-     "en": "Coroner: Rose's wristwatch stopped",
-     "ko": "검시관: 로즈의 손목시계가 멈춤",
+     "en": "Rose's watch stops · 21:04",
+     "ko": "로즈의 시계가 멈춤 · 21:04",
      "lo": 21.0,
      "hi": 21.15,
      "miss": {
@@ -6991,12 +6962,14 @@
        "en": "Dana read it off the coroner's notes. Four minutes past.",
        "ko": "다나가 검시관 메모에서 읽었다. 4분 지나서."
       }
-     }
+     },
+     "src_en": "From: the coroner's notes, Dana's copy (Dana's box).",
+     "src_ko": "출처: 검시관 메모, 다나의 사본 (다나의 상자)"
     },
     {
      "id": "bus",
-     "en": "Depot: the 9:15 leaves, one seat empty",
-     "ko": "터미널: 9:15 버스 출발, 한 자리 빔",
+     "en": "The 9:15 to Dayton leaves, Rose's seat empty · 21:15",
+     "ko": "9:15 데이턴행 버스 출발, 로즈 자리는 빈 채 · 21:15",
      "lo": 21.2,
      "hi": 21.3,
      "miss": {
@@ -7005,12 +6978,14 @@
        "en": "The bus left on time. Rose wasn't on it.",
        "ko": "버스는 제시간에 떠났다. 로즈는 거기 없었다."
       }
-     }
+     },
+     "src_en": "From: the depot's records, in Dana's notes (Dana's box).",
+     "src_ko": "출처: 버스 터미널 기록, 다나의 취재 메모 (다나의 상자)"
     },
     {
      "id": "potluck",
-     "en": "Okafor: Helen leaves the church potluck",
-     "ko": "오카포: 헬렌이 교회 포틀럭을 떠남",
+     "en": "Helen leaves the church potluck · half past nine",
+     "ko": "헬렌이 교회 포틀럭을 떠남 · 9시 반",
      "lo": 21.45,
      "hi": 21.55,
      "miss": {
@@ -7019,12 +6994,14 @@
        "en": "Mrs. Okafor remembered the casserole. And the half hour.",
        "ko": "오카포 부인은 캐서롤 때문에 시각을 기억하고 있었다. 몇 시 '반'이었다."
       }
-     }
+     },
+     "src_en": "From: Mrs. Okafor on Dana's tape 2 (April '97). She remembered the casserole.",
+     "src_ko": "출처: 다나의 테이프 2, 오카포 부인 (97년 4월). 캐서롤 때문에 기억한다."
     },
     {
      "id": "arrive",
-     "en": "Helen reaches the lake (Dana drove it: 12 minutes)",
-     "ko": "헬렌이 호수에 도착 (다나가 직접 운전: 12분)",
+     "en": "Helen reaches the lake · 9:30 + a 12-minute drive",
+     "ko": "헬렌이 호수에 도착 · 9시 반 + 차로 12분",
      "lo": 21.65,
      "hi": 21.75,
      "miss": {
@@ -7033,12 +7010,14 @@
        "en": "Start from when she left the church, then add the drive.",
        "ko": "교회를 떠난 시각에서 시작해, 운전 시간을 더하자."
       }
-     }
+     },
+     "src_en": "Work it out: she left the church at 9:30. Dana drove church to lake herself: 12 minutes.",
+     "src_ko": "계산: 교회를 9시 반에 떠났다. 다나가 교회에서 호수까지 직접 운전해 봤다: 12분."
     },
     {
      "id": "moonrise",
-     "en": "Almanac: moonrise",
-     "ko": "연감: 월출",
+     "en": "The moon rises · 8:05 p.m.",
+     "ko": "달이 뜸 · 오후 8:05",
      "lo": 20.05,
      "hi": 20.15,
      "miss": {
@@ -7047,12 +7026,14 @@
        "en": "The almanac page on the beam has it to the minute.",
        "ko": "서까래의 연감 한 장에 분 단위까지 나와 있다."
       }
-     }
+     },
+     "src_en": "From: the almanac page pinned to the boathouse beam.",
+     "src_ko": "출처: 보트하우스 서까래에 꽂힌 연감 한 장"
     },
     {
      "id": "call",
-     "en": "Sheriff's log: call received",
-     "ko": "보안관 일지: 신고 접수",
+     "en": "Helen's call reaches the sheriff · 23:40",
+     "ko": "헬렌의 신고가 보안관에게 접수됨 · 23:40",
      "lo": 23.62,
      "hi": 23.72,
      "miss": {
@@ -7061,7 +7042,9 @@
        "en": "Dana's copy of the sheriff's log. Not 'dawn.'",
        "ko": "다나가 복사해 둔 보안관 일지. '새벽'이 아니다."
       }
-     }
+     },
+     "src_en": "From: the sheriff's log, page 14 (Dana's box).",
+     "src_ko": "출처: 보안관 일지 14쪽 (다나의 상자)"
     }
    ],
    "questions": [
@@ -8180,5 +8163,546 @@
  },
  "desk_done_seq": "after_desk",
  "desk_objective": "obj_desk",
- "restore_objective": "obj_restore"
+ "restore_objective": "obj_restore",
+ "chapter_names": {
+  "0": [
+   "PROLOGUE · 1991 / 1999",
+   "프롤로그 · 1991 / 1999"
+  ],
+  "1": [
+   "1 · TAPE ZERO · Friday night",
+   "1장 · 테이프 제로 · 금요일 밤"
+  ],
+  "2": [
+   "2 · ROSE · Friday, late",
+   "2장 · 로즈 · 금요일 깊은 밤"
+  ],
+  "3": [
+   "3 · THE FRAME · Saturday",
+   "3장 · 누명 · 토요일"
+  ],
+  "4": [
+   "4 · LILY AND THE WATER · Saturday",
+   "4장 · 릴리와 물 · 토요일"
+  ],
+  "5": [
+   "5 · THE HEARING · Sunday",
+   "5장 · 청문 · 일요일"
+  ]
+ },
+ "people": [
+  {
+   "id": "frank",
+   "x": 120,
+   "y": 125,
+   "en": "Frank Hale",
+   "ko": "프랭크 헤일",
+   "dead": true,
+   "role_en": "Helen's first husband. Died 1975.",
+   "role_ko": "헬렌의 첫 남편. 1975년 사망.",
+   "if": [
+    "ev:ev_pete_widow",
+    "pete_called",
+    "ch1_done"
+   ],
+   "notes": [
+    {
+     "if": "",
+     "en": "Fell from a ladder clearing the gutters, 1975. Ruled an accident.",
+     "ko": "1975년, 빗물받이를 치우다 사다리에서 떨어졌다. 사고로 결론."
+    },
+    {
+     "if": "ch1_done",
+     "en": "Pete Lund's 1976 series, THE WIDOW HALE, hinted Helen did it.",
+     "ko": "피트 룬드의 1976년 연재 「과부 헤일」이 헬렌 탓을 넌지시 암시했다."
+    },
+    {
+     "if": "ev:ev_pete_widow",
+     "en": "Helen was cleared. The paper never printed that.",
+     "ko": "헬렌은 혐의를 벗었다. 신문은 그 사실을 싣지 않았다."
+    }
+   ]
+  },
+  {
+   "id": "helen",
+   "x": 360,
+   "y": 125,
+   "en": "Helen Hale",
+   "ko": "헬렌 헤일",
+   "role_en": "Richard's second wife. The sisters' stepmother.",
+   "role_ko": "리처드의 두 번째 아내. 자매의 계모.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Married Richard in 1983 and kept the name Hale.",
+     "ko": "1983년 리처드와 결혼했지만 헤일이라는 성을 그대로 썼다."
+    },
+    {
+     "if": "lawyer_read",
+     "en": "Her lawyers stopped Dana's documentary in 1996.",
+     "ko": "1996년, 그녀의 변호사가 다나의 다큐멘터리를 멈춰 세웠다."
+    },
+    {
+     "if": "ev:ev_dawn_vs_2340",
+     "en": "Told the paper she found the girls 'at dawn'. The sheriff's log has her call at 23:40.",
+     "ko": "신문에는 '새벽'에 아이들을 발견했다고 했다. 보안관 일지엔 23:40 신고."
+    },
+    {
+     "if": "ev:ev_source_helen",
+     "en": "Pete's 'close family friend', in 1976 and in 1991.",
+     "ko": "1976년에도 1991년에도 피트 기사의 '가까운 가족 친구'."
+    },
+    {
+     "if": "ev:ev_forgery",
+     "en": "The clinic record was typed on Richard's typewriter, two days before the girls died.",
+     "ko": "클리닉 기록은 자매가 죽기 이틀 전, 리처드의 타자기로 친 것이다."
+    },
+    {
+     "if": "ev:ev_take_care_resolved",
+     "en": "'I'll take care of it tonight' meant the 9:15 bus out of town for Rose.",
+     "ko": "'오늘 밤에 내가 알아서 할게요'는 로즈를 9:15 버스로 보내겠다는 뜻이었다."
+    },
+    {
+     "if": "ev:ev_timeline",
+     "en": "Left the church potluck at 9:30; at the lake about 9:42; called the sheriff at 23:40.",
+     "ko": "9시 반 교회 포틀럭을 떠남, 9시 42분쯤 호수 도착, 23:40 신고."
+    },
+    {
+     "if": "ev:ev_receipt_cash",
+     "en": "Paid cash at Dale's Auto for a headlight and a fender, Oct 21.",
+     "ko": "10월 21일, 데일 정비소에 헤드라이트와 펜더 수리비를 현금으로 냈다."
+    }
+   ]
+  },
+  {
+   "id": "richard",
+   "x": 600,
+   "y": 125,
+   "en": "Richard Marlow",
+   "ko": "리처드 말로",
+   "role_en": "Rose and Lily's father.",
+   "role_ko": "로즈와 릴리의 아버지.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Widowed 1981, married Helen 1983. Stroke in '97; in a care home now.",
+     "ko": "1981년 사별, 1983년 헬렌과 재혼. 97년 뇌졸중, 지금은 요양원에."
+    },
+    {
+     "if": "ev:ev_richard_motel",
+     "en": "On Oct 26 he believed the clinic record and left for the Lakeview Motor Inn with a bottle.",
+     "ko": "10월 26일, 클리닉 기록을 믿고 술병을 들고 레이크뷰 모터 인으로 떠났다."
+    },
+    {
+     "if": "ev:ev_typewriter",
+     "en": "The forged record was typed on his Royal, in his study.",
+     "ko": "위조 기록은 그의 서재, 그의 로열 타자기로 친 것이다."
+    }
+   ]
+  },
+  {
+   "id": "beth",
+   "x": 840,
+   "y": 125,
+   "en": "Beth",
+   "ko": "베스",
+   "role_en": "Richard's niece. Holds his power of attorney.",
+   "role_ko": "리처드의 조카. 그의 위임장을 갖고 있다.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Is selling the house. The buyers take it on Monday; what's left inside goes to the dump.",
+     "ko": "이 집을 판다. 월요일에 넘어가고, 안에 남은 건 쓰레기장으로 간다."
+    },
+    {
+     "if": "",
+     "en": "Left me the key under the mat and the weekend in the house.",
+     "ko": "매트 밑에 열쇠를, 그리고 이 집에서의 주말을 내게 남겼다."
+    }
+   ]
+  },
+  {
+   "id": "jace",
+   "x": 240,
+   "y": 265,
+   "en": "Jace Hale",
+   "ko": "제이스 헤일",
+   "role_en": "Helen's son. 19 in 1991. The sisters' stepbrother.",
+   "role_ko": "헬렌의 아들. 1991년 19살. 자매의 의붓오빠.",
+   "if": [
+    "photo_named",
+    "ch2_begun"
+   ],
+   "notes": [
+    {
+     "if": "",
+     "en": "Cut off his family after 1991. Nobody knows where he is.",
+     "ko": "1991년 이후 가족과 연락을 끊었다. 어디 있는지 아무도 모른다."
+    },
+    {
+     "if": "ev:ev_bus_stub",
+     "en": "His jacket was left in the boathouse with Rose's bus ticket in the pocket.",
+     "ko": "그의 재킷이 보트하우스에 남아 있었다. 주머니에 로즈의 버스표."
+    },
+    {
+     "if": "ev:ev_r2_content",
+     "en": "Oct 18, drunk, on the boathouse phone: 'I hit something. On Nine.'",
+     "ko": "10월 18일, 취해서 보트하우스 전화로: '뭘 쳤어요. 9번 도로에서.'"
+    },
+    {
+     "if": "ev:ev_lily_last",
+     "en": "Lily drew his car at the boathouse that night, and two people on the dock.",
+     "ko": "그 밤 릴리는 보트하우스의 그의 차와, 선착장 위 두 사람을 그렸다."
+    }
+   ]
+  },
+  {
+   "id": "rose",
+   "x": 520,
+   "y": 265,
+   "en": "Rose Marlow",
+   "ko": "로즈 말로",
+   "dead": true,
+   "role_en": "Richard's elder daughter. 21. College paper reporter.",
+   "role_ko": "리처드의 큰딸. 21살. 대학 신문 기자.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Drowned in the lake behind the house with Lily, Saturday Oct 26, 1991.",
+     "ko": "1991년 10월 26일 토요일, 릴리와 함께 집 뒤 호수에서 익사."
+    },
+    {
+     "if": "",
+     "en": "The county's story: pregnant, ashamed, walked into the lake.",
+     "ko": "카운티의 설명: 임신했고, 수치심에 호수로 걸어 들어갔다."
+    },
+    {
+     "if": "ev:ev_recorder",
+     "en": "Recorded everything on a micro-cassette recorder. Hid it in her mother's sewing tin.",
+     "ko": "마이크로카세트 녹음기로 뭐든 녹음했다. 녹음기는 어머니의 반짇고리 통에 숨겼다."
+    },
+    {
+     "if": "ev:ev_forgery",
+     "en": "The clinic record that made her 'pregnant' was forged.",
+     "ko": "그녀를 '임신'시킨 클리닉 기록은 위조였다."
+    },
+    {
+     "if": "ev:ev_bus_stub",
+     "en": "Had a paid seat on the 9:15 to Dayton that night. Never got on.",
+     "ko": "그 밤 9:15 데이턴행 버스에 결제된 좌석이 있었다. 타지 못했다."
+    },
+    {
+     "if": "ev:ev_watch",
+     "en": "Her watch stopped at 21:04.",
+     "ko": "그녀의 손목시계는 21:04에 멈췄다."
+    }
+   ]
+  },
+  {
+   "id": "lily",
+   "x": 760,
+   "y": 265,
+   "en": "Lily Marlow",
+   "ko": "릴리 말로",
+   "dead": true,
+   "role_en": "Richard's younger daughter. 18.",
+   "role_ko": "리처드의 작은딸. 18살.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Drowned the same night as Rose.",
+     "ko": "로즈와 같은 밤에 익사."
+    },
+    {
+     "if": "ev:ev_lily_sketch",
+     "en": "Drew everything. On Oct 19 she drew a car with its front smashed: 'Jace's car? Ask.'",
+     "ko": "뭐든 그렸다. 10월 19일, 앞이 찌그러진 차를 그리고 '제이스의 차? 물어볼 것'이라 썼다."
+    },
+    {
+     "if": "ev:ev_walkman",
+     "en": "Was at her window that night. Her Walkman tape: the hall clock striking nine.",
+     "ko": "그 밤 창가에 있었다. 워크맨 테이프: 복도 시계가 9시를 침."
+    },
+    {
+     "if": "ev:ev_lily_last",
+     "en": "Her last sketch, unfinished: two people on the dock.",
+     "ko": "마지막 스케치, 미완성: 선착장 위의 두 사람."
+    }
+   ]
+  },
+  {
+   "id": "pete",
+   "x": 120,
+   "y": 410,
+   "en": "Pete Lund",
+   "ko": "피트 룬드",
+   "role_en": "County Courier reporter, retired. First to write it up.",
+   "role_ko": "카운티 쿠리어 기자, 은퇴. 이 사건을 처음 쓴 사람.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Wrote 'A Family's Grief' (Oct 31, 1991): grief and shame.",
+     "ko": "「한 가족의 슬픔」(1991년 10월 31일)을 썼다. 슬픔과 수치심."
+    },
+    {
+     "if": "ch1_done",
+     "en": "Also wrote THE WIDOW HALE in 1976.",
+     "ko": "1976년에는 「과부 헤일」 연재를 썼다."
+    },
+    {
+     "if": "ev:ev_pete_photocopy",
+     "en": "Helen handed him a copy of the clinic record. He never checked it.",
+     "ko": "헬렌이 클리닉 기록 복사본을 건넸다. 그는 확인하지 않았다."
+    }
+   ]
+  },
+  {
+   "id": "dana",
+   "x": 380,
+   "y": 410,
+   "en": "Dana Ortiz",
+   "ko": "다나 오르티스",
+   "role_en": "Radio producer. Second. Started a documentary in 1996.",
+   "role_ko": "라디오 프로듀서. 두 번째. 1996년 다큐멘터리를 시작했다.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Freelance producer. Her 1996 documentary for the station was shelved after a letter from Whitcomb & Pryor, attorneys.",
+     "ko": "외부 프로듀서. 1996년 방송국 다큐멘터리가 휘트컴 앤드 프라이어 법률 사무소의 편지를 받고 보류됐다."
+    },
+    {
+     "if": "",
+     "en": "Her box of tapes stayed in the house.",
+     "ko": "그녀의 테이프 상자는 이 집에 남았다."
+    },
+    {
+     "if": "lawyer_read",
+     "en": "The letter was written for Helen Hale.",
+     "ko": "그 편지는 헬렌 헤일을 대리해 쓴 것이었다."
+    },
+    {
+     "if": "ch1_done",
+     "en": "Recorded the house at night. Said something in it was 'still' listening.",
+     "ko": "밤마다 이 집을 녹음했다. 집 안의 뭔가가 '아직도' 듣고 있다고 했다."
+    },
+    {
+     "if": "okafor_heard",
+     "en": "Went back alone in April '97 to tape Mrs. Okafor.",
+     "ko": "97년 4월, 혼자 돌아가 오카포 부인을 녹음했다."
+    }
+   ]
+  },
+  {
+   "id": "me",
+   "x": 640,
+   "y": 410,
+   "en": "Me",
+   "ko": "나",
+   "role_en": "Radio documentary producer. Third. Until Monday.",
+   "role_ko": "라디오 다큐 프로듀서. 세 번째. 월요일까지.",
+   "if": [],
+   "notes": [
+    {
+     "if": "",
+     "en": "Making THE LISTENING ROOM, a series for a public radio station.",
+     "ko": "공영 라디오 시리즈 「더 리스닝 룸」을 만든다."
+    },
+    {
+     "if": "",
+     "en": "Here because a lawyer once had to stop a documentary about a suicide.",
+     "ko": "자살로 끝난 사건의 다큐를 변호사가 막아야 했던 이유가 궁금해서 왔다."
+    },
+    {
+     "if": "",
+     "en": "Rule: check what's written down. Find what isn't.",
+     "ko": "원칙: 적힌 것을 확인하고, 적히지 않은 것을 찾는다."
+    }
+   ]
+  },
+  {
+   "id": "okafor",
+   "x": 120,
+   "y": 555,
+   "en": "Mrs. Okafor",
+   "ko": "오카포 부인",
+   "role_en": "Helen's friend from church.",
+   "role_ko": "헬렌의 교회 친구.",
+   "if": [
+    "okafor_heard"
+   ],
+   "notes": [
+    {
+     "if": "okafor_heard",
+     "en": "Remembers Helen leaving the potluck at 9:30: the casserole was still warm.",
+     "ko": "헬렌이 9시 반에 포틀럭을 떠났다고 기억한다. 캐서롤이 아직 따뜻했다."
+    }
+   ]
+  },
+  {
+   "id": "voss",
+   "x": 360,
+   "y": 555,
+   "en": "Mr. Voss",
+   "ko": "보스 씨",
+   "role_en": "Mows the lawn, keeps an eye on the house.",
+   "role_ko": "잔디를 깎고 집을 봐 준다.",
+   "if": [
+    "ch4_done"
+   ],
+   "notes": [
+    {
+     "if": "ch4_done",
+     "en": "Tells somebody whenever a light goes on in the house.",
+     "ko": "집에 불이 켜지면 누군가에게 알린다."
+    }
+   ]
+  },
+  {
+   "id": "walter",
+   "x": 600,
+   "y": 555,
+   "en": "Walter Kemp",
+   "ko": "월터 켐프",
+   "dead": true,
+   "role_en": "School janitor, 54.",
+   "role_ko": "학교 관리인, 54살.",
+   "if": [
+    "ev:ev_obit"
+   ],
+   "notes": [
+    {
+     "if": "ev:ev_obit",
+     "en": "Killed on his bicycle on County Road 9, Friday Oct 18, 1991, about 23:15. Unsolved.",
+     "ko": "1991년 10월 18일 금요일 23:15쯤, 카운티 로드 9번에서 자전거를 타다 치여 숨졌다. 미해결."
+    },
+    {
+     "if": "ev:ev_road",
+     "en": "Hit by the family's white Escort.",
+     "ko": "가족의 흰색 에스코트에 치였다."
+    }
+   ]
+  },
+  {
+   "id": "june",
+   "x": 840,
+   "y": 555,
+   "en": "June Kemp",
+   "ko": "준 켐프",
+   "role_en": "Walter's daughter.",
+   "role_ko": "월터의 딸.",
+   "if": [
+    "ev:ev_obit"
+   ],
+   "notes": []
+  }
+ ],
+ "people_links": [
+  [
+   "frank",
+   "helen",
+   "married"
+  ],
+  [
+   "helen",
+   "richard",
+   "married"
+  ],
+  [
+   "frank",
+   "jace",
+   "child"
+  ],
+  [
+   "helen",
+   "jace",
+   "child"
+  ],
+  [
+   "richard",
+   "rose",
+   "child"
+  ],
+  [
+   "richard",
+   "lily",
+   "child"
+  ],
+  [
+   "richard",
+   "beth",
+   "kin"
+  ],
+  [
+   "pete",
+   "dana",
+   "next"
+  ],
+  [
+   "dana",
+   "me",
+   "next"
+  ],
+  [
+   "walter",
+   "june",
+   "kin"
+  ]
+ ],
+ "people_sections": [
+  {
+   "x": 0,
+   "y": 62,
+   "en": "THE FAMILY",
+   "ko": "가족"
+  },
+  {
+   "x": 0,
+   "y": 344,
+   "en": "WHO TOOK THE CASE UP, ONE AFTER ANOTHER",
+   "ko": "이 사건을 다룬 사람들, 차례로"
+  },
+  {
+   "x": 0,
+   "y": 490,
+   "en": "AND",
+   "ko": "그 밖의 사람들"
+  }
+ ],
+ "goals": {
+  "restore": [
+   "GOAL: make Rose's voice clear enough to understand, one section at a time.",
+   "목표: 로즈의 목소리가 알아들을 만큼 또렷해지게, 구간마다 맞춘다."
+  ],
+  "p8": [
+   "GOAL: put six times on the tape of that night. Pick a card, then click its time. Point at a card to see its source.",
+   "목표: 그날 밤의 시각 여섯 개를 테이프 위에 놓는다. 카드를 고르고 테이프에서 그 시각을 누른다. 카드에 마우스를 올리면 그 시각의 출처가 보인다."
+  ],
+  "p10": [
+   "GOAL: pin the three cards that show what Helen's 'it' was. Click a card to pin it; click again to take it back.",
+   "목표: 헬렌이 말한 '그 일'이 실제로 무엇이었는지 보여 주는 카드 3장을 꽂는다. 카드를 누르면 열린 질문에 꽂히고, 다시 누르면 빠진다."
+  ],
+  "p11": [
+   "GOAL: show the car that killed Walter Kemp was this family's. Fill each question's empty pins.",
+   "목표: 월터 켐프를 친 차가 이 집 차라는 걸 보인다. 질문마다 빈 핀 수만큼 맞는 카드를 꽂는다."
+  ],
+  "p12": [
+   "GOAL: get Helen to tell what happened that night, in her own words. Put things to her one at a time; push too hard and she stops talking.",
+   "목표: 헬렌이 그날 밤 일을 자기 입으로 말하게 한다. 말과 증거를 하나씩 내민다. 너무 몰아붙이면 입을 닫는다."
+  ],
+  "p13": [
+   "GOAL: build the 24 minutes that go out. Click a segment to put it on the reel, again to take it off. Verified (✓) segments make the case. Then AIR IT.",
+   "목표: 내보낼 24분을 짠다. 세그먼트를 누르면 릴에 오르고, 다시 누르면 내려온다. 사건을 말하는 건 검증된(✓) 세그먼트다. 다 되면 '방송한다'."
+  ],
+  "night": [
+   "GOAL: play the second at 00:49 backwards, at normal speed (REWIND).",
+   "목표: 00:49의 소리를 거꾸로, 원래 속도로('되감기') 들어 본다."
+  ]
+ }
 }

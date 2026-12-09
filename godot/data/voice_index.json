@@ -27,9 +27,9 @@
 "file": "res://audio/voice/v_424fb2ea.wav",
 "dur": 3.921
 },
-"narr|The same boy at the edge of every picture. Nobody told me this family had a son. In my experience, the one a family leaves out of the story is usually the one it's about.": {
-"file": "res://audio/voice/v_5d769673.wav",
-"dur": 8.31
+"narr|Jace. The same boy at the edge of every picture: Helen's son from before, it has to be. Nobody told me this family had a son. In my experience, the one a family leaves out of the story is usually the one it's about.": {
+"file": "res://audio/voice/v_a87ce1fb.wav",
+"dur": 10.733
 },
 "narr|Upstairs later. Tapes first.": {
 "file": "res://audio/voice/v_94b49a9a.wav",
@@ -223,17 +223,17 @@
 "file": "res://audio/voice/v_cd3fa90d.wav",
 "dur": 2.067
 },
-"narr|Field notes. Friday, November twelfth, nineteen ninety-nine. The Marlow house, Lake Road. Beth, Richard Marlow's niece, wrote that she'd left a key under the mat. She said the house has been closed since the fall of ninety-one. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.": {
-"file": "res://audio/voice/v_1d94fb48.wav",
-"dur": 14.214
+"narr|Field notes. Friday, November twelfth, nineteen ninety-nine, ten p.m. The Marlow house, Lake Road. Closed since the fall of ninety-one, Beth said. She did not say it would be this f[censor]ucki[/censor]ng cold. People who leave you a key never do.": {
+"file": "res://audio/voice/v_ce45cb6e.wav",
+"dur": 11.05
 },
 "narr|Two sisters. Rose, twenty-one. Lily, eighteen. The county's version: grief and shame. The older one knocked up and ashamed, according to a clinic paper nobody ever checked; the younger one following her into the lake. Everybody agrees. In my experience, when everybody agrees, somebody got paid, somebody got laid, or somebody got scared.": {
 "file": "res://audio/voice/v_744d7ead.wav",
 "dur": 16.898
 },
-"narr|I'm the third person to take on this story. Pete Lund wrote it up. Dana Ortiz started digging and got a lawyer's letter for her trouble. My method is the same as always: check what's written down, then find what isn't.": {
-"file": "res://audio/voice/v_2a59333a.wav",
-"dur": 9.329
+"narr|On Monday morning the crew comes. Before then: find Dana's box and listen to her tapes. My method is the same as always: check what's written down, then find what isn't.": {
+"file": "res://audio/voice/v_052ca26c.wav",
+"dur": 7.216
 },
 "narr|Dana's tape ends here. Her last words were that something in the house was still listening. I could put that down to stress and cheap wine. It's the 'still' that bothers me.": {
 "file": "res://audio/voice/v_e7750e97.wav",
@@ -243,9 +243,9 @@
 "file": "res://audio/voice/v_4d8143ae.wav",
 "dur": 3.077
 },
-"narr|Upstairs.": {
-"file": "res://audio/voice/v_73b95c82.wav",
-"dur": 0.464
+"narr|Upstairs. In a house where nobody lives.": {
+"file": "res://audio/voice/v_7a20e4c8.wav",
+"dur": 2.258
 },
 "narr|I've had a lot of liars on tape. Cops, councilmen, a bishop with a girlfriend in Toledo. Liars don't say \"I'm telling you because nobody else is going to.\" They say \"to be honest.\"": {
 "file": "res://audio/voice/v_ce6880dd.wav",
@@ -258,6 +258,18 @@
 "narr|Rose talked about a car, a paper, and what she heard through a door. Of those, the paper is the only thing I can check. Paper doesn't cry and it doesn't haunt anybody; that's why I trust it. The study is down the hall.": {
 "file": "res://audio/voice/v_216d9ef9.wav",
 "dur": 9.996
+},
+"narr|The study door is open an inch, and it's past one in the morning. The motel is forty minutes away on roads that are icing over, and on Monday this house belongs to somebody else.": {
+"file": "res://audio/voice/v_1fa9b7f1.wav",
+"dur": 7.75
+},
+"narr|Not yet. The house isn't done with me, and I'm not done with it.": {
+"file": "res://audio/voice/v_2e792df1.wav",
+"dur": 3.32
+},
+"narr|I woke on the sofa at seven, stiff and cold. The recorder ran to the end of the tape: ninety minutes of an empty house. I'll listen to it later. The study first, while it's light.": {
+"file": "res://audio/voice/v_4cc8de65.wav",
+"dur": 7.973
 },
 "narr|She had something on somebody. And the fastest way to shut a woman up in a town like this is to put the word pregnant next to her name. Nobody believes the knocked-up girl. Nobody even lets her finish a sentence.": {
 "file": "res://audio/voice/v_7da6a1f4.wav",
@@ -275,13 +287,17 @@
 "file": "res://audio/voice/v_8ca52308.wav",
 "dur": 10.591
 },
-"narr|Saturday afternoon. Gray light, the kind that doesn't come from anywhere. I slept two hours at Richard's desk with my coat on.": {
-"file": "res://audio/voice/v_54d46d24.wav",
-"dur": 5.335
+"narr|And I need to hear last night's tape. If something in this house types, maybe it talks too.": {
+"file": "res://audio/voice/v_2e22cbb1.wav",
+"dur": 4.36
 },
-"narr|While I slept, I dreamed I knocked on Lily's door at the bottom of a lake. Now there's a real one to knock on.": {
-"file": "res://audio/voice/v_6a7ee1f2.wav",
-"dur": 5.64
+"narr|Saturday afternoon. Two things on the tape I made last night. Rose, backwards, at forty-nine seconds: look in the boathouse. And at three in the morning, three knocks on the door at the end of the landing.": {
+"file": "res://audio/voice/v_49a84893.wav",
+"dur": 9.079
+},
+"narr|The door that says LILY: KNOCK. The boathouse can wait for better light. I'll knock back.": {
+"file": "res://audio/voice/v_bd4aa561.wav",
+"dur": 4.232
 },
 "narr|A key, a ticket, a tape and an almanac with the moonrise. All of it down here at the boathouse, where nobody thought to look.": {
 "file": "res://audio/voice/v_409cccc1.wav",
@@ -319,9 +335,9 @@
 "file": "res://audio/voice/v_208a7231.wav",
 "dur": 8.612
 },
-"narr|I close my eyes for a minute.": {
-"file": "res://audio/voice/v_32030b67.wav",
-"dur": 1.73
+"narr|Second night. A fresh tape, record button down, the way Dana did it. Then the sofa and the coat. I don't remember falling asleep.": {
+"file": "res://audio/voice/v_beac2211.wav",
+"dur": 6.673
 },
 "lily_ghost|Everybody talked about her. Nobody really listened to her.": {
 "file": "res://audio/voice/v_f8b356b3.wav",
@@ -459,9 +475,65 @@
 "file": "res://audio/voice/v_02c756a0.wav",
 "dur": 3.146
 },
-"narr|Sunday morning. Gray light. The brass key from Jace's jacket is in my pocket, and the study has one lock I haven't opened.": {
-"file": "res://audio/voice/v_91bb07a7.wav",
-"dur": 5.413
+"narr|Sunday morning. The second tape ran to the end: ninety minutes of the lake and the furnace, and nothing else. Whatever I saw last night, it isn't on the tape.": {
+"file": "res://audio/voice/v_c11d4065.wav",
+"dur": 7.462
+},
+"narr|Gray light. The brass key from Jace's jacket is in my pocket, and the study has one lock I haven't opened.": {
+"file": "res://audio/voice/v_e674e8b7.wav",
+"dur": 4.441
+},
+"narr|Production.": {
+"file": "res://audio/voice/v_bd420f90.wav",
+"dur": 0.61
+},
+"beth|Hi. This is Beth, Richard Marlow's niece. The Marlow house, out on Lake Road? They said you're the one who does the documentaries now.": {
+"file": "res://audio/voice/v_62f6c2b6.wav",
+"dur": 6.989
+},
+"narr|That's me. What can I do for you?": {
+"file": "res://audio/voice/v_9a79d8e1.wav",
+"dur": 2.029
+},
+"beth|The house is sold. The buyers take it on Monday, and they want it empty. A crew comes Monday morning, and whatever's left inside goes to the dump.": {
+"file": "res://audio/voice/v_9334edef.wav",
+"dur": 7.242
+},
+"beth|There's a box in the living room. Tapes and papers. A woman who worked for your station left it there in ninety-six. Dana Ortiz. She never came back for it.": {
+"file": "res://audio/voice/v_8ec29f21.wav",
+"dur": 8.205
+},
+"narr|Why call now?": {
+"file": "res://audio/voice/v_0e89075e.wav",
+"dur": 0.903
+},
+"beth|Because on Monday it's gone. My uncle's in a home; he doesn't know what day it is. There's only me, and I won't go in that house. I'll leave the key under the mat. You've got the weekend.": {
+"file": "res://audio/voice/v_c41628f9.wav",
+"dur": 10.141
+},
+"narr|Two sisters drowned in 1991. The paper called it grief and shame, and everybody agreed. Five years later Dana started asking again, and a law firm wrote to make her stop.": {
+"file": "res://audio/voice/v_61ed0e93.wav",
+"dur": 7.512
+},
+"narr|Nobody pays lawyers to protect a suicide. Somebody wanted it to stay one.": {
+"file": "res://audio/voice/v_5fa7314a.wav",
+"dur": 3.306
+},
+"narr|Pete Lund wrote it up first. Dana was the second. I'll be the third. My job is putting voices on the air that nobody else recorded. If there's one left in that house, on Monday it goes to the dump.": {
+"file": "res://audio/voice/v_9f102878.wav",
+"dur": 9.323
+},
+"narr|I leave Friday night.": {
+"file": "res://audio/voice/v_63bbf0ae.wav",
+"dur": 1.016
+},
+"narr|Dana's box has blank tapes. Ninety minutes on the coffee table, record button down. Whatever this house says tonight, I'll have it.": {
+"file": "res://audio/voice/v_cff3948c.wav",
+"dur": 5.982
+},
+"narr|I lie down on the sofa with my coat on.": {
+"file": "res://audio/voice/v_51171fbf.wav",
+"dur": 1.933
 },
 "rose|October twenty-sixth. Seven-ten p.m. I'm in the hall. They took my door key.": {
 "file": "res://audio/voice/v_548edb8c.wav",
@@ -659,6 +731,42 @@
 "file": "res://audio/voice/v_a6c5b050.wav",
 "dur": 2.77
 },
+"narr|Friday night, one-fifteen. The Marlow house, the living room. Nobody here but me, and I'm going to sleep.": {
+"file": "res://audio/voice/v_b4e84985.wav",
+"dur": 4.986
+},
+"narr|Forty-nine seconds. Dana's tape had a click and water at forty-nine seconds too. The same second, seven years apart.": {
+"file": "res://audio/voice/v_ec0a8961.wav",
+"dur": 5.642
+},
+"narr|On Dana's tape I only heard it forward. This time I'll run it back.": {
+"file": "res://audio/voice/v_18fdb9ff.wav",
+"dur": 3.323
+},
+"narr|Rewind to forty-nine seconds, where the click and the water are. Then play that part backwards at normal speed. Not fast. Exactly.": {
+"file": "res://audio/voice/v_5ccc0957.wav",
+"dur": 5.515
+},
+"narr|Fast rewind only scrambles it. The words come clear at plain REWIND, and only close to 00:49.": {
+"file": "res://audio/voice/v_e51ac707.wav",
+"dur": 4.072
+},
+"narr|REWIND ×2 until the counter reads about 00:57. Then plain REWIND, and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.": {
+"file": "res://audio/voice/v_59978f24.wav",
+"dur": 6.374
+},
+"rose_ghost|Look in the boathouse.": {
+"file": "res://audio/voice/v_5b48f018.wav",
+"dur": 2.41
+},
+"narr|Rose's voice. Backwards, at the exact second of the click and the water. On my tape, not Dana's. In the boathouse.": {
+"file": "res://audio/voice/v_5a642d9a.wav",
+"dur": 5.73
+},
+"narr|Eighty-eight minutes in: about three in the morning. Three knocks, upstairs, on the door at the end of the landing. That's Lily's door.": {
+"file": "res://audio/voice/v_b15dc7e9.wav",
+"dur": 5.965
+},
 "narr|Seven-ten, six minutes, to the Lakeview Motor Inn. The husband was in a motel room off the highway with a bottle, and the wife was on the phone telling him to stay put. Rose heard the right call.": {
 "file": "res://audio/voice/v_9c2a3b07.wav",
 "dur": 9.125
@@ -739,9 +847,9 @@
 "file": "res://audio/voice/v_7bb626cb.wav",
 "dur": 1.823
 },
-"narr|Rose heard 'I'll take care of it tonight' through a door and took it as a threat. Three things in this house show what it really meant. Pin them to the question.": {
-"file": "res://audio/voice/v_4fd1c0b2.wav",
-"dur": 6.171
+"narr|Through a door, Rose heard Helen say 'I'll take care of it tonight. She'll be gone by morning,' and took it as a threat. But what Helen did that afternoon is on record: on a phone bill, on the answering machine, and in somebody's pocket.": {
+"file": "res://audio/voice/v_c9cb7093.wav",
+"dur": 10.344
 },
 "narr|Four forty-eight, two minutes to the bus line. Five fifty-five, the depot confirms a paid seat for R. Marlow, and that Jace picked up the ticket. And the ticket itself, unpunched, in her stepbrother's pocket.": {
 "file": "res://audio/voice/v_8e7141e2.wav",
@@ -1126,158 +1234,6 @@
 "narr|I wanted it to be someone else's typewriter. It's Richard's, in Richard's study. Somebody sat at this desk and typed the word pregnant next to Rose's name: eight weeks, a dead clinic, a lifted signature. That's more than a forgery. It's a weapon aimed at one man, the only one Rose could have turned to, so he'd stop believing his own daughter.": {
 "file": "res://audio/voice/v_56700306.wav",
 "dur": 14.573
-},
-"narr|I don't remember falling asleep at Richard's desk. I remember the tape. It kept spooling off the reel, and I kept letting it.": {
-"file": "res://audio/voice/v_bb424f84.wav",
-"dur": 5.413
-},
-"narr|There are five places along the loose tape. Something waits at each one, the way a sound waits on a tape for somebody to play it.": {
-"file": "res://audio/voice/v_34476a87.wav",
-"dur": 5.953
-},
-"narr|The water falls up off the dock. Everything here plays backwards. The counter says two minutes ten.": {
-"file": "res://audio/voice/v_f9a7f532.wav",
-"dur": 4.322
-},
-"rose_ghost|Look in the boathouse.": {
-"file": "res://audio/voice/v_5b48f018.wav",
-"dur": 2.41
-},
-"narr|Her voice, backwards, at the exact second of the click and the water. In the boathouse.": {
-"file": "res://audio/voice/v_48c97e24.wav",
-"dur": 4.084
-},
-"narr|Rewind to forty-nine seconds, where the tape caught something it shouldn't have. Then play that part backwards at normal speed. Not fast. Exactly.": {
-"file": "res://audio/voice/v_3a57189c.wav",
-"dur": 6.049
-},
-"narr|Fast rewinding only scrambles it. The words come clear at plain REWIND, and only close to 00:49.": {
-"file": "res://audio/voice/v_efdbfe8b.wav",
-"dur": 3.863
-},
-"narr|REWIND ×2 until the counter reads about 00:57. Then switch to plain REWIND and let it run back through 00:49. If I overshoot, PLAY forward a few seconds and try again.": {
-"file": "res://audio/voice/v_b0c12ffc.wav",
-"dur": 6.499
-},
-"narr|Strips of tape float like cut ribbon, one of Helen's words on each. In the reel there is a gap exactly one sentence long.": {
-"file": "res://audio/voice/v_f0637ab7.wav",
-"dur": 5.814
-},
-"narr|Too long. It won't go in. I wanted it to.": {
-"file": "res://audio/voice/v_83e684fc.wav",
-"dur": 2.85
-},
-"narr|HER doesn't fit. It's a breath longer than anything she said.": {
-"file": "res://audio/voice/v_602a8e60.wav",
-"dur": 2.557
-},
-"narr|The gap's full, but the words are out of order. That's not how she said it.": {
-"file": "res://audio/voice/v_570c355d.wav",
-"dur": 3.48
-},
-"narr|It. Not her. The tape doesn't care what I want it to say.": {
-"file": "res://audio/voice/v_106e5bd0.wav",
-"dur": 3.312
-},
-"narr|Fill the gap exactly, in the order she said it. The dream keeps handing me HER. Measure it before I believe it.": {
-"file": "res://audio/voice/v_eb7bdef4.wav",
-"dur": 5.079
-},
-"narr|Every strip has its own length, and the gap is exactly one sentence long. If the sentence won't fit, one of the strips isn't hers.": {
-"file": "res://audio/voice/v_b2999813.wav",
-"dur": 5.811
-},
-"narr|Leave HER and SHE in the water. I'LL, TAKE, CARE, OF, IT, TONIGHT, in that order.": {
-"file": "res://audio/voice/v_571b7438.wav",
-"dur": 4.6
-},
-"narr|A clock under the water, stopped at ten past seven: the call to the motel. It only runs while I hold my breath.": {
-"file": "res://audio/voice/v_93025a48.wav",
-"dur": 4.873
-},
-"narr|Too far. The hands go back to ten past seven.": {
-"file": "res://audio/voice/v_edf7a694.wav",
-"dur": 2.261
-},
-"narr|I have to breathe.": {
-"file": "res://audio/voice/v_c78ccb5a.wav",
-"dur": 1.321
-},
-"narr|Twenty to midnight. The sheriff's log, not dawn. Four and a half hours between the motel call and the phone call to the sheriff.": {
-"file": "res://audio/voice/v_e7f007f6.wav",
-"dur": 5.956
-},
-"narr|Hold to go under, let go to breathe. Stop the hands at twenty to midnight. Go past it and the clock goes back to ten past seven.": {
-"file": "res://audio/voice/v_5db94216.wav",
-"dur": 5.866
-},
-"narr|The hands crawl in the last hour, so I can let go in time. Short breaths. Watch the red mark at the edge of the dial.": {
-"file": "res://audio/voice/v_0a7ff337.wav",
-"dur": 5.689
-},
-"narr|Hold in short bursts and let go to breathe. Past 22:40 the hands slow down. Let go when the clock reads between 23:30 and 23:50.": {
-"file": "res://audio/voice/v_32126fc6.wav",
-"dur": 5.079
-},
-"narr|Pins on a raft, thread knotted between them: the sewing tin from the attic, grown huge. Untangle it so no thread crosses another.": {
-"file": "res://audio/voice/v_0222e9f1.wav",
-"dur": 5.393
-},
-"narr|Untangled, it's a house. Five walls and one window, and the window is lit.": {
-"file": "res://audio/voice/v_7aa8ca5f.wav",
-"dur": 3.399
-},
-"narr|Drag the pins. Start with the one that holds the most thread, and give it room.": {
-"file": "res://audio/voice/v_335534c3.wav",
-"dur": 3.303
-},
-"narr|Untangled, it should look like something. A house: a peak on top, walls, a floor.": {
-"file": "res://audio/voice/v_415fecbb.wav",
-"dur": 4.136
-},
-"narr|The pin with only two threads is the roof peak: put it at the top. The two pins it's tied to go under it, left and right.": {
-"file": "res://audio/voice/v_64360068.wav",
-"dur": 5.805
-},
-"narr|The two pins with three threads go at the bottom, each under the pin it's tied to. The last pin goes in the middle.": {
-"file": "res://audio/voice/v_f2c6efab.wav",
-"dur": 4.667
-},
-"narr|The house on the far shore, upside down in the lake. Only Lily's window should be lit. Touch a window in the water and its neighbors change with it.": {
-"file": "res://audio/voice/v_bd595bb5.wav",
-"dur": 6.931
-},
-"narr|One window. Red, like a recording light.": {
-"file": "res://audio/voice/v_8654aaad.wav",
-"dur": 2.647
-},
-"narr|Only one window should be lit: Lily's. From the shore it's top right. But the water turns everything upside down.": {
-"file": "res://audio/voice/v_f7ee3b16.wav",
-"dur": 5.195
-},
-"narr|In the water, Lily's window is the bottom right one. Each touch flips that window and the ones directly above, below and beside it.": {
-"file": "res://audio/voice/v_56a44818.wav",
-"dur": 6.066
-},
-"narr|In the water: the middle window, the bottom-left window, and the middle window of the row nearest the shore. Once each, from the start.": {
-"file": "res://audio/voice/v_8728fbee.wav",
-"dur": 5.831
-},
-"narr|Going back to the water puts the windows back the way they were.": {
-"file": "res://audio/voice/v_cf7308e3.wav",
-"dur": 2.705
-},
-"narr|Five flowers on black water. The lake opens like a mouth.": {
-"file": "res://audio/voice/v_5821a25a.wav",
-"dur": 2.56
-},
-"narr|I knock.": {
-"file": "res://audio/voice/v_c4a6c53d.wav",
-"dur": 0.763
-},
-"narr|Nobody answers. The water is very cold, and it is coming in under the door.": {
-"file": "res://audio/voice/v_ec822bf0.wav",
-"dur": 3.698
 },
 "narr|Where did the 'shame' come from?": {
 "file": "res://audio/voice/v_4c986c40.wav",

@@ -99,14 +99,20 @@ func show_title() -> void:
 		await start_ch2()
 	elif what == "ch3":
 		await start_ch3()
-	elif what == "dream":
-		await start_dream()
+	elif what == "ch1":
+		await start_ch1()
 	elif what == "ch4":
 		await start_ch4()
 	elif what == "ch5":
 		await start_ch5()
 	else:
 		await start()
+
+## Chapter select: chapter 1 without the prologue.
+func start_ch1() -> void:
+	for f in ["prologue", "prologue_done"]:
+		GameState.set_flag(StringName(f))
+	await run(data["sequences"]["opening"])
 
 ## Chapter select: skip to the start of chapter 2 as if chapter 1 had been played.
 func start_ch2() -> void:
@@ -125,6 +131,8 @@ func start_ch3() -> void:
 		GameState.add_claim(c)
 	for e in ["ev_click_water", "ev_recorder", "ev_take_care", "ev_phone_motel", "ev_pete_photocopy", "ev_source_helen"]:
 		GameState.add_evidence(StringName(e))
+	for m in CH3_MAT:
+		add_material(str(m[0]), str(m[1]))
 	await run([{"black": true}, {"seq": "ch3_start"}])
 
 # ------------------------------------------------------------------ chapters 4 and 5: overlays
@@ -205,13 +213,6 @@ func set_tint(v: float) -> void:
 		world.add_child(_tint_rect)
 	create_tween().tween_property(_tint_rect, "color:a", 0.62 * v, 2.0)
 
-## Chapter select: the dream after chapter 3.
-func start_dream() -> void:
-	for f in ["door_opened", "note_read", "answering_machine_seen", "ch1_done", "rose_spoke", "bill_found", "c1_verified",
-			"verified_C1", "got_pete_card", "pete_called", "study_ajar", "ch2_done", "r3_restored", "ch3_started", "ch3_done"]:
-		GameState.set_flag(StringName(f))
-	await run([{"seq": "dream_1"}])
-
 const CH3_FLAGS := ["door_opened", "note_read", "answering_machine_seen", "ch1_done", "rose_spoke", "bill_found", "c1_verified",
 	"verified_C1", "got_pete_card", "pete_called", "study_ajar", "ch2_done", "r3_restored", "ch3_started", "ch3_done",
 	"cabinet_open", "k1_forgery", "k1b_typewriter", "receipt_found", "lawyer_read", "ch3_knew"]
@@ -224,43 +225,62 @@ const CH4_EV := ["ev_lily_sketch", "ev_walkman", "ev_keys", "ev_bus_stub", "ev_r
 	"ev_machine_bus", "ev_bill_bus", "ev_richard_motel", "ev_pete_call", "ev_okafor", "ev_take_care_resolved", "ev_timeline",
 	"ev_watch", "ev_depot_noshow", "ev_lily_last"]
 
-func _preset(flags: Array, evs: Array) -> void:
+## What the notebook's material page holds after each chapter, for chapter select ([kind, id]; a doc by its title_en)
+const CH3_MAT := [["paper", "d_series_1976"], ["paper", "d_story_1991"], ["paper", "d_blotter"], ["doc", "A note taped to the lid"],
+	["tape", "machine"], ["doc", "Index card, Rose's handwriting"]]
+const CH4_MAT := [["paper", "d_copy_receipt"], ["paper", "d_lawyer_letter"]]
+const CH5_MAT := [["paper", "d_bus_stub"], ["paper", "d_almanac"], ["tape", "r2"], ["tape", "dana2"]]
+
+func _preset(flags: Array, evs: Array, mats: Array = []) -> void:
 	for room in ["ext", "hall", "living", "landing", "rose", "attic", "study", "kitchen"]:
 		_seen_enter[room] = true
 	for f in flags: GameState.set_flag(StringName(f))
 	for e in evs:
 		if data["evidence"].has(e): GameState.add_evidence(StringName(e))
+	for m in mats:
+		add_material(str(m[0]), str(m[1]))
+
+## Files a paper, tape or doc on the notebook's material page under its own title.
+func add_material(kind: String, id: String) -> void:
+	match kind:
+		"paper":
+			var d: Dictionary = data["papers"].get(id, {})
+			GameState.add_material("paper", id, str(d.get("title_en", id)), str(d.get("title_ko", "")))
+		"tape":
+			var t: Dictionary = data["tapes"].get(id, {})
+			if t.has("label_en"):
+				GameState.add_material("tape", id, str(t["label_en"]), str(t.get("label_ko", "")))
+		"doc":
+			var dd := _find_doc(data["rooms"], id)
+			if not dd.is_empty():
+				GameState.add_material("doc", id, id, str(dd.get("title_ko", "")), dd)
+
+func _find_doc(x: Variant, title_en: String) -> Dictionary:
+	if x is Dictionary:
+		if x.has("doc") and x["doc"] is Dictionary and str(x["doc"].get("title_en", "")) == title_en:
+			return x["doc"]
+		for v in x.values():
+			var r := _find_doc(v, title_en)
+			if not r.is_empty():
+				return r
+	elif x is Array:
+		for v in x:
+			var r := _find_doc(v, title_en)
+			if not r.is_empty():
+				return r
+	return {}
 
 ## Chapter select: chapter 4 / chapter 5 as if everything before had been played.
 func start_ch4() -> void:
-	_preset(CH3_FLAGS, CH3_EV)
+	_preset(CH3_FLAGS, CH3_EV, CH3_MAT + CH4_MAT)
 	await run([{"seq": "ch4_start"}])
 
 func start_ch5() -> void:
-	_preset(CH3_FLAGS + CH4_FLAGS, CH3_EV + CH4_EV)
+	_preset(CH3_FLAGS + CH4_FLAGS, CH3_EV + CH4_EV, CH3_MAT + CH4_MAT + CH5_MAT)
 	for room in ["lily", "dock", "boathouse"]:
 		_seen_enter[room] = true
 	GameState.give("desk_key")
 	await run([{"seq": "ch5_start"}])
-
-## The dream: a full-screen hub over everything else; the house's sound goes, wind and crackle come in.
-func dream_scene(id: String) -> void:
-	var nb := nb_button.visible; var inv := inv_box.visible
-	nb_button.visible = false; inv_box.visible = false
-	var prev := _amb_name
-	_set_amb("eerie_wind")
-	set_bed("vinyl", -14.0)
-	var d := Control.new()
-	d.set_script(DREAM)
-	d.set("game", self)
-	d.set("autopilot", GameState.has_flag(&"_autopilot"))
-	over.add_child(d)
-	await d.call("play")
-	d.queue_free()
-	set_bed("", 0.0)
-	if prev != "":
-		_set_amb(prev)
-	nb_button.visible = nb; inv_box.visible = inv
 
 func to_title() -> void:
 	GameState.reset()
@@ -590,7 +610,9 @@ func _step(st: Dictionary) -> void:
 	elif st.has("closeup"):
 		await show_closeup(st["closeup"])
 	elif st.has("doc"):
-		await show_doc(st["doc"])
+		var dd: Dictionary = st["doc"]
+		GameState.add_material("doc", str(dd.get("title_en", "")), str(dd.get("title_en", "")), str(dd.get("title_ko", "")), dd)
+		await show_doc(dd)
 	elif st.has("flag"):
 		GameState.set_flag(StringName(st["flag"]))
 	elif st.has("give"):
@@ -632,10 +654,13 @@ func _step(st: Dictionary) -> void:
 	elif st.has("puzzle"):
 		await open_puzzle(st["puzzle"])
 	elif st.has("paper"):
+		if data["papers"].get(st["paper"], {}).get("file", true):
+			add_material("paper", str(st["paper"]))
 		await show_paper(st["paper"])
 	elif st.has("ghostline"):
 		await ghostline(st["ghostline"])
 	elif st.has("tape"):
+		add_material("tape", str(st["tape"]))
 		await open_overlay(TAPE_DECK, "tape", data["tapes"][st["tape"]])
 	elif st.has("link"):
 		await open_overlay(LINK, "pz", data["links"][st["link"]])
@@ -655,8 +680,6 @@ func _step(st: Dictionary) -> void:
 		set_music(str(st["music"]), float(st.get("db", -10.0)), float(st.get("fade", 3.0)))
 	elif st.has("amb"):
 		_set_amb(str(st["amb"]))
-	elif st.has("dream"):
-		await dream_scene(str(st["dream"]))
 	elif st.has("lightning"):
 		lightning(float(st["lightning"]))
 	elif st.has("bed"):
@@ -1069,7 +1092,7 @@ func open_desk() -> void:
 	mat.set_shader_parameter("grain_strength", 0.02)
 	holder.add_child(container)
 	var vp := SubViewport.new(); vp.handle_input_locally = true; container.add_child(vp)
-	var desk := Control.new(); desk.set_script(DESK_SCRIPT); desk.set("embedded", true)
+	var desk := Control.new(); desk.set_script(DESK_SCRIPT); desk.set("embedded", true); desk.set("game", self)
 	vp.add_child(desk)
 	desk_node = desk
 	var leave := Button.new()
@@ -1167,8 +1190,14 @@ func open_call(id: String) -> void:
 # ------------------------------------------------------------------ chapter 3: P6 forgery, P7 typewriter
 const FORGERY := preload("res://scripts/game/forgery.gd")
 const BOARD := preload("res://scripts/game/board.gd")
-const DREAM := preload("res://scripts/game/dream.gd")
 const TYPEWRITER := preload("res://scripts/game/typewriter.gd")
+## The one-line goal a puzzle shows on its screen (data["goals"][key] = [en, ko]).
+func goal_text(key: String) -> String:
+	var g: Array = data.get("goals", {}).get(key, [])
+	if g.is_empty():
+		return ""
+	return Ink.keep_words(str(g[1])) if GameState.lang == "ko" else str(g[0])
+
 func open_puzzle(id: String) -> void:
 	await _close_closeup()
 	var pz: Dictionary = data["puzzles"][id]
@@ -1189,7 +1218,7 @@ func open_puzzle(id: String) -> void:
 func show_paper(id: String) -> void:
 	var d: Dictionary = data["papers"].get(id, {})
 	var shade := ColorRect.new(); shade.color = Color(0, 0, 0, 0); shade.size = BASE; over.add_child(shade)
-	var tex: Texture2D = load("res://assets/docs/%s.png" % id)
+	var tex: Texture2D = load("res://assets/docs/%s.png" % str(d.get("img", id)))
 	var tr := TextureRect.new(); tr.texture = tex
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var ko := GameState.lang == "ko" and d.has("ko")
@@ -1494,6 +1523,24 @@ func next_hint(o: String) -> String:
 func _refresh_notebook() -> void:
 	if notebook != null:
 		notebook.refresh()
+
+## The notebook's material page: read a paper again, or hear a tape again, then back to the notebook.
+func review_material(m: Dictionary) -> void:
+	if busy:
+		return
+	busy = true
+	notebook.visible = false
+	match str(m["kind"]):
+		"paper":
+			await show_paper(str(m["id"]))
+		"doc":
+			await show_doc(m["data"])
+		"tape":
+			await open_overlay(TAPE_DECK, "tape", data["tapes"][str(m["id"])])
+	busy = false
+	notebook.visible = true
+	_refresh_notebook()
+	room_view.set_input(false)
 
 func toggle_notebook() -> void:
 	notebook.visible = not notebook.visible
