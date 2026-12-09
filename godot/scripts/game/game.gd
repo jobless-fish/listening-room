@@ -297,7 +297,7 @@ func start_ch5() -> void:
 func to_title() -> void:
 	get_tree().paused = false
 	GameState.reset()
-	get_tree().reload_current_scene()
+	GameState.restart_scene()   # the house is freed whole, then built again (see GameState.restart_scene)
 
 # ------------------------------------------------------------------ save (Esc menu) and load (continue)
 ## One save: wherever the player stands, between scenes. Chapter starts save by themselves (GameState);

@@ -190,7 +190,7 @@ func _items(page: String) -> Array:
 	if GameState.reached >= 1 or OS.is_debug_build():
 		items.append(["chapters", "장 선택" if ko else "CHAPTERS"])
 	items.append(["settings", "설정" if ko else "SETTINGS"])
-	items.append(["lang", "언어  ·  한국어  ·  English" if ko else "LANGUAGE  ·  ENGLISH  ·  한국어"])   # the other language is named in itself, to be found
+	items.append(["lang", "한국어" if ko else "ENGLISH"])   # the language in use; a click switches to the other
 	items.append(["credits", "만든 사람들" if ko else "CREDITS"])
 	items.append(["quit", "끝내기" if ko else "QUIT"])
 	return items

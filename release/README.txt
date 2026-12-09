@@ -9,9 +9,9 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
   (개인이 만든 서명 없는 게임이라 뜨는 경고입니다.)
 
 ■ 언어
-  게임은 영어로 시작합니다. 한국어로 하려면 타이틀 화면에서 'LANGUAGE · ENGLISH · 한국어'를
-  누르세요 (L 키도 됩니다). 고른 언어는 기억됩니다. 언어는 타이틀 화면에서만 바꿀 수 있고,
-  게임 도중에는 바꿀 수 없습니다.
+  게임은 영어로 시작합니다. 타이틀 화면 메뉴의 'ENGLISH'를 누르면 한국어로 바뀝니다
+  (다시 누르면 영어로 돌아갑니다. L 키도 됩니다). 고른 언어는 기억됩니다.
+  언어는 타이틀 화면에서만 바꿀 수 있고, 게임 도중에는 바꿀 수 없습니다.
 
 ■ 조작
   마우스 클릭 ............ 보기, 이동, 사용
@@ -53,8 +53,9 @@ THE LISTENING ROOM (더 리스닝 룸)  ·  version 1.0  ·  jobless-fish
   (It appears because this is an unsigned game made by one person.)
 
 ■ Language
-  The game starts in English. For Korean, choose LANGUAGE on the title screen (or press L there).
-  Your choice is remembered. The language can only be changed on the title screen, not during play.
+  The game starts in English. On the title screen, click ENGLISH in the menu to switch to Korean
+  (click 한국어 to switch back, or press L there). Your choice is remembered.
+  The language can only be changed on the title screen, not during play.
 
 ■ Controls
   Mouse click ............ look, move, use

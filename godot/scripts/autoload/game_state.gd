@@ -178,6 +178,25 @@ func set_fullscreen(on: bool) -> void:
 	_apply_window()
 	save_settings()
 
+## Back to the title: the game scene is freed and built again, at the end of this frame.
+## Not reload_current_scene(): that takes the scene out of the tree first and frees it later, and in
+## between a scene still running (a subtitle, a puzzle) resumes once with no tree under it. That is a
+## script error, and a run from the editor stops on it, which looks like the game froze.
+## Freed at once, the scene's waiting functions are dropped with it instead.
+func restart_scene() -> void:
+	_swap_scene.call_deferred()
+
+func _swap_scene() -> void:
+	var tree := get_tree()
+	var old := tree.current_scene
+	if old == null:
+		return
+	var path := old.scene_file_path
+	old.free()
+	var fresh: Node = (load(path) as PackedScene).instantiate()
+	tree.root.add_child(fresh)
+	tree.current_scene = fresh
+
 func toggle_fullscreen() -> void:
 	set_fullscreen(get_window().mode != Window.MODE_FULLSCREEN)
 

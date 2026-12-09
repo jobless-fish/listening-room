@@ -304,6 +304,20 @@ func click() -> void:
 func _input(ev: InputEvent) -> void:
 	if not _panel.visible:
 		return
+	if ev is InputEventMouseButton and _over_open_button():
+		return   # a click on an open notebook or menu is meant for its buttons, not to move the line on
 	if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or ev.is_action_pressed("ui_accept"):
 		_skip = true
 		get_viewport().set_input_as_handled()
+
+## True when the mouse is on a button of the notebook (open over a scene): its buttons and tabs must work
+## while a line is on screen.
+func _over_open_button() -> bool:
+	var hov := get_viewport().gui_get_hovered_control()
+	if hov == null or not hov is BaseButton:
+		return false
+	var n := get_parent()   # the game, a layer up
+	while n != null and n.get("notebook") == null:
+		n = n.get_parent()
+	var nb = n.get("notebook") if n != null else null
+	return nb is Control and (nb as Control).visible and (nb as Control).is_ancestor_of(hov)
