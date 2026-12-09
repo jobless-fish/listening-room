@@ -2,7 +2,7 @@
 
 준비물 (이 폴더와 `build/`)
 - `build/TheListeningRoom_v1.0_windows.zip`: 올릴 게임 파일 (exe + README.txt + LICENSES.txt)
-- `cover_ko.png`, `cover_en.png`: 커버 이미지 (630×500, 한국어 제목판·영어 제목판 중 하나를 고릅니다)
+- `cover.png`: 커버 이미지 (1260×1000, itch 권장 비율 630×500의 두 배라 고해상도 화면에서도 선명합니다). `cover_630x500.png`는 실제 페이지 크기로 확인하는 용도입니다.
 - `screenshots/`: 스크린샷
 - `page_ko.md`, `page_en.md`: 페이지 문구
 
@@ -35,7 +35,7 @@
 - **Community**: 댓글(Comments)을 켜 두면 버그 제보를 받기 좋습니다.
 
 ## 4. 이미지
-- **Cover image**: `cover_en.png` 또는 `cover_ko.png` (630×500). 해외 사람도 볼 페이지라면 영어판을 권합니다.
+- **Cover image**: `cover.png`를 올립니다. 비율이 630×500과 같아서 잘리지 않습니다.
 - **Screenshots**: `screenshots/` 안의 영어판 19장 (1584×1188 JPG, 아트워크 위주). 번호 순서대로 올리기를 권합니다.
   itch 페이지 옆에는 앞의 몇 장만 크게 보이므로 01~08이 가장 중요합니다.
   01 타이틀 · 02 집 · 03 현관 · 04 2층 복도(대사) · 05 다락방 · 06 바느질 통 쪽지 · 07 가족사진 · 08 릴리의 방
