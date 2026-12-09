@@ -327,10 +327,10 @@ def eye(d, cx, cy, w, h, look, lid=0.0, tilt=0.0):
     d.ellipse([s((px - r, py - r)), s((px + r, py + r))], fill=INK + (255,))
     d.ellipse([s((px + r * .05, py - r * .55)), s((px + r * .42, py - r * .2))], fill=PAPER + (255,))
 eyes = Image.new("RGBA", pil.size, (0, 0, 0, 0)); ed = ImageDraw.Draw(eyes)
-eye(ed, 250, 786, 34, 18, (0.12, 0.0), 0.0, -0.09)      # Rose: wide, one higher, at you
-eye(ed, 306, 779, 37, 22, (0.08, 0.0), 0.0, 0.07)
-eye(ed, 1092, 772, 27, 13, (-0.6, 0.55), 0.38, 0.10)    # Lily: lids low, down and away
-eye(ed, 1137, 776, 27, 13, (-0.6, 0.55), 0.38, -0.05)
+eye(ed, 282, 722, 34, 18, (0.12, 0.0), 0.0, -0.09)      # Rose: wide, one higher, at you
+eye(ed, 338, 715, 37, 22, (0.08, 0.0), 0.0, 0.07)
+eye(ed, 1076, 728, 27, 13, (-0.6, 0.55), 0.38, 0.10)    # Lily: lids low, down and away
+eye(ed, 1121, 732, 27, 13, (-0.6, 0.55), 0.38, -0.05)
 halo = eyes.split()[3].filter(ImageFilter.GaussianBlur(14 * S)).point(lambda q: int(q * .28))
 pil.paste(Image.new("RGB", pil.size, PAPER), (0, 0), halo)
 ea = np.array(eyes)
@@ -401,34 +401,55 @@ for _ in range(120):
     dr.arc([s((x - 9, y - 2.5)), s((x + 9, y + 2.5))], 0, 360, fill=PAPER + (int(random.uniform(30, 90)),), width=S)
 
 # ------------------------------------------------------------------ the title, big, across the bottom
+# "THE" sits small over "LISTENING ROOM", so the two words that matter can run as large as the width allows.
+# All type stays inside a safe margin (MX at the sides, MB at the bottom), so no crop cuts a letter.
+MX, MB = 74, 44
 shade = Image.new("L", pil.size, 0)
-ImageDraw.Draw(shade).rectangle([s((0, 860)), s((W, H))], fill=200)
-shade = shade.filter(ImageFilter.GaussianBlur(40 * S))
+ImageDraw.Draw(shade).rectangle([s((0, 800)), s((W, H))], fill=215)
+shade = shade.filter(ImageFilter.GaussianBlur(44 * S))
 pil.paste(Image.new("RGB", pil.size, INK), (0, 0), shade)
 dr = ImageDraw.Draw(pil, "RGBA")
-TITLE = "THE LISTENING ROOM"
-size = 160
+def spaced(font, text, sp): return sum(font.getlength(c) for c in text) + sp * (len(text) - 1)
+def draw_spaced(x, y, font, text, sp, fill, shadow=None):
+    for c in text:
+        if shadow:
+            dr.text((x + shadow[0], y + shadow[1]), c, font=font, fill=INK + (255,))
+        dr.text((x, y), c, font=font, fill=fill)
+        x += font.getlength(c) + sp
+TITLE = "LISTENING ROOM"
+size = 240
 while True:
     f = ImageFont.truetype(FONT_T, size * S)
-    sp = size * .06 * S
-    tw = sum(f.getlength(c) for c in TITLE) + sp * (len(TITLE) - 1)
-    if tw <= (W - 76) * S:
+    sp = size * .035 * S
+    tw = spaced(f, TITLE, sp)
+    if tw <= (W - 2 * MX) * S:
         break
-    size -= 2
-x = (WS - tw) / 2; y = 848 * S
-for c in TITLE:
-    dr.text((x + 3 * S, y + 4 * S), c, font=f, fill=INK + (255,))
-    dr.text((x, y), c, font=f, fill=PAPER)
-    x += f.getlength(c) + sp
-fs = ImageFont.truetype(FONT_B, 22 * S)
+    size -= 1
+# the tagline sits on the bottom margin; the red rule above it; the title above that
+fs = ImageFont.truetype(FONT_B, 22 * S); tsp = 3 * S
 tag = "SOME TAPES ARE STILL RECORDING."
-tl = sum(fs.getlength(c) for c in tag) + 3 * S * (len(tag) - 1)
-x = (WS - tl) / 2
-dr.rectangle([s((W / 2 - 34, 947)), s((W / 2 + 34, 951))], fill=RED)
-x = (WS - tl) / 2
-for c in tag:
-    dr.text((x, 960 * S), c, font=fs, fill=PAPER + (215,))
-    x += fs.getlength(c) + 3 * S
+tb = fs.getbbox(tag)
+tag_y = (H - MB) * S - tb[3]
+rule_y = tag_y + tb[1] - 16 * S
+bb = f.getbbox(TITLE)                                    # glyph box relative to where the text is drawn
+title_x = (WS - tw) / 2
+title_y = rule_y - 18 * S - bb[3]
+draw_spaced(title_x, title_y, f, TITLE, sp, PAPER, (4 * S, 5 * S))
+# "THE": small, spaced wide, on the left edge of the title, with a red tick before it
+fa = ImageFont.truetype(FONT_T, int(size * .36) * S); asp = size * .16 * S
+ab = fa.getbbox("THE")
+the_x = title_x + bb[0] - ab[0] + 2 * S
+the_y = title_y + bb[1] - 14 * S - ab[3]
+draw_spaced(the_x, the_y, fa, "THE", asp, PAPER, (2 * S, 3 * S))
+the_w = spaced(fa, "THE", asp)
+ty_mid = the_y + (ab[1] + ab[3]) / 2
+dr.rectangle([the_x + the_w + 16 * S, ty_mid - 2 * S, the_x + the_w + 76 * S, ty_mid + 2 * S], fill=RED)
+dr.rectangle([WS / 2 - 34 * S, rule_y, WS / 2 + 34 * S, rule_y + 4 * S], fill=RED)
+tl = spaced(fs, tag, tsp)
+draw_spaced((WS - tl) / 2, tag_y, fs, tag, tsp, PAPER + (215,))
+print("title size", size, "| THE top", round((the_y + ab[1]) / S), "| title top", round((title_y + bb[1]) / S),
+      "| title bottom", round((title_y + bb[3]) / S), "| tag bottom", round((tag_y + tb[3]) / S),
+      "| sides", round((title_x + bb[0]) / S), round((WS - title_x - tw) / S))
 
 # ------------------------------------------------------------------ finish: a touch of ink spread and grain
 pil = pil.filter(ImageFilter.GaussianBlur(.55 * S))
@@ -442,4 +463,4 @@ big.resize((630, 500), Image.LANCZOS).save(os.path.join(OUT, "cover_630x500.png"
 ITCH = os.path.join(ROOT, "release", "itch")
 big.save(os.path.join(ITCH, "cover.png"), optimize=True)
 big.resize((630, 500), Image.LANCZOS).save(os.path.join(ITCH, "cover_630x500.png"), optimize=True)
-print("title size", size, "->", os.path.join(OUT, "cover_1260x1000.png"))
+print("->", os.path.join(OUT, "cover_1260x1000.png"))
