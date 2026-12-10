@@ -455,6 +455,9 @@ print("title size", size, "| THE top", round((the_y + ab[1]) / S), "| title top"
 pil = pil.filter(ImageFilter.GaussianBlur(.55 * S))
 g = np.array(pil).astype(np.float32) + np.random.normal(0, 6, (HS, WS, 1))
 pil = Image.fromarray(g.clip(0, 255).astype(np.uint8), "RGB")
+# the full 2x picture, for the page banner (art/cover/make_itch_images.py); build/ is not kept in git
+os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+pil.save(os.path.join(ROOT, "build", "cover_2x.png"))
 big = pil.resize((W, H), Image.LANCZOS)
 os.makedirs(OUT, exist_ok=True)
 big.save(os.path.join(OUT, "cover_1260x1000.png"), optimize=True)
