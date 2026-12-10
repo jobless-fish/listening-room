@@ -5,6 +5,9 @@
   background_tile.png  600x550  page background, tiles without seams: dim blind light and rain on ink
   page_preview.png              a rough mock of the page, only to judge the look (not uploaded)
 
+and, for posting on Discord (release/discord/):
+  discord_banner.png  1920x1080  16:9, reads at the ~550 px Discord shows in chat; also fits a server banner
+
 The banner takes the listener, the headphones and the wall shadow from the cover (build/cover_2x.png, written by
 make_cover.py) and lets the blind's beams run on to the left, where the title sits; the listener faces the title.
 Run from the repository root, after make_cover.py:  python3 -I art/cover/make_itch_images.py
@@ -180,7 +183,113 @@ def preview(ban, tile):
     print("preview -> build/itch_page_preview.png")
 
 
+# ------------------------------------------------------------------ Discord banner (16:9)
+def discord_banner():
+    """Title stacked on the left, the listener on the right, and the facts a Discord reader needs at a glance
+    (free, itch.io, Windows, English/Korean). Type is large because Discord shows the picture ~550 px wide."""
+    src = Image.open(os.path.join(ROOT, "build", "cover_2x.png")).convert("RGB")
+    W1, H1 = 1920, 1080; S2 = 2                          # final size; the drawn part is made at 2x
+    CX0, CX1, CY0, CY1 = 520, 1260, 0, 770               # the part of the cover we keep (cover pixels), lake included
+    HZ = 652                                              # the waterline in the cover
+    k = H1 / (CY1 - CY0)                                  # cover pixels -> final pixels
+    crop = src.crop((CX0 * 2, CY0 * 2, CX1 * 2, CY1 * 2))
+    cw = round((CX1 - CX0) * k); crop = crop.resize((cw, H1), Image.LANCZOS)
+    SX = W1 - cw                                          # where the cover part starts (final pixels)
+    BW, BH = W1 * S2, H1 * S2; s = k * S2
+
+    def to_banner(cx, cy): return ((cx - CX0) * s + SX * S2, (cy - CY0) * s)
+
+    img = Image.new("RGB", (BW, BH), INK)
+    rain = Image.new("RGBA", (BW, BH), (0, 0, 0, 0)); rd = ImageDraw.Draw(rain)
+    left_w = SX / k; n = int(3600 * (left_w + 120) * (HZ + 80 - CY0) / (1360 * 732))
+    for _ in range(n):
+        cx = random.uniform(CX0 - left_w - 60, CX0 + 40); cy = random.uniform(CY0 - 60, HZ + 20)
+        L = random.uniform(18, 70)
+        x0, y0 = to_banner(cx, cy); x1, y1 = to_banner(cx - L * .18, cy + L)
+        rd.line([(x0, y0), (x1, y1)], fill=PAPER + (int(random.uniform(90, 230)),), width=max(1, int(random.uniform(.7, 1.6) * s)))
+    yy, xx = np.mgrid[0:BH, 0:BW].astype(np.float32)
+    cxg = (xx - SX * S2) / s + CX0; cyg = yy / s + CY0
+    v = -cxg * math.sin(TH) + cyg * math.cos(TH)
+    beam = np.where((v % P) < WB, 1.0, .07)
+    ra = np.array(rain); ra[..., 3] = (ra[..., 3] * beam).astype(np.uint8)
+    rain = Image.fromarray(ra, "RGBA"); img.paste(rain, (0, 0), rain)
+    # the lake carries on to the left: light along the waterline, ripple cuts, rain rings
+    dr = ImageDraw.Draw(img, "RGBA")
+    for _ in range(int(34 * left_w / 1260) + 6):
+        cx = random.uniform(CX0 - left_w, CX0 + 10); L = random.uniform(20, 140)
+        a0, b0 = to_banner(cx, HZ + random.uniform(-1, 2)); a1, b1 = to_banner(cx + L, HZ + random.uniform(-1, 2))
+        dr.line([(a0, b0), (a1, b1)], fill=PAPER + (int(random.uniform(120, 255)),), width=int(random.uniform(1, 3) * s))
+    for _ in range(int(520 * left_w / 1260 * (CY1 - HZ) / (1000 - HZ))):
+        cy = random.uniform(HZ + 8, CY1); t = (cy - HZ) / (1000 - HZ)
+        cx = random.uniform(CX0 - left_w - 40, CX0); L = random.uniform(14, 90) * (.5 + t); th = random.uniform(.8, 2.8) * (.4 + t)
+        al = int(random.uniform(50, 210) * (1 - t * .7))
+        pts = [to_banner(cx, cy), to_banner(cx + L * .5, cy - th * .6), to_banner(cx + L, cy), to_banner(cx + L * .5, cy + th * .4)]
+        dr.polygon(pts, fill=PAPER + (al,))
+    for _ in range(int(40 * left_w / 1260)):
+        cx = random.uniform(CX0 - left_w, CX0); cy = random.uniform(HZ + 6, CY1)
+        a0, b0 = to_banner(cx - 9, cy - 2.5); a1, b1 = to_banner(cx + 9, cy + 2.5)
+        dr.arc([a0, b0, a1, b1], 0, 360, fill=PAPER + (int(random.uniform(30, 90)),), width=S2)
+    MX, MY = 96 * S2, 84 * S2                             # safe margin for the type
+    tw_max = SX * S2 - MX - 64 * S2
+    WL = HZ * s                                           # the waterline in the drawn canvas
+    shade = Image.new("L", (BW, BH), 0)
+    ImageDraw.Draw(shade).rectangle([MX - 60, MY, SX * S2 - 40, WL - 70 * S2], fill=225)
+    shade = shade.filter(ImageFilter.GaussianBlur(110))
+    img.paste(Image.new("RGB", (BW, BH), INK), (0, 0), shade)
+    dr = ImageDraw.Draw(img, "RGBA")
+    size = 500
+    while True:
+        f = ImageFont.truetype(FONT_T, size); sp = size * .03
+        if spaced(f, "LISTENING", sp) <= tw_max:
+            break
+        size -= 2
+    bL = f.getbbox("LISTENING"); bR = f.getbbox("ROOM")
+    fa = ImageFont.truetype(FONT_T, int(size * .40)); asp = size * .18; ab = fa.getbbox("THE")
+    fs = ImageFont.truetype(FONT_B, int(size * .17)); tsp = size * .02
+    tag = "SOME TAPES ARE STILL RECORDING."
+    while spaced(fs, tag, tsp) > tw_max:
+        fs = ImageFont.truetype(FONT_B, fs.size - 2)
+    tb = fs.getbbox(tag)
+    x0 = MX
+    y = MY + 40 * S2
+    draw_spaced(dr, x0 + bL[0] - ab[0], y - ab[1], fa, "THE", asp, PAPER, (5, 7))
+    the_w = spaced(fa, "THE", asp); mid = y + (ab[3] - ab[1]) / 2
+    dr.rectangle([x0 + the_w + 40, mid - 5, x0 + the_w + 200, mid + 5], fill=RED)
+    y += (ab[3] - ab[1]) + size * .16
+    draw_spaced(dr, x0, y - bL[1], f, "LISTENING", sp, PAPER, (10, 13))
+    y += (bL[3] - bL[1]) + size * .14
+    draw_spaced(dr, x0, y - bR[1], f, "ROOM", sp, PAPER, (10, 13))
+    y += (bR[3] - bR[1]) + size * .2
+    dr.rectangle([x0, y, x0 + 150, y + 10], fill=RED)
+    y += 10 + size * .12
+    draw_spaced(dr, x0, y - tb[1], fs, tag, tsp, PAPER + (220,))
+    title_bottom = y + tb[3] - tb[1]
+    # the facts, above the waterline: FREE ON ITCH.IO, then platform and languages (Korean in Nanum)
+    fi = ImageFont.truetype(FONT_B, int(size * .27)); fk = ImageFont.truetype(os.path.join(ROOT, "godot", "fonts", "NanumGothicCoding-Bold.ttf"), int(size * .245))
+    fl = ImageFont.truetype(FONT_B, int(size * .21))
+    line2 = [("WINDOWS · ENGLISH / ", fl), ("한국어", fk)]
+    l2h = max(fl.getbbox("WINDOWS")[3], fk.getbbox("한국어")[3])
+    yb = WL - 64 * S2 - l2h
+    xx_ = x0
+    for txt, ft in line2:
+        dr.text((xx_, yb + (l2h - ft.getbbox(txt)[3])), txt, font=ft, fill=PAPER + (225,))
+        xx_ += ft.getlength(txt)
+    ib = fi.getbbox("FREE ON ITCH.IO")
+    yi = yb - 22 * S2 - ib[3]
+    dr.text((x0, yi), "FREE", font=fi, fill=RED)
+    dr.text((x0 + fi.getlength("FREE "), yi), "ON ITCH.IO", font=fi, fill=PAPER)
+    img = finish(img).resize((W1, H1), Image.LANCZOS)
+    # the cover part fades in over its first 90 px, so the drawn rain and lake run into it without a seam
+    ramp = np.tile(np.clip(np.arange(cw, dtype=np.float32) / 90, 0, 1), (H1, 1))
+    img.paste(crop, (SX, 0), Image.fromarray((ramp * 255).astype(np.uint8), "L"))
+    out_dir = os.path.join(ROOT, "release", "discord"); os.makedirs(out_dir, exist_ok=True)
+    img.save(os.path.join(out_dir, "discord_banner.png"), optimize=True)
+    print("discord banner: title size (2x)", size, "| title right", round((x0 + spaced(f, "LISTENING", sp)) / S2),
+          "| title bottom", round(title_bottom / S2), "| facts top", round((yi + ib[1]) / S2), "| waterline", round(WL / S2), "| cover part from", SX)
+
+
 if __name__ == "__main__":
     b = banner()
     t = background()
     preview(b, t)
+    discord_banner()
